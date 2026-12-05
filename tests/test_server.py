@@ -24,6 +24,18 @@ def test_console_serves_html_and_health() -> None:
     assert res_html.status_code == 200
     assert "Cipher" in res_html.text
     assert "John, Analyst" in res_html.text
+    assert "All data is synthetic. Systems are simulated." in res_html.text
+    assert "/static/styles.css?v=4" in res_html.text
+    assert "/static/app.js?v=4" in res_html.text
+    assert "no-store" in res_html.headers.get("cache-control", "").lower()
+
+    res_js = client.get("/static/app.js?v=4")
+    assert res_js.status_code == 200
+    assert "no-store" in res_js.headers.get("cache-control", "").lower()
+
+    res_css = client.get("/static/styles.css?v=4")
+    assert res_css.status_code == 200
+    assert "no-store" in res_css.headers.get("cache-control", "").lower()
 
     health = client.get("/api/health").json()
     assert health["ok"] is True

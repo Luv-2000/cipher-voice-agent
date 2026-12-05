@@ -16,7 +16,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from google import genai
@@ -37,6 +37,17 @@ logger = logging.getLogger("cipher.server")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(title="Cipher Voice Fraud Operations Console", version="0.3.0")
+
+
+@app.middleware("http")
+async def add_no_store_headers(request: Request, call_next: Any) -> Any:
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+        response.headers["Pragma"] = "no-cache"
+    return response
+
+
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

@@ -5,11 +5,14 @@
     latencyBadge: document.getElementById("latency-badge"),
     btnInspector: document.getElementById("btn-inspector"),
     inspectorBadge: document.getElementById("inspector-badge"),
+    alertQueueList: document.getElementById("alert-queue-list"),
+    originWarning: document.getElementById("origin-warning"),
     orbWrap: document.getElementById("orb-wrap"),
     btnMic: document.getElementById("btn-mic"),
     orbIcon: document.getElementById("orb-icon"),
     agentStateLabel: document.getElementById("agent-state-label"),
     langChips: document.getElementById("lang-chips"),
+    starterChips: document.getElementById("starter-chips"),
     contextCard: document.getElementById("context-card"),
     echoCard: document.getElementById("echo-card"),
     echoAmount: document.getElementById("echo-amount"),
@@ -19,6 +22,7 @@
     btnConfirm: document.getElementById("btn-confirm"),
     btnChangeToggle: document.getElementById("btn-change-toggle"),
     btnUndo: document.getElementById("btn-undo"),
+    btnTimelineUndo: document.getElementById("btn-timeline-undo"),
     changeDrawer: document.getElementById("change-drawer"),
     changeVerdict: document.getElementById("change-verdict"),
     changeAssignee: document.getElementById("change-assignee"),
@@ -42,6 +46,7 @@
 
   let state = null;
   let ws = null;
+  let wsPromise = null;
   let micActive = false;
   let micStream = null;
   let captureCtx = null;
@@ -52,22 +57,37 @@
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
   let selectedLang = "Hinglish";
-  let greetedOnce = false;
+
+  const MIC_SVG = `<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
+  const MUTE_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
 
   const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const fmtInr = (amt) => `₹${Number(amt || 0).toLocaleString("en-IN")}`;
 
   function setOrb(orbState, label) {
     els.orbWrap.dataset.state = orbState;
     els.agentStateLabel.textContent = label;
-    els.orbIcon.textContent = micActive ? "⏸" : "🎙";
+    els.orbIcon.innerHTML = micActive ? MUTE_SVG : MIC_SVG;
+  }
+
+  function checkMediaSupport() {
+    const supported = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    if (!supported) {
+      const port = location.port ? `:${location.port}` : ":8000";
+      els.originWarning.innerHTML = `Microphone requires a secure context (<code>localhost</code> or HTTPS). Open <a href="http://localhost${esc(port)}" style="color:#991b1b;font-weight:700;">http://localhost${esc(port)}</a> instead of <code>${esc(location.origin)}</code>, or use text input below.`;
+      els.originWarning.classList.remove("hidden");
+    } else {
+      els.originWarning.classList.add("hidden");
+    }
+    return supported;
   }
 
   function appendMessage(role, author, text) {
     const div = document.createElement("div");
     div.className = `msg ${role}`;
-    div.innerHTML = role === "tool"
+    div.innerHTML = (role === "tool" || role === "system")
       ? esc(text)
-      : `<div class="msg-author">${esc(author)}</div><div class="msg-body">${esc(text)}</div>`;
+      : `<span class="msg-speaker">${esc(author)}:</span><span class="msg-body">${esc(text)}</span>`;
     els.transcriptFeed.appendChild(div);
     els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
     return div;
@@ -103,15 +123,79 @@
     if (res.ok) renderState(await res.json());
   }
 
+  function severityInfo(alert) {
+    const rules = (alert.rules_fired || []).length;
+    const amt = Number(alert.amount || 0);
+    if (rules >= 3 || amt >= 100000) return { label: "High", cls: "high" };
+    if (rules === 2 || amt >= 25000) return { label: "Medium", cls: "medium" };
+    return { label: "Low", cls: "low" };
+  }
+
+  function replyInfo(reply) {
+    const r = String(reply || "").toLowerCase();
+    if (r === "no_reply" || r === "no reply") return { text: "Customer: No reply", cls: "noreply" };
+    if (r === "denied") return { text: "Customer: Denied", cls: "denied" };
+    if (r === "confirmed") return { text: "Customer: Confirmed", cls: "confirmed" };
+    return { text: `Customer: ${reply || "Pending"}`, cls: "neutral" };
+  }
+
+  function stepLabel(stepName, assignee) {
+    const map = {
+      card_block: "Card blocked", block_card: "Card blocked",
+      dispute_file: "Dispute filed", file_dispute: "Dispute filed",
+      temp_refund: "Temporary refund", provisional_refund: "Temporary refund",
+      replacement_order: "Replacement ordered", order_replacement: "Replacement ordered",
+      customer_sms: "Customer SMS", send_sms: "Customer SMS",
+      case_open: "Case opened", open_case: "Case opened",
+      assign_analyst: `Assign to ${assignee || "Sophia"}`,
+      assign_case: `Assign to ${assignee || "Sophia"}`,
+    };
+    return map[stepName] || String(stepName || "").replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function renderTimeline(plan, canUndo) {
+    els.btnTimelineUndo.classList.toggle("hidden", !canUndo);
+    if (!plan || !(plan.steps || []).length) {
+      els.stepStrip.innerHTML = `<div class="timeline-empty">Select an alert or speak with Cipher to see execution steps.</div>`;
+      return;
+    }
+    const steps = plan.steps || [];
+    els.stepStrip.innerHTML = steps.map((s, idx) => {
+      const st = String(s.status || "pending");
+      const cls = st === "unreachable" ? "retrying" : st;
+      const dotText = st === "done" ? "✓" : "";
+      const subRight = st === "done"
+        ? `<span>${s.duration_ms != null ? `${(s.duration_ms / 1000).toFixed(1)}s` : "Done"} ✓</span>`
+        : "";
+      const undoLink = (canUndo && st === "done" && idx === 0)
+        ? `<button class="tl-undo-inline" type="button">Undo</button>`
+        : "";
+      const subStatus = st === "unreachable" ? "retrying" : st;
+      return `<div class="tl-item ${esc(cls)}">
+        <div class="tl-dot">${dotText}</div>
+        <div class="tl-card">
+          <div>
+            <div class="tl-title">${esc(stepLabel(s.step, plan.assignee))}</div>
+            <div class="tl-sub">${esc(s.system)} · ${esc(subStatus)}</div>
+          </div>
+          <div class="tl-right">${subRight}${undoLink}</div>
+        </div>
+      </div>`;
+    }).join("");
+    els.stepStrip.querySelectorAll(".tl-undo-inline").forEach((b) => {
+      b.addEventListener("click", () => els.btnUndo.click());
+    });
+  }
+
   function renderState(next) {
     state = next;
     els.modelPill.textContent = next.model || "gemini-3.8-live";
     els.openCountPill.textContent = `${next.open_count} open`;
 
     const lat = next.latency || {};
-    const p50 = lat.p50_ms != null ? `${lat.p50_ms} ms` : "--";
-    const p95 = lat.p95_ms != null ? `${lat.p95_ms} ms` : "--";
-    els.latencyBadge.innerHTML = `p50: <strong>${esc(p50)}</strong> · p95: <strong>${esc(p95)}</strong>`;
+    const p50Sec = lat.p50_ms != null ? `${(lat.p50_ms / 1000).toFixed(1)}s` : "--";
+    els.latencyBadge.textContent = `Response time ${p50Sec}`;
+    els.latencyBadge.title = `p50: ${lat.p50_ms ?? "--"} ms · p95: ${lat.p95_ms ?? "--"} ms`;
 
     const pending = next.pending_approvals || [];
     const manual = next.manual_queue || [];
@@ -122,27 +206,23 @@
     els.tabPendCount.textContent = String(alertBadgeCount);
     els.tabAuditCount.textContent = String(entries.length);
 
-    // Ephemeral Active Context Card
     const inv = next.investigated;
     const plan = next.latest_plan;
+    const activeId = inv?.alert?.alert_id || plan?.alert_id;
     const hasContext = Boolean((inv && inv.alert) || plan);
     els.contextCard.classList.toggle("hidden", !hasContext);
 
+    const canUndo = Boolean(plan && plan.executed && !plan.undone);
     if (hasContext) {
       els.echoCard.textContent = next.echo_card_id || "—";
-      els.echoAmount.textContent = next.echo_amount || "—";
+      els.echoAmount.textContent = inv?.alert?.amount != null ? fmtInr(inv.alert.amount) : (next.echo_amount || "—");
       els.echoConf.textContent = plan?.confirmation_id || "";
       els.echoConf.classList.toggle("hidden", !plan?.confirmation_id);
 
       if (plan) {
         els.contextMeta.innerHTML = `<strong>${esc(plan.alert_id)}</strong> · verdict: <strong>${esc(plan.verdict)}</strong> · status: <strong>${esc(plan.status)}</strong>`;
-        els.stepStrip.classList.remove("hidden");
-        els.stepStrip.innerHTML = (plan.steps || [])
-          .map((s) => `<span class="step-pill ${esc(s.status)}" title="${esc(s.system)}">${esc(s.step)}: ${esc(s.status)}</span>`)
-          .join("");
       } else if (inv?.alert) {
         els.contextMeta.innerHTML = `<strong>${esc(inv.alert.alert_id)}</strong> (${esc(inv.card_status)} card) · ${inv.history_24h_count} tx in 24h · Reply: <strong>${esc(inv.customer_reply)}</strong> · Suggested: <strong>${esc(inv.suggested_verdict)}</strong>`;
-        els.stepStrip.classList.add("hidden");
       }
 
       const canConfirm = Boolean(plan && !plan.executed && (plan.status === "proposed" || plan.status === "updated"));
@@ -156,45 +236,67 @@
         els.changeDrawer.classList.add("hidden");
         if (micActive) setOrb("listening", "Listening — speak naturally");
       }
-      els.btnUndo.classList.toggle("hidden", !(plan && plan.executed && !plan.undone));
-
-      const activePending = plan?.status === "pending_approval"
-        ? pending.find((p) => p.confirmation_id === plan.confirmation_id)
-        : null;
-      els.sophiaInline.classList.toggle("hidden", !activePending);
-      if (activePending) {
-        els.sophiaInline.innerHTML = `<span>Waiting for <strong>Sophia</strong> (${esc(activePending.case_id)}): ${esc((activePending.reasons || []).join("; "))}</span>
-          <span>
-            <button class="btn-confirm sophia-act" data-case="${esc(activePending.case_id)}" data-dec="approve" type="button">Sophia Approve</button>
-            <button class="btn-danger sophia-act" data-case="${esc(activePending.case_id)}" data-dec="reject" type="button">Reject</button>
-          </span>`;
-      }
+      els.btnUndo.classList.toggle("hidden", !canUndo);
+    } else {
+      els.btnConfirm.classList.add("hidden");
+      els.btnChangeToggle.classList.add("hidden");
+      els.btnUndo.classList.add("hidden");
     }
 
-    // Inspector Drawer Tabs
-    const activeId = inv?.alert?.alert_id || plan?.alert_id;
-    els.paneQueue.innerHTML = (next.alerts || [])
-      .map((a) => `<button class="drawer-card clickable" data-alert="${esc(a.alert_id)}" type="button" style="${a.alert_id === activeId ? "border-color:var(--accent);" : ""}">
-        <div class="drawer-row">
-          <span>${esc(a.alert_id)} · ${esc(a.card_id)}</span>
-          <span>INR ${Number(a.amount).toLocaleString("en-IN")}</span>
+    renderTimeline(plan, canUndo);
+
+    const activePending = (plan?.status === "pending_approval" && pending.find((p) => p.confirmation_id === plan.confirmation_id))
+      || pending[0] || null;
+    els.sophiaInline.classList.toggle("hidden", !activePending);
+    if (activePending) {
+      els.sophiaInline.innerHTML = `<span>Waiting for <strong>Sophia</strong> (${esc(activePending.case_id)}): ${esc((activePending.reasons || []).join("; "))}</span>
+        <span>
+          <button class="btn-ok-sm sophia-act" data-case="${esc(activePending.case_id)}" data-dec="approve" type="button">Sophia Approve</button>
+          <button class="btn-danger-sm sophia-act" data-case="${esc(activePending.case_id)}" data-dec="reject" type="button">Reject</button>
+        </span>`;
+    }
+
+    // Left Rail Alert Queue
+    const alerts = next.alerts || [];
+    els.alertQueueList.innerHTML = alerts.slice(0, 20).map((a) => {
+      const sev = severityInfo(a);
+      const rep = replyInfo(a.customer_reply);
+      const isAct = a.alert_id === activeId;
+      return `<button class="alert-card${isAct ? " active" : ""}" data-alert="${esc(a.alert_id)}" type="button">
+        <div class="alert-top">
+          <span class="alert-card-id">${esc(a.card_id)}</span>
+          <span class="sev-pill ${sev.cls}">${sev.label}</span>
         </div>
-        <div class="drawer-meta">${esc(a.merchant_category)} · ${esc(a.country)} · ${(a.rules_fired || []).join(", ")} · reply: ${esc(a.customer_reply)} · <strong>${esc(a.status)}</strong></div>
-      </button>`)
-      .join("");
-    els.paneQueue.querySelectorAll("[data-alert]").forEach((el) => {
+        <div class="alert-amt">${fmtInr(a.amount)}</div>
+        <div class="alert-sub">${esc(a.merchant_category)}, ${esc(a.country)}, ${(a.rules_fired || []).length} rules fired</div>
+        <span class="reply-pill ${rep.cls}">${esc(rep.text)}</span>
+      </button>`;
+    }).join("");
+    els.alertQueueList.querySelectorAll("[data-alert]").forEach((el) => {
+      el.addEventListener("click", () => apiPost(`/api/investigate/${el.dataset.alert}`));
+    });
+
+    // Modal Tabs
+    els.paneQueue.innerHTML = alerts.map((a) => `<button class="drawer-card clickable" data-modal-alert="${esc(a.alert_id)}" type="button" style="${a.alert_id === activeId ? "border-color:var(--navy);" : ""}">
+      <div class="drawer-row">
+        <span>${esc(a.alert_id)} · ${esc(a.card_id)}</span>
+        <span>${fmtInr(a.amount)}</span>
+      </div>
+      <div class="drawer-meta">${esc(a.merchant_category)} · ${esc(a.country)} · ${(a.rules_fired || []).join(", ")} · reply: ${esc(a.customer_reply)} · <strong>${esc(a.status)}</strong></div>
+    </button>`).join("");
+    els.paneQueue.querySelectorAll("[data-modal-alert]").forEach((el) => {
       el.addEventListener("click", async () => {
-        await apiPost(`/api/investigate/${el.dataset.alert}`);
+        await apiPost(`/api/investigate/${el.dataset.modalAlert}`);
         els.inspectorBackdrop.classList.add("hidden");
       });
     });
 
     const pendHtml = pending.map((p) => `<div class="drawer-card">
-      <div class="drawer-row"><span>${esc(p.case_id)} · ${esc(p.card_id)}</span><span>INR ${Number(p.amount).toLocaleString("en-IN")}</span></div>
+      <div class="drawer-row"><span>${esc(p.case_id)} · ${esc(p.card_id)}</span><span>${fmtInr(p.amount)}</span></div>
       <div class="drawer-meta">${esc(p.summary)}</div>
       <div style="display:flex;gap:6px;margin-top:8px;">
-        <button class="btn-confirm sophia-act" data-case="${esc(p.case_id)}" data-dec="approve" type="button">Approve</button>
-        <button class="btn-danger sophia-act" data-case="${esc(p.case_id)}" data-dec="reject" type="button">Reject</button>
+        <button class="btn-ok-sm sophia-act" data-case="${esc(p.case_id)}" data-dec="approve" type="button">Approve</button>
+        <button class="btn-danger-sm sophia-act" data-case="${esc(p.case_id)}" data-dec="reject" type="button">Reject</button>
       </div>
     </div>`).join("");
     const manHtml = manual.map((m) => `<div class="drawer-card">
@@ -217,7 +319,7 @@
     els.paneSystems.innerHTML = Object.entries(next.system_health || {})
       .map(([name, isUp]) => `<div class="drawer-card sys-toggle-row">
         <span><strong>${esc(name)}</strong> · ${isUp ? "UP" : "DOWN"}</span>
-        <button class="btn-outline sys-toggle" data-sys="${esc(name)}" data-down="${isUp ? "true" : "false"}" type="button">${isUp ? "Simulate Outage" : "Restore"}</button>
+        <button class="btn-outline-dark sys-toggle" data-sys="${esc(name)}" data-down="${isUp ? "true" : "false"}" type="button">${isUp ? "Simulate Outage" : "Restore"}</button>
       </div>`).join("");
     els.paneSystems.querySelectorAll(".sys-toggle").forEach((btn) => {
       btn.addEventListener("click", () => apiPost(`/api/systems/${btn.dataset.sys}/toggle`, { down: btn.dataset.down === "true" }));
@@ -282,27 +384,47 @@
 
 
   function ensureSocket() {
-    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
       return Promise.resolve(ws);
     }
-    return new Promise((resolve, reject) => {
+    if (wsPromise) {
+      return wsPromise;
+    }
+    wsPromise = new Promise((resolve, reject) => {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
-      ws = new WebSocket(`${proto}//${location.host}/ws/voice`);
+      const socket = new WebSocket(`${proto}//${location.host}/ws/voice`);
+      ws = socket;
+      let settled = false;
       setOrb("idle", "Connecting to Cipher...");
 
-      ws.onopen = () => {
-        setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the orb to talk with Cipher");
-        resolve(ws);
+      socket.onopen = () => {
+        wsPromise = null;
+        settled = true;
+        setOrb(
+          micActive ? "listening" : "idle",
+          micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher"
+        );
+        resolve(socket);
       };
-      ws.onerror = (err) => {
-        setOrb("idle", "Connection error");
-        reject(err);
+      socket.onerror = () => {
+        wsPromise = null;
+        setOrb("idle", "Connection error — tap mic or Send to retry");
+        if (!settled) {
+          settled = true;
+          reject(new Error("WebSocket connection failed"));
+        }
       };
-      ws.onclose = () => {
+      socket.onclose = () => {
+        wsPromise = null;
+        if (ws === socket) ws = null;
         if (micActive) stopMic();
-        setOrb("idle", "Disconnected — tap orb to reconnect");
+        setOrb("idle", "Disconnected — tap mic to reconnect");
+        if (!settled) {
+          settled = true;
+          reject(new Error("WebSocket closed before opening"));
+        }
       };
-      ws.onmessage = (ev) => {
+      socket.onmessage = (ev) => {
         const msg = JSON.parse(ev.data);
         if (msg.type === "state" && msg.state) {
           renderState(msg.state);
@@ -310,7 +432,7 @@
           setOrb("speaking", "Cipher is speaking...");
           playPcm24k(msg.data, msg.mime_type);
         } else if (msg.type === "input_transcript") {
-          activeUserMsgEl = updateStreamingMessage(activeUserMsgEl, "user", "John (Voice)", msg.text, msg.finished);
+          activeUserMsgEl = updateStreamingMessage(activeUserMsgEl, "user", "Analyst", msg.text, msg.finished);
         } else if (msg.type === "output_transcript") {
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
@@ -325,16 +447,23 @@
           activeUserMsgEl = null;
           const awaiting = state?.latest_plan && !state.latest_plan.executed && ["proposed", "updated"].includes(state.latest_plan.status);
           if (awaiting) setOrb("confirm", 'Awaiting "confirm" (or say a change)');
-          else setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the orb to talk with Cipher");
+          else setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher");
         } else if (msg.type === "error") {
           appendMessage("system", "Live Voice", msg.message);
         }
       };
     });
+    return wsPromise;
   }
 
   async function startMic() {
-    await ensureSocket();
+    if (!checkMediaSupport()) {
+      throw new Error("Microphone unavailable on this origin. Open http://localhost:8000 instead.");
+    }
+    const socket = await ensureSocket();
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      throw new Error("Voice WebSocket is not open.");
+    }
     micStream = await navigator.mediaDevices.getUserMedia({
       audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
@@ -354,14 +483,6 @@
     silentGain.connect(captureCtx.destination);
     micActive = true;
     setOrb("listening", "Listening — speak naturally");
-
-    if (!greetedOnce && !state?.investigated && !state?.latest_plan && ws?.readyState === WebSocket.OPEN) {
-      greetedOnce = true;
-      ws.send(JSON.stringify({
-        type: "text",
-        text: `Briefly greet John in ${selectedLang} and investigate the top open alert.`,
-      }));
-    }
   }
 
   function stopMic() {
@@ -370,9 +491,23 @@
     if (captureCtx) { try { captureCtx.close(); } catch (_) {} captureCtx = null; }
     if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "audio_end" }));
-    setOrb("idle", "Mic muted — tap orb to resume");
+    setOrb("idle", "Mic muted — tap mic to resume");
   }
 
+  async function sendTextTurn(text) {
+    const clean = (text || "").trim();
+    if (!clean) return;
+    appendMessage("user", "Analyst", clean);
+    try {
+      const socket = await ensureSocket();
+      if (!socket || socket.readyState !== WebSocket.OPEN) {
+        throw new Error("Voice WebSocket is not open yet.");
+      }
+      socket.send(JSON.stringify({ type: "text", text: clean }));
+    } catch (err) {
+      appendMessage("system", "Socket Error", err.message || String(err));
+    }
+  }
 
   // --- Wire UI Controls ---
   els.btnMic.addEventListener("click", async () => {
@@ -387,14 +522,11 @@
     const text = els.textInput.value.trim();
     if (!text) return;
     els.textInput.value = "";
-    greetedOnce = true;
-    appendMessage("user", `John (${selectedLang})`, text);
-    try {
-      await ensureSocket();
-      ws.send(JSON.stringify({ type: "text", text }));
-    } catch (err) {
-      appendMessage("system", "Socket Error", err.message || String(err));
-    }
+    await sendTextTurn(text);
+  });
+
+  els.starterChips.querySelectorAll(".starter-chip").forEach((chip) => {
+    chip.addEventListener("click", () => sendTextTurn(chip.dataset.prompt));
   });
 
   els.langChips.querySelectorAll(".lang-chip").forEach((chip) => {
@@ -423,28 +555,33 @@
     els.changeDrawer.classList.add("hidden");
   });
 
-  els.btnUndo.addEventListener("click", () => {
+  const handleUndo = () => {
     apiPost("/api/undo", { confirmation_id: state?.latest_plan?.confirmation_id, transcript_snippet: "Undo via console button" });
-  });
+  };
+  els.btnUndo.addEventListener("click", handleUndo);
+  els.btnTimelineUndo.addEventListener("click", handleUndo);
 
   els.btnInspector.addEventListener("click", () => els.inspectorBackdrop.classList.remove("hidden"));
   els.btnInspectorClose.addEventListener("click", () => els.inspectorBackdrop.classList.add("hidden"));
+  els.inspectorBackdrop.addEventListener("click", (e) => {
+    if (e.target === els.inspectorBackdrop) els.inspectorBackdrop.classList.add("hidden");
+  });
   els.drawerTabs.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       els.drawerTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
-      ["queue", "approvals", "audit", "systems"].forEach((name) => {
+      ["audit", "approvals", "systems", "queue"].forEach((name) => {
         document.getElementById(`pane-${name}`).classList.toggle("hidden", name !== tab.dataset.tab);
       });
     });
   });
 
   els.btnReset.addEventListener("click", async () => {
-    greetedOnce = false;
     await apiPost("/api/reset");
     appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
+  checkMediaSupport();
   refreshState();
   ensureSocket().catch(() => {});
 })();
