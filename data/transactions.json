@@ -1,0 +1,3692 @@
+[
+  {
+    "id": "f52d4af2-269e-44c9-8059-9b9379c2d2e4",
+    "card_id": "CARD-10001",
+    "amount": 240000.0,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T10:18:00Z"
+  },
+  {
+    "id": "a56895c6-812a-4f9b-9596-9802b6dd6257",
+    "card_id": "CARD-10002",
+    "amount": 480000.0,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "AE",
+    "timestamp": "2026-12-05T10:12:00Z"
+  },
+  {
+    "id": "b526b22d-3f6c-41f7-8a05-37f02c2cd22b",
+    "card_id": "CARD-10003",
+    "amount": 135000.0,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T10:08:00Z"
+  },
+  {
+    "id": "86295b5d-707d-4251-bdb1-429e7010ed13",
+    "card_id": "CARD-10004",
+    "amount": 95000.0,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "SG",
+    "timestamp": "2026-12-05T10:05:00Z"
+  },
+  {
+    "id": "9ae1a991-524f-43ff-b030-7633a6ded1d8",
+    "card_id": "CARD-10001",
+    "amount": 1850.0,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T10:03:00Z"
+  },
+  {
+    "id": "5d286aa4-28a3-4779-9c1c-351785d2d0a6",
+    "card_id": "CARD-10005",
+    "amount": 78000.0,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T10:02:00Z"
+  },
+  {
+    "id": "632dbb5e-486b-46bf-aafd-e7d95f733a3e",
+    "card_id": "CARD-10006",
+    "amount": 54500.0,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T10:00:00Z"
+  },
+  {
+    "id": "f37fd50d-2e25-45ee-8f11-d8dc5cd33369",
+    "card_id": "CARD-10007",
+    "amount": 2502.58,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:44Z"
+  },
+  {
+    "id": "822c4d32-6c64-4c15-aba3-01cba561e1e9",
+    "card_id": "CARD-10007",
+    "amount": 3095.02,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:40Z"
+  },
+  {
+    "id": "e99630f7-af77-420e-bf46-25afbd20563b",
+    "card_id": "CARD-10007",
+    "amount": 4184.25,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:36Z"
+  },
+  {
+    "id": "b3ecb951-ab8c-4f97-a0b7-1785d02ce0c1",
+    "card_id": "CARD-10007",
+    "amount": 4049.98,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:32Z"
+  },
+  {
+    "id": "a4bbf962-606e-4e1c-8f15-84494f40c22f",
+    "card_id": "CARD-10007",
+    "amount": 4576.81,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:28Z"
+  },
+  {
+    "id": "b576255e-9854-4f22-a102-f9c964575bc4",
+    "card_id": "CARD-10007",
+    "amount": 3714.53,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:24Z"
+  },
+  {
+    "id": "a7f333b3-f7ba-455e-8f6b-58c8598ddaec",
+    "card_id": "CARD-10007",
+    "amount": 1709.14,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:20Z"
+  },
+  {
+    "id": "a9e27ba9-952e-4abb-94dd-5061555736f8",
+    "card_id": "CARD-10007",
+    "amount": 4343.81,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:16Z"
+  },
+  {
+    "id": "9a4a99b2-e806-433c-b6e3-9356a8149562",
+    "card_id": "CARD-10007",
+    "amount": 3805.44,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:12Z"
+  },
+  {
+    "id": "4082cbb9-48bd-4b3e-a2f5-df2badaa44ca",
+    "card_id": "CARD-10007",
+    "amount": 1540.22,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:08Z"
+  },
+  {
+    "id": "54669d19-10df-4974-95ab-946da5b5cdc2",
+    "card_id": "CARD-10007",
+    "amount": 4041.22,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:04Z"
+  },
+  {
+    "id": "0d67d38e-990f-4c5b-adcc-3daf569f3ab3",
+    "card_id": "CARD-10007",
+    "amount": 2671.57,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:00Z"
+  },
+  {
+    "id": "bd17c5e8-d5ca-49ab-8a2e-6a93c5580bb2",
+    "card_id": "CARD-10014",
+    "amount": 119645.64,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:50:00Z"
+  },
+  {
+    "id": "27aa7cbc-2337-4bbc-bffe-77c839feb99c",
+    "card_id": "CARD-10014",
+    "amount": 934.9,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:45:00Z"
+  },
+  {
+    "id": "d0e6e660-7c69-4ee1-bb5e-4bcf15ed6269",
+    "card_id": "CARD-10004",
+    "amount": 428.04,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:44:00Z"
+  },
+  {
+    "id": "5d42b9e9-692e-47b6-8b2f-6d5c700b5d5f",
+    "card_id": "CARD-10009",
+    "amount": 132605.75,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:43:00Z"
+  },
+  {
+    "id": "8b1e3b9d-c34b-4fbb-8d4a-75b8551ac8ea",
+    "card_id": "CARD-10020",
+    "amount": 2735.19,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:40:00Z"
+  },
+  {
+    "id": "402adf9c-8a4b-4f7c-a147-2a15fcce96f6",
+    "card_id": "CARD-10025",
+    "amount": 1480.92,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:40:00Z"
+  },
+  {
+    "id": "29890880-277d-4be9-a070-b6a198e52499",
+    "card_id": "CARD-10009",
+    "amount": 1079.83,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:38:00Z"
+  },
+  {
+    "id": "92070158-f277-4f63-ada5-84175e2ad32d",
+    "card_id": "CARD-10015",
+    "amount": 52180.31,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "US",
+    "timestamp": "2026-12-05T09:36:00Z"
+  },
+  {
+    "id": "afffcfd2-341e-440b-97c7-00aab7b56ea7",
+    "card_id": "CARD-10007",
+    "amount": 1457.27,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:29:00Z"
+  },
+  {
+    "id": "88b4f474-3be7-4df4-b2ec-f16ec8a723e9",
+    "card_id": "CARD-10015",
+    "amount": 1955.26,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:28:00Z"
+  },
+  {
+    "id": "a4244f23-0d5b-47cd-8000-35f0df7d0dd7",
+    "card_id": "CARD-10022",
+    "amount": 45549.22,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T09:27:00Z"
+  },
+  {
+    "id": "a3917c99-4c95-4f6a-966b-1964fcd6bdca",
+    "card_id": "CARD-10022",
+    "amount": 504.54,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:26:00Z"
+  },
+  {
+    "id": "177a8a5f-6ffe-43b3-94bf-7a4b25b8a42f",
+    "card_id": "CARD-10019",
+    "amount": 38932.47,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:21:00Z"
+  },
+  {
+    "id": "89c5b31a-eb6c-4016-8ee6-24d09dac6e83",
+    "card_id": "CARD-10014",
+    "amount": 995.46,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:20:00Z"
+  },
+  {
+    "id": "d11fc8c0-297c-44ff-b75d-599f6b2d5b09",
+    "card_id": "CARD-10022",
+    "amount": 1406.39,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:19:00Z"
+  },
+  {
+    "id": "519554e3-0737-4c86-b97b-5f515ffa46ef",
+    "card_id": "CARD-10015",
+    "amount": 156745.19,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "US",
+    "timestamp": "2026-12-05T09:18:00Z"
+  },
+  {
+    "id": "808389c8-657e-41c9-8da2-3e5c6a36af18",
+    "card_id": "CARD-10015",
+    "amount": 1423.52,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:13:00Z"
+  },
+  {
+    "id": "c35b9fea-1578-4709-88f9-e3d01feae1e0",
+    "card_id": "CARD-10019",
+    "amount": 1435.0,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:13:00Z"
+  },
+  {
+    "id": "01582463-9d87-46a0-b2d7-8bdd781799ff",
+    "card_id": "CARD-10030",
+    "amount": 128940.09,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:09:00Z"
+  },
+  {
+    "id": "f264accc-79ac-4b1e-a8e5-6e0c20de435d",
+    "card_id": "CARD-10004",
+    "amount": 482.22,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:06:00Z"
+  },
+  {
+    "id": "c4536f1d-4199-4fdf-b310-22f0770c7798",
+    "card_id": "CARD-10013",
+    "amount": 2857.05,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:04:00Z"
+  },
+  {
+    "id": "3cd5fd7f-49c1-4669-86b3-3fe61c76bdf6",
+    "card_id": "CARD-10008",
+    "amount": 94622.7,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:02:00Z"
+  },
+  {
+    "id": "78f2ce6b-d46b-415d-aada-79a34970ed9a",
+    "card_id": "CARD-10030",
+    "amount": 602.72,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:01:00Z"
+  },
+  {
+    "id": "e7b7b4c6-d631-4a80-9c61-2ec210142131",
+    "card_id": "CARD-10009",
+    "amount": 38416.31,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:56:00Z"
+  },
+  {
+    "id": "dbccc477-09e9-4b0a-9f46-529061ee411a",
+    "card_id": "CARD-10008",
+    "amount": 1430.67,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:55:00Z"
+  },
+  {
+    "id": "9a1de644-815e-46d1-bb8f-aa1837f8a88b",
+    "card_id": "CARD-10001",
+    "amount": 302.56,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:54:00Z"
+  },
+  {
+    "id": "a847bce7-90fa-4b57-a4ac-2130deaf528d",
+    "card_id": "CARD-10028",
+    "amount": 1834.91,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:52:00Z"
+  },
+  {
+    "id": "aa143cd8-2ff3-4de4-aaa4-2c9f92170475",
+    "card_id": "CARD-10025",
+    "amount": 12262.81,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "US",
+    "timestamp": "2026-12-05T08:51:00Z"
+  },
+  {
+    "id": "0b251279-785a-45d0-9f92-a62163f4c69d",
+    "card_id": "CARD-10024",
+    "amount": 194405.75,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:49:00Z"
+  },
+  {
+    "id": "07d924ce-f8c8-4fae-a217-8f84bdb025ff",
+    "card_id": "CARD-10028",
+    "amount": 2073.76,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:46:00Z"
+  },
+  {
+    "id": "6de299a1-4a90-4d0c-a4c1-73b9b7f28572",
+    "card_id": "CARD-10025",
+    "amount": 1565.1,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:43:00Z"
+  },
+  {
+    "id": "2227219f-551f-4086-81b5-b5cabc3536df",
+    "card_id": "CARD-10019",
+    "amount": 122393.54,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "AE",
+    "timestamp": "2026-12-05T08:42:00Z"
+  },
+  {
+    "id": "1238d630-743b-45a2-9c0f-2fcfb3f6fe0d",
+    "card_id": "CARD-10017",
+    "amount": 1261.09,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:39:00Z"
+  },
+  {
+    "id": "f8b38a8b-e05f-48bc-8a16-a06cc958e75e",
+    "card_id": "CARD-10023",
+    "amount": 993.07,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:37:00Z"
+  },
+  {
+    "id": "b74eba93-1027-4b53-a285-b2efcfbe4fe9",
+    "card_id": "CARD-10025",
+    "amount": 128825.39,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "US",
+    "timestamp": "2026-12-05T08:36:00Z"
+  },
+  {
+    "id": "bba205ca-3dba-4da8-9844-f9fc114b9547",
+    "card_id": "CARD-10019",
+    "amount": 1085.61,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:34:00Z"
+  },
+  {
+    "id": "eef16694-50ca-432d-8aba-590ee2c328aa",
+    "card_id": "CARD-10022",
+    "amount": 66608.66,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:29:00Z"
+  },
+  {
+    "id": "aba4fc03-5efa-4c5b-b421-ff46637e4b01",
+    "card_id": "CARD-10024",
+    "amount": 4408.84,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:29:00Z"
+  },
+  {
+    "id": "fb16f757-76f1-46ab-af47-5b49c775e395",
+    "card_id": "CARD-10025",
+    "amount": 685.2,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:28:00Z"
+  },
+  {
+    "id": "c7e53bbb-dcb5-4c53-9b62-a8df493e904d",
+    "card_id": "CARD-10020",
+    "amount": 254622.09,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:27:00Z"
+  },
+  {
+    "id": "e9ff1cae-41c8-4a8c-aa1f-955ad499da99",
+    "card_id": "CARD-10023",
+    "amount": 1906.12,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:25:00Z"
+  },
+  {
+    "id": "ac9ed156-f63f-4e41-ba9a-ca5e176132ed",
+    "card_id": "CARD-10018",
+    "amount": 3047.83,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:24:00Z"
+  },
+  {
+    "id": "6de59332-9364-43d0-9024-bdc6dcb33df3",
+    "card_id": "CARD-10029",
+    "amount": 239.96,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:19:00Z"
+  },
+  {
+    "id": "cf9b8558-1a7f-495b-b355-7b9d0fd6f47e",
+    "card_id": "CARD-10001",
+    "amount": 62000.0,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "SG",
+    "timestamp": "2026-12-05T08:18:00Z"
+  },
+  {
+    "id": "7092947d-be49-49ec-a667-d3bbe3b56360",
+    "card_id": "CARD-10028",
+    "amount": 266825.74,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:18:00Z"
+  },
+  {
+    "id": "278ed00d-ba02-46ef-be05-5787965befdf",
+    "card_id": "CARD-10024",
+    "amount": 4707.03,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:13:00Z"
+  },
+  {
+    "id": "9a3a6103-6e3c-4532-9434-8f626cac028c",
+    "card_id": "CARD-10020",
+    "amount": 174909.48,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T08:11:00Z"
+  },
+  {
+    "id": "cc1b4157-ec9f-4c54-9e0a-72ab7f5db163",
+    "card_id": "CARD-10020",
+    "amount": 945.82,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:06:00Z"
+  },
+  {
+    "id": "b7b8c1a5-9a45-493d-b227-890e4e76833a",
+    "card_id": "CARD-10013",
+    "amount": 76218.26,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:04:00Z"
+  },
+  {
+    "id": "46494296-6f58-42c3-bf86-cc319d66e815",
+    "card_id": "CARD-10030",
+    "amount": 3469.52,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:58:00Z"
+  },
+  {
+    "id": "8edddfcd-1e52-4770-bf89-7142fe716b14",
+    "card_id": "CARD-10016",
+    "amount": 4705.8,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:56:00Z"
+  },
+  {
+    "id": "56dc8907-ba6c-44ab-a712-303a0f844fef",
+    "card_id": "CARD-10005",
+    "amount": 3382.15,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:55:00Z"
+  },
+  {
+    "id": "c8040fb7-ad97-4b67-9b89-e5cbd942644c",
+    "card_id": "CARD-10009",
+    "amount": 38877.77,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "US",
+    "timestamp": "2026-12-05T07:49:00Z"
+  },
+  {
+    "id": "87f7e1fb-da4b-49ca-ab5c-f46780bacd64",
+    "card_id": "CARD-10006",
+    "amount": 424.39,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:46:00Z"
+  },
+  {
+    "id": "084a6780-9136-41f8-b310-46dc6202bee6",
+    "card_id": "CARD-10012",
+    "amount": 225968.16,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:46:00Z"
+  },
+  {
+    "id": "f5e4a471-3fe6-4c9c-8758-367ba6499cdc",
+    "card_id": "CARD-10029",
+    "amount": 176182.49,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T07:43:00Z"
+  },
+  {
+    "id": "98543881-118a-4d29-af92-3996d9f195d0",
+    "card_id": "CARD-10006",
+    "amount": 905.68,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:41:00Z"
+  },
+  {
+    "id": "adedda80-bff9-407d-8d14-a03e83599af6",
+    "card_id": "CARD-10009",
+    "amount": 1193.66,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:41:00Z"
+  },
+  {
+    "id": "233ffc82-92ec-49af-93ae-c376c359810a",
+    "card_id": "CARD-10029",
+    "amount": 809.21,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:38:00Z"
+  },
+  {
+    "id": "8da0365b-f898-47b9-805c-acec877409a9",
+    "card_id": "CARD-10003",
+    "amount": 3010.26,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:35:00Z"
+  },
+  {
+    "id": "b43bd27f-42a2-49a6-8664-12854303cbc1",
+    "card_id": "CARD-10013",
+    "amount": 43979.73,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:34:00Z"
+  },
+  {
+    "id": "0f5ae9d3-8e6e-4003-a14f-3f12cfd01cbd",
+    "card_id": "CARD-10027",
+    "amount": 3724.03,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:28:00Z"
+  },
+  {
+    "id": "cf7dcb43-1679-442f-bf4c-96d671f2ce8f",
+    "card_id": "CARD-10027",
+    "amount": 24440.74,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "AE",
+    "timestamp": "2026-12-05T07:25:00Z"
+  },
+  {
+    "id": "b02b61c4-a3d7-4628-ace6-6fa2fd5166e6",
+    "card_id": "CARD-10002",
+    "amount": 2368.85,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:19:00Z"
+  },
+  {
+    "id": "5c8ac066-cb2f-4fa3-ac91-3a7ca3404f08",
+    "card_id": "CARD-10018",
+    "amount": 38460.88,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "AE",
+    "timestamp": "2026-12-05T07:19:00Z"
+  },
+  {
+    "id": "0556daea-67b0-4283-9d7c-00984a1dab32",
+    "card_id": "CARD-10029",
+    "amount": 2902.32,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:18:00Z"
+  },
+  {
+    "id": "da52d2ee-22bf-48f5-9f65-2a87333ee344",
+    "card_id": "CARD-10027",
+    "amount": 2496.98,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:17:00Z"
+  },
+  {
+    "id": "161237c9-e25d-49a8-9ca8-a5c42138afe0",
+    "card_id": "CARD-10011",
+    "amount": 108142.6,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T07:12:00Z"
+  },
+  {
+    "id": "d9f2dd0d-4cc9-45f2-a42e-50374a552ea0",
+    "card_id": "CARD-10018",
+    "amount": 1509.99,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:11:00Z"
+  },
+  {
+    "id": "9082889b-e1cd-487f-ac95-5f87ae5ec365",
+    "card_id": "CARD-10030",
+    "amount": 3771.34,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:11:00Z"
+  },
+  {
+    "id": "a4704d48-5128-49b1-b8ed-e0ca20156a72",
+    "card_id": "CARD-10020",
+    "amount": 37266.15,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:07:00Z"
+  },
+  {
+    "id": "8dd4595b-5c63-46f3-86ba-8cd37e7838c9",
+    "card_id": "CARD-10011",
+    "amount": 820.82,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:04:00Z"
+  },
+  {
+    "id": "d248a9a7-ac1a-4554-83c7-5611ffe3fa49",
+    "card_id": "CARD-10018",
+    "amount": 4162.6,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:01:00Z"
+  },
+  {
+    "id": "9e11d2cd-0930-4ef6-8a80-068ddf547e50",
+    "card_id": "CARD-10021",
+    "amount": 4729.87,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:01:00Z"
+  },
+  {
+    "id": "6ec01269-2108-4dd9-b75d-1e3cc48d5650",
+    "card_id": "CARD-10022",
+    "amount": 274699.24,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:58:00Z"
+  },
+  {
+    "id": "c04a96c4-f3b6-4fe1-9184-332417e8392a",
+    "card_id": "CARD-10010",
+    "amount": 3336.5,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:52:00Z"
+  },
+  {
+    "id": "39b86bb2-b596-4a7c-af4a-fa885299e505",
+    "card_id": "CARD-10009",
+    "amount": 15641.79,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:51:00Z"
+  },
+  {
+    "id": "5a856750-692a-4139-9f4a-8ca1ab85fd59",
+    "card_id": "CARD-10027",
+    "amount": 2965.03,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:51:00Z"
+  },
+  {
+    "id": "a417c093-80a8-423d-97ea-ec838892042f",
+    "card_id": "CARD-10024",
+    "amount": 33028.61,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "AE",
+    "timestamp": "2026-12-05T06:48:00Z"
+  },
+  {
+    "id": "8b8148f6-b38a-488c-a65e-d389b74d0fb1",
+    "card_id": "CARD-10001",
+    "amount": 277.37,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:47:00Z"
+  },
+  {
+    "id": "0a8bb5b4-9049-4583-ac86-a890d7b00bdc",
+    "card_id": "CARD-10026",
+    "amount": 220486.98,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:42:00Z"
+  },
+  {
+    "id": "bf1e8366-4b8e-43d4-8e76-07adf7a67b94",
+    "card_id": "CARD-10023",
+    "amount": 4108.51,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:41:00Z"
+  },
+  {
+    "id": "46426c45-8d03-417a-b4d3-75c1a29319fa",
+    "card_id": "CARD-10024",
+    "amount": 851.33,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:40:00Z"
+  },
+  {
+    "id": "0d2b91ef-b897-4ec5-aa74-bb18de3b496f",
+    "card_id": "CARD-10027",
+    "amount": 4343.32,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:39:00Z"
+  },
+  {
+    "id": "92779574-c457-4cc3-b5f7-89bca6b07458",
+    "card_id": "CARD-10008",
+    "amount": 224985.24,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:38:00Z"
+  },
+  {
+    "id": "81e5c9f6-93f2-47cc-9a85-910d5a057c11",
+    "card_id": "CARD-10027",
+    "amount": 4798.31,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:35:00Z"
+  },
+  {
+    "id": "7ba24588-4d56-4a3d-b4e7-069aa4540937",
+    "card_id": "CARD-10028",
+    "amount": 30663.13,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:35:00Z"
+  },
+  {
+    "id": "7bf7e1d3-6a66-4fce-b089-fc6d2877f5d9",
+    "card_id": "CARD-10029",
+    "amount": 74337.85,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:33:00Z"
+  },
+  {
+    "id": "894a05e4-30b1-47ef-b10c-0c003fa7f104",
+    "card_id": "CARD-10005",
+    "amount": 3992.84,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:32:00Z"
+  },
+  {
+    "id": "59a1120e-1bb4-4332-98e7-012f39681c81",
+    "card_id": "CARD-10027",
+    "amount": 1171.15,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:28:00Z"
+  },
+  {
+    "id": "3ff350bf-766e-4b15-874e-bc192ef91276",
+    "card_id": "CARD-10005",
+    "amount": 2303.35,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:27:00Z"
+  },
+  {
+    "id": "687a4850-9d9b-4231-bd45-d8efd56ce8ea",
+    "card_id": "CARD-10024",
+    "amount": 4399.99,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:26:00Z"
+  },
+  {
+    "id": "c2baf0e0-2179-43f0-a612-4ab4f9b21e6e",
+    "card_id": "CARD-10018",
+    "amount": 245366.16,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:25:00Z"
+  },
+  {
+    "id": "18c8a616-2410-4e9a-bf77-9cae7318b96d",
+    "card_id": "CARD-10025",
+    "amount": 178615.23,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:21:00Z"
+  },
+  {
+    "id": "fb7d9f1c-57eb-49b1-965e-59dde62d2d06",
+    "card_id": "CARD-10001",
+    "amount": 14500.0,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:18:00Z"
+  },
+  {
+    "id": "93e34c35-ef0a-473d-93d2-d56dd0401587",
+    "card_id": "CARD-10020",
+    "amount": 284306.49,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:18:00Z"
+  },
+  {
+    "id": "de8a774b-cf36-458b-8737-819096da1dac",
+    "card_id": "CARD-10001",
+    "amount": 2163.7,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:16:00Z"
+  },
+  {
+    "id": "e7c421c7-4049-4b71-bd10-6c6081627cf1",
+    "card_id": "CARD-10007",
+    "amount": 3194.34,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:13:00Z"
+  },
+  {
+    "id": "05eee1d4-7f53-488e-8efc-8248e10b1a47",
+    "card_id": "CARD-10014",
+    "amount": 25434.71,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:10:00Z"
+  },
+  {
+    "id": "97ac6aa8-bb24-48a3-9363-57b66f81cf4f",
+    "card_id": "CARD-10014",
+    "amount": 3868.28,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:09:00Z"
+  },
+  {
+    "id": "d450281c-6c6f-4633-a260-772317a0df49",
+    "card_id": "CARD-10007",
+    "amount": 4509.16,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:06:00Z"
+  },
+  {
+    "id": "1b84edc3-d8e0-49de-8217-ea0e896490ab",
+    "card_id": "CARD-10020",
+    "amount": 171861.78,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T06:06:00Z"
+  },
+  {
+    "id": "10d08d11-25f9-44bf-9bb9-61555275eb94",
+    "card_id": "CARD-10026",
+    "amount": 502.76,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:04:00Z"
+  },
+  {
+    "id": "4806f804-0cf0-474c-8c74-dc0f5a575539",
+    "card_id": "CARD-10020",
+    "amount": 636.66,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:01:00Z"
+  },
+  {
+    "id": "47229389-571a-4876-ac30-7511b2b9437a",
+    "card_id": "CARD-10001",
+    "amount": 181.19,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:57:00Z"
+  },
+  {
+    "id": "734a6ca3-8116-43fc-a2e7-c1a612d2fa06",
+    "card_id": "CARD-10016",
+    "amount": 44702.09,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T05:57:00Z"
+  },
+  {
+    "id": "6c52c49f-9b49-4d26-9f57-c59a8715a103",
+    "card_id": "CARD-10004",
+    "amount": 2789.06,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:56:00Z"
+  },
+  {
+    "id": "f6f7f0cc-29ec-4e49-91bd-b8c0c71d5e60",
+    "card_id": "CARD-10013",
+    "amount": 1920.7,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:51:00Z"
+  },
+  {
+    "id": "8ece1128-56ce-4b42-bc9e-1dcbcb7e6268",
+    "card_id": "CARD-10016",
+    "amount": 80620.59,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:50:00Z"
+  },
+  {
+    "id": "a319dcb4-217d-45a0-8568-11cd5563f616",
+    "card_id": "CARD-10007",
+    "amount": 1478.07,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:49:00Z"
+  },
+  {
+    "id": "ce777f00-ecf2-4e76-8519-7ff4006ed6e3",
+    "card_id": "CARD-10009",
+    "amount": 1372.67,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:49:00Z"
+  },
+  {
+    "id": "8fd33afc-91fd-4a4f-8d18-ab95668c8477",
+    "card_id": "CARD-10016",
+    "amount": 1105.06,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:49:00Z"
+  },
+  {
+    "id": "379efc6e-5edb-4d3c-b0b6-3bcf08601833",
+    "card_id": "CARD-10024",
+    "amount": 4657.45,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:48:00Z"
+  },
+  {
+    "id": "e4a4474c-9b33-43a4-a620-f9a974fd33d1",
+    "card_id": "CARD-10012",
+    "amount": 131883.43,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T05:47:00Z"
+  },
+  {
+    "id": "fb1e143b-196f-4dfa-9cd8-fe1adafec8a9",
+    "card_id": "CARD-10024",
+    "amount": 2278.24,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:47:00Z"
+  },
+  {
+    "id": "d40ac5e9-81df-4517-961c-921097fe56c5",
+    "card_id": "CARD-10018",
+    "amount": 317513.17,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:42:00Z"
+  },
+  {
+    "id": "2314d0c8-09f6-4405-8b99-00340a4e2552",
+    "card_id": "CARD-10012",
+    "amount": 1183.05,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:39:00Z"
+  },
+  {
+    "id": "f36cb62b-892e-4161-be2d-740a1e9b23bc",
+    "card_id": "CARD-10015",
+    "amount": 3612.16,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:38:00Z"
+  },
+  {
+    "id": "8d03c91e-4f8d-4238-a88b-78b5b5b453ca",
+    "card_id": "CARD-10019",
+    "amount": 288.57,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:37:00Z"
+  },
+  {
+    "id": "6aa26216-fada-48f5-9c0f-0bdcac7e937c",
+    "card_id": "CARD-10023",
+    "amount": 2273.62,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:35:00Z"
+  },
+  {
+    "id": "7afeb114-9561-4813-8d25-9caab8adad87",
+    "card_id": "CARD-10030",
+    "amount": 13847.17,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:29:00Z"
+  },
+  {
+    "id": "ad66a1bd-9367-4a02-8fdc-6e1bedcb8cb6",
+    "card_id": "CARD-10013",
+    "amount": 1642.99,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:27:00Z"
+  },
+  {
+    "id": "1c221cea-b355-46a5-b2bd-92f29293f705",
+    "card_id": "CARD-10028",
+    "amount": 235392.63,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:27:00Z"
+  },
+  {
+    "id": "9c89d374-c664-45a7-8077-3e33690e7e62",
+    "card_id": "CARD-10022",
+    "amount": 20702.65,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:19:00Z"
+  },
+  {
+    "id": "d7665cda-fe04-4059-b985-fb6217dc8eff",
+    "card_id": "CARD-10019",
+    "amount": 215.64,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:17:00Z"
+  },
+  {
+    "id": "2408a6dc-1346-41a9-b680-2cdb77e490c7",
+    "card_id": "CARD-10023",
+    "amount": 4327.91,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:16:00Z"
+  },
+  {
+    "id": "f4e95734-5052-4700-a077-96a38685abaa",
+    "card_id": "CARD-10009",
+    "amount": 27581.23,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:12:00Z"
+  },
+  {
+    "id": "b4a69f3c-8d3a-4d99-b11c-21c9bdc14f1f",
+    "card_id": "CARD-10007",
+    "amount": 4853.03,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:10:00Z"
+  },
+  {
+    "id": "f5141058-3138-4975-bbf3-3a349c2dfa97",
+    "card_id": "CARD-10025",
+    "amount": 32927.89,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:08:00Z"
+  },
+  {
+    "id": "35102852-b474-4349-89fc-2cd8c56bad4c",
+    "card_id": "CARD-10025",
+    "amount": 312821.32,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:01:00Z"
+  },
+  {
+    "id": "18c26797-6142-4a7d-97be-31111a2a73ed",
+    "card_id": "CARD-10001",
+    "amount": 896.3,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:00:00Z"
+  },
+  {
+    "id": "30974b2b-46a0-4a9b-a5ec-7acd0f8035f5",
+    "card_id": "CARD-10024",
+    "amount": 3441.27,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:59:00Z"
+  },
+  {
+    "id": "ad371d9e-92cf-4021-9f33-242d49ac9087",
+    "card_id": "CARD-10023",
+    "amount": 27562.67,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:55:00Z"
+  },
+  {
+    "id": "7aa4f052-bf51-4362-81a6-4feda7edc8d8",
+    "card_id": "CARD-10020",
+    "amount": 199267.66,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T04:48:00Z"
+  },
+  {
+    "id": "f48f709c-49a2-4441-8ac4-de854a5b1aff",
+    "card_id": "CARD-10020",
+    "amount": 1285.08,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:43:00Z"
+  },
+  {
+    "id": "21bddb41-0699-4731-9dcf-8766a93b12cd",
+    "card_id": "CARD-10025",
+    "amount": 3982.87,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:43:00Z"
+  },
+  {
+    "id": "b28f41de-fb14-4bc3-b04b-8590de9e3757",
+    "card_id": "CARD-10020",
+    "amount": 1960.61,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:41:00Z"
+  },
+  {
+    "id": "39c59df9-87f2-45d6-a7ba-26acab7a3d1c",
+    "card_id": "CARD-10025",
+    "amount": 183353.81,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T04:41:00Z"
+  },
+  {
+    "id": "7354ea6f-6160-4459-85c7-504bc693da11",
+    "card_id": "CARD-10016",
+    "amount": 3819.33,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:40:00Z"
+  },
+  {
+    "id": "bdab07e7-9d9d-428e-9bf6-45f623245211",
+    "card_id": "CARD-10025",
+    "amount": 1165.79,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:36:00Z"
+  },
+  {
+    "id": "01539221-2331-4a28-8550-eca8ae62990c",
+    "card_id": "CARD-10009",
+    "amount": 34857.15,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:35:00Z"
+  },
+  {
+    "id": "6dc7cac7-fd72-4050-96a9-954fdc33e1f9",
+    "card_id": "CARD-10016",
+    "amount": 4510.82,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:35:00Z"
+  },
+  {
+    "id": "32c5bd89-b70b-4420-b104-3785658b2523",
+    "card_id": "CARD-10013",
+    "amount": 4508.53,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:33:00Z"
+  },
+  {
+    "id": "e86e8e63-0f25-477d-a559-90e74910fade",
+    "card_id": "CARD-10013",
+    "amount": 138993.06,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "SG",
+    "timestamp": "2026-12-05T04:32:00Z"
+  },
+  {
+    "id": "4767d76c-162f-4a24-af43-613cd4aac9a3",
+    "card_id": "CARD-10014",
+    "amount": 1438.3,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:32:00Z"
+  },
+  {
+    "id": "50ee7a92-a091-41e0-b891-b0c3dd3f487e",
+    "card_id": "CARD-10030",
+    "amount": 3236.36,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:32:00Z"
+  },
+  {
+    "id": "e3e9de99-f10c-418b-9eb0-e38a675dd5af",
+    "card_id": "CARD-10006",
+    "amount": 476.21,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:28:00Z"
+  },
+  {
+    "id": "e21342b0-f1ee-4ba3-9343-2e611ca3c448",
+    "card_id": "CARD-10007",
+    "amount": 2202.9,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:27:00Z"
+  },
+  {
+    "id": "330f8be1-a689-4424-ba3a-10e179c773a0",
+    "card_id": "CARD-10013",
+    "amount": 2237.42,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:24:00Z"
+  },
+  {
+    "id": "6afa828c-2cd1-4b9f-abe5-841fe9c96c52",
+    "card_id": "CARD-10028",
+    "amount": 35124.97,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:24:00Z"
+  },
+  {
+    "id": "32ffe294-4d57-4880-9865-d69a74f33103",
+    "card_id": "CARD-10022",
+    "amount": 4767.74,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:22:00Z"
+  },
+  {
+    "id": "9a4ffc0c-9165-42ed-8c63-6e95025f5543",
+    "card_id": "CARD-10013",
+    "amount": 230266.42,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "US",
+    "timestamp": "2026-12-05T04:19:00Z"
+  },
+  {
+    "id": "ae849217-1d53-434b-b881-39b9ae270da7",
+    "card_id": "CARD-10003",
+    "amount": 4281.74,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:18:00Z"
+  },
+  {
+    "id": "d9df0d0e-225a-4d6c-b045-8043e3a68a70",
+    "card_id": "CARD-10018",
+    "amount": 31321.03,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:17:00Z"
+  },
+  {
+    "id": "bfbeac7a-efc5-4738-afb2-1e667ed17aab",
+    "card_id": "CARD-10013",
+    "amount": 836.69,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:14:00Z"
+  },
+  {
+    "id": "0e51f30d-c6a7-4e39-84b0-32ccd7c524a5",
+    "card_id": "CARD-10002",
+    "amount": 2823.36,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:11:00Z"
+  },
+  {
+    "id": "915a1c30-4b86-45a1-8a6f-bff8564cfbd2",
+    "card_id": "CARD-10016",
+    "amount": 132724.49,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "AE",
+    "timestamp": "2026-12-05T04:11:00Z"
+  },
+  {
+    "id": "23ff23d3-fb4f-488a-af4d-d219186b2880",
+    "card_id": "CARD-10014",
+    "amount": 67091.68,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T04:06:00Z"
+  },
+  {
+    "id": "41dc1c60-a5f6-4735-b57b-6b29bb2aa146",
+    "card_id": "CARD-10016",
+    "amount": 1027.51,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:03:00Z"
+  },
+  {
+    "id": "951c25d5-4d4c-4280-9462-52e7f43ba052",
+    "card_id": "CARD-10015",
+    "amount": 117413.13,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:02:00Z"
+  },
+  {
+    "id": "e346f415-e526-4a2b-ac50-ace480a52e65",
+    "card_id": "CARD-10008",
+    "amount": 63543.47,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T04:00:00Z"
+  },
+  {
+    "id": "25b8fd4b-32fa-4de8-8e7a-e7f639820cff",
+    "card_id": "CARD-10010",
+    "amount": 1277.37,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:58:00Z"
+  },
+  {
+    "id": "83e96ef4-6d7d-45d0-93b5-9af767ce378f",
+    "card_id": "CARD-10014",
+    "amount": 1705.2,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:58:00Z"
+  },
+  {
+    "id": "448aaa9e-66b2-4c5b-90c1-87fcce177b4e",
+    "card_id": "CARD-10002",
+    "amount": 1249.43,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:55:00Z"
+  },
+  {
+    "id": "9b11b530-fd24-4c11-bf6b-8cdf74797b61",
+    "card_id": "CARD-10017",
+    "amount": 172836.57,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "US",
+    "timestamp": "2026-12-05T03:54:00Z"
+  },
+  {
+    "id": "77242041-1e43-4bd2-aaf4-07f70fe76149",
+    "card_id": "CARD-10008",
+    "amount": 1824.09,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:52:00Z"
+  },
+  {
+    "id": "b42a0456-8736-4a84-b25e-134d86879aa9",
+    "card_id": "CARD-10030",
+    "amount": 126297.44,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T03:51:00Z"
+  },
+  {
+    "id": "3818cfd3-3889-436a-9d58-17e85e175b66",
+    "card_id": "CARD-10017",
+    "amount": 2369.4,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:46:00Z"
+  },
+  {
+    "id": "598336e3-75d6-4ed4-ab1f-a9f2d10bd1d0",
+    "card_id": "CARD-10008",
+    "amount": 2409.31,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:43:00Z"
+  },
+  {
+    "id": "4d85a3d2-a1a2-4485-b134-8c2a780b3657",
+    "card_id": "CARD-10030",
+    "amount": 874.6,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:43:00Z"
+  },
+  {
+    "id": "3f59e4f2-c309-4b6e-b7e9-d2e2d35ac07a",
+    "card_id": "CARD-10030",
+    "amount": 2064.39,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:43:00Z"
+  },
+  {
+    "id": "2a1f1b61-265c-49d9-8962-8f6e929c93b3",
+    "card_id": "CARD-10026",
+    "amount": 200127.05,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:42:00Z"
+  },
+  {
+    "id": "720b274b-82a7-4586-a61d-9cde1747f387",
+    "card_id": "CARD-10024",
+    "amount": 109431.39,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:39:00Z"
+  },
+  {
+    "id": "3170f437-a8f7-4f5a-860e-df5b39118497",
+    "card_id": "CARD-10008",
+    "amount": 1614.92,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:38:00Z"
+  },
+  {
+    "id": "5744f596-7422-4167-ab7a-2460604e46cb",
+    "card_id": "CARD-10028",
+    "amount": 590.44,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:36:00Z"
+  },
+  {
+    "id": "ce920136-ac3a-412f-b65e-6cb58f0d5540",
+    "card_id": "CARD-10022",
+    "amount": 22741.13,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:30:00Z"
+  },
+  {
+    "id": "6c776e95-0b98-4ccd-92b2-102d940c3503",
+    "card_id": "CARD-10008",
+    "amount": 55799.1,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:26:00Z"
+  },
+  {
+    "id": "f6ba745b-a558-41e3-bab2-b77dfa740cc8",
+    "card_id": "CARD-10010",
+    "amount": 161108.37,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T03:18:00Z"
+  },
+  {
+    "id": "a8499b92-6b52-42e3-94fc-dd549e8fc965",
+    "card_id": "CARD-10006",
+    "amount": 2884.44,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:17:00Z"
+  },
+  {
+    "id": "db20a56e-dc81-4fe7-8eda-8bbb71710434",
+    "card_id": "CARD-10005",
+    "amount": 4347.53,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:16:00Z"
+  },
+  {
+    "id": "f2e9702d-11e9-4daa-ae69-81a35d3d9e56",
+    "card_id": "CARD-10009",
+    "amount": 2734.57,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:16:00Z"
+  },
+  {
+    "id": "2db0728d-1e5e-4e54-9907-7299dc3bbdd8",
+    "card_id": "CARD-10020",
+    "amount": 192724.07,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T03:16:00Z"
+  },
+  {
+    "id": "497ec6d1-081f-46dc-b8d9-a88aef0bea4f",
+    "card_id": "CARD-10010",
+    "amount": 475.92,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:13:00Z"
+  },
+  {
+    "id": "f6d22a7b-aec7-4a82-948b-4376602a4e57",
+    "card_id": "CARD-10020",
+    "amount": 1397.44,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:11:00Z"
+  },
+  {
+    "id": "6118433b-882c-4d1e-ac93-a7918b60c511",
+    "card_id": "CARD-10020",
+    "amount": 62124.98,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "AE",
+    "timestamp": "2026-12-05T03:07:00Z"
+  },
+  {
+    "id": "6b535a19-a902-473f-8f39-f648083f64c3",
+    "card_id": "CARD-10015",
+    "amount": 128047.18,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:03:00Z"
+  },
+  {
+    "id": "fa7e5d94-05d1-4b63-8194-f97f00e3a026",
+    "card_id": "CARD-10020",
+    "amount": 789.92,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:59:00Z"
+  },
+  {
+    "id": "b40a9181-ac09-4db7-9908-6e477249f62c",
+    "card_id": "CARD-10008",
+    "amount": 81737.63,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:54:00Z"
+  },
+  {
+    "id": "0e731dd7-c6ac-4b04-9d1d-6cd1c11f6bf5",
+    "card_id": "CARD-10015",
+    "amount": 12396.78,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:49:00Z"
+  },
+  {
+    "id": "fc568b53-24ac-4722-a052-77394d406f1b",
+    "card_id": "CARD-10017",
+    "amount": 124985.36,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "US",
+    "timestamp": "2026-12-05T02:47:00Z"
+  },
+  {
+    "id": "8e4c3ab5-6d5d-4477-adc2-9178a0411612",
+    "card_id": "CARD-10015",
+    "amount": 71153.77,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:42:00Z"
+  },
+  {
+    "id": "c5c51060-9911-41e7-93d5-63ae51a3ac26",
+    "card_id": "CARD-10017",
+    "amount": 1909.34,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:39:00Z"
+  },
+  {
+    "id": "4cfd0fc1-39b0-4e2a-996e-684f3db0174e",
+    "card_id": "CARD-10019",
+    "amount": 75245.31,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:34:00Z"
+  },
+  {
+    "id": "d98868dd-9c7c-4377-b9a2-8903fbe33b24",
+    "card_id": "CARD-10010",
+    "amount": 267.24,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:28:00Z"
+  },
+  {
+    "id": "143df5b3-a58e-43dd-948c-1d84340de049",
+    "card_id": "CARD-10012",
+    "amount": 126761.59,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:26:00Z"
+  },
+  {
+    "id": "4cc57e0d-2633-4018-a883-ac6e6a944054",
+    "card_id": "CARD-10019",
+    "amount": 1001.22,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:26:00Z"
+  },
+  {
+    "id": "2c9b662e-040a-4aae-92e2-afd996bf10ab",
+    "card_id": "CARD-10025",
+    "amount": 221.33,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:23:00Z"
+  },
+  {
+    "id": "87ad8b26-8eaa-4841-aaa0-426df7c0d5f7",
+    "card_id": "CARD-10012",
+    "amount": 1018.62,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:21:00Z"
+  },
+  {
+    "id": "ab73295b-344a-44b8-82c1-8a62ef48e8d5",
+    "card_id": "CARD-10006",
+    "amount": 2951.63,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:20:00Z"
+  },
+  {
+    "id": "9adf4709-ac75-4344-a08e-149e44b9e602",
+    "card_id": "CARD-10019",
+    "amount": 40067.39,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:17:00Z"
+  },
+  {
+    "id": "cc530e36-addc-4e13-ab3b-4d37560c95ee",
+    "card_id": "CARD-10012",
+    "amount": 2481.08,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:16:00Z"
+  },
+  {
+    "id": "363908bf-03ec-48ff-a8b3-d763f4ff3f3a",
+    "card_id": "CARD-10010",
+    "amount": 47093.37,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:14:00Z"
+  },
+  {
+    "id": "20ac3703-eb67-446a-b7a6-e17cd72b6108",
+    "card_id": "CARD-10012",
+    "amount": 2090.72,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:14:00Z"
+  },
+  {
+    "id": "a6129a1c-889d-4b76-b75c-30b561730c48",
+    "card_id": "CARD-10011",
+    "amount": 139916.37,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:09:00Z"
+  },
+  {
+    "id": "0b1f9163-ce9f-457f-83b7-a3a69a8dca03",
+    "card_id": "CARD-10001",
+    "amount": 1873.1,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:08:00Z"
+  },
+  {
+    "id": "7ab99428-378e-4510-8f10-d33eabe42e7d",
+    "card_id": "CARD-10010",
+    "amount": 1592.68,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:06:00Z"
+  },
+  {
+    "id": "ea45ba41-6589-4da1-b45a-f934b42a2d93",
+    "card_id": "CARD-10011",
+    "amount": 1165.19,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:04:00Z"
+  },
+  {
+    "id": "78308631-b8f0-488e-bb37-afaecd8563ca",
+    "card_id": "CARD-10016",
+    "amount": 24623.39,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:00:00Z"
+  },
+  {
+    "id": "75c8e90d-9e3d-450d-b296-d9f0cd2372c2",
+    "card_id": "CARD-10029",
+    "amount": 4787.76,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:54:00Z"
+  },
+  {
+    "id": "7bf47042-bd15-41c8-b764-fbda3108d448",
+    "card_id": "CARD-10015",
+    "amount": 3808.51,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:53:00Z"
+  },
+  {
+    "id": "42c21797-0426-4cc9-a55b-30e2bdc2b74b",
+    "card_id": "CARD-10018",
+    "amount": 20747.75,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:53:00Z"
+  },
+  {
+    "id": "1d181ee9-86ad-4a8c-abc4-123ebde13c1b",
+    "card_id": "CARD-10025",
+    "amount": 1423.76,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:48:00Z"
+  },
+  {
+    "id": "3ee82983-d557-4241-91dd-b9bf613d2de9",
+    "card_id": "CARD-10026",
+    "amount": 106990.82,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:48:00Z"
+  },
+  {
+    "id": "a446be72-364c-411a-a9ab-364a1777e8cb",
+    "card_id": "CARD-10024",
+    "amount": 4797.39,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:45:00Z"
+  },
+  {
+    "id": "cb8383f2-bb96-4602-ab11-5c3675f8e3a8",
+    "card_id": "CARD-10028",
+    "amount": 272721.86,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:40:00Z"
+  },
+  {
+    "id": "4d3485c5-c5c1-4eb4-b27b-3d901a16342c",
+    "card_id": "CARD-10013",
+    "amount": 514.78,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:37:00Z"
+  },
+  {
+    "id": "fec21bbe-6624-4bfa-8fcc-a39ab683d2e6",
+    "card_id": "CARD-10004",
+    "amount": 4778.94,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:35:00Z"
+  },
+  {
+    "id": "d8c128e7-d6cd-4155-88a8-ac7f862138ad",
+    "card_id": "CARD-10012",
+    "amount": 290681.6,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:33:00Z"
+  },
+  {
+    "id": "142c3fe8-60e7-4113-ac1b-8ca1f91e1d4c",
+    "card_id": "CARD-10001",
+    "amount": 3652.71,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:24:00Z"
+  },
+  {
+    "id": "654821d0-7fcd-4eb1-a7ca-d415366eb16f",
+    "card_id": "CARD-10002",
+    "amount": 467.71,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:24:00Z"
+  },
+  {
+    "id": "0f79a8a7-5f8a-44bd-b4bd-0c938177b661",
+    "card_id": "CARD-10029",
+    "amount": 130804.49,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "US",
+    "timestamp": "2026-12-05T01:24:00Z"
+  },
+  {
+    "id": "0463750e-4964-4b96-ba3c-1628892621df",
+    "card_id": "CARD-10029",
+    "amount": 14809.99,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T01:22:00Z"
+  },
+  {
+    "id": "b6aae05b-13d5-42f7-b09b-7d97464c04af",
+    "card_id": "CARD-10011",
+    "amount": 2476.07,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:19:00Z"
+  },
+  {
+    "id": "c5f8bc16-f786-4b50-91c5-8ef0dd463c09",
+    "card_id": "CARD-10008",
+    "amount": 2062.64,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:17:00Z"
+  },
+  {
+    "id": "116658ce-3b3f-4800-a175-a9c3d7b102a9",
+    "card_id": "CARD-10029",
+    "amount": 1207.26,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:16:00Z"
+  },
+  {
+    "id": "0308aa5e-694d-4b00-8d38-8327883f13c6",
+    "card_id": "CARD-10029",
+    "amount": 334.61,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:14:00Z"
+  },
+  {
+    "id": "5abca6e5-d0b1-43eb-809e-7a8086c5d1d6",
+    "card_id": "CARD-10030",
+    "amount": 37014.78,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "AE",
+    "timestamp": "2026-12-05T01:13:00Z"
+  },
+  {
+    "id": "31b1b099-d527-41e7-99bc-143efb02bebb",
+    "card_id": "CARD-10015",
+    "amount": 1477.2,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:11:00Z"
+  },
+  {
+    "id": "4ccb2355-39d1-47ff-b27e-1442fd7fe973",
+    "card_id": "CARD-10020",
+    "amount": 20380.27,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:05:00Z"
+  },
+  {
+    "id": "92698698-61a1-4729-bcb9-83501b4da0fe",
+    "card_id": "CARD-10022",
+    "amount": 4946.99,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:05:00Z"
+  },
+  {
+    "id": "863e1f2a-18a8-46ef-ab05-3fc41b656dab",
+    "card_id": "CARD-10030",
+    "amount": 2301.5,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:05:00Z"
+  },
+  {
+    "id": "059dd55d-4b94-4e30-b303-f438fe2110d0",
+    "card_id": "CARD-10022",
+    "amount": 1873.0,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:03:00Z"
+  },
+  {
+    "id": "8a476a87-e49d-481d-91d8-7c6455fa1ab8",
+    "card_id": "CARD-10011",
+    "amount": 1521.5,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:55:00Z"
+  },
+  {
+    "id": "5e84f058-d5a8-44eb-8939-23de8babce3b",
+    "card_id": "CARD-10007",
+    "amount": 3466.89,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:44:00Z"
+  },
+  {
+    "id": "d50755d9-a5d0-4d53-9e12-42e3f27292b6",
+    "card_id": "CARD-10019",
+    "amount": 4532.06,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:39:00Z"
+  },
+  {
+    "id": "f10013a7-c6de-42f0-930a-c1c7b8ba8368",
+    "card_id": "CARD-10028",
+    "amount": 905.56,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:38:00Z"
+  },
+  {
+    "id": "b540b30e-039f-4a25-8d61-68bd2defe193",
+    "card_id": "CARD-10015",
+    "amount": 1571.98,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:31:00Z"
+  },
+  {
+    "id": "7872bdeb-2cd9-4cbb-819a-d58cc35b1c8c",
+    "card_id": "CARD-10018",
+    "amount": 1443.65,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:28:00Z"
+  },
+  {
+    "id": "907bfe36-9786-48f8-a4de-82e6e82c7d7b",
+    "card_id": "CARD-10012",
+    "amount": 4857.47,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:27:00Z"
+  },
+  {
+    "id": "284c03d2-27d4-45b6-8d77-c5a0e222b6a6",
+    "card_id": "CARD-10028",
+    "amount": 2874.45,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:26:00Z"
+  },
+  {
+    "id": "11ce5dd2-b45e-41f0-b139-d32c93cd59bf",
+    "card_id": "CARD-10001",
+    "amount": 2799.8,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:22:00Z"
+  },
+  {
+    "id": "271e3ee2-b1a6-41f1-a20e-99d33b33f3d8",
+    "card_id": "CARD-10011",
+    "amount": 536.77,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:18:00Z"
+  },
+  {
+    "id": "69288e92-c68a-452f-9b23-aa8c3bcabf85",
+    "card_id": "CARD-10020",
+    "amount": 1296.27,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:06:00Z"
+  },
+  {
+    "id": "935f2b0a-a138-4ddc-a2d9-de5d6a18ce4c",
+    "card_id": "CARD-10010",
+    "amount": 3838.75,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T00:04:00Z"
+  },
+  {
+    "id": "6a5d932b-45ff-4c83-b495-db4e82456fb4",
+    "card_id": "CARD-10019",
+    "amount": 889.06,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:56:00Z"
+  },
+  {
+    "id": "dd750e98-90e0-495f-8212-b554464458b4",
+    "card_id": "CARD-10022",
+    "amount": 4844.13,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:56:00Z"
+  },
+  {
+    "id": "96fc734d-a003-4d28-8a8f-3653c9af18f8",
+    "card_id": "CARD-10017",
+    "amount": 3449.45,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:49:00Z"
+  },
+  {
+    "id": "aca5e2fd-b966-442a-ad23-8d36dc322c97",
+    "card_id": "CARD-10023",
+    "amount": 3769.93,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:41:00Z"
+  },
+  {
+    "id": "abf3e3fc-2181-4d25-a552-38a643ff5011",
+    "card_id": "CARD-10006",
+    "amount": 3587.72,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:38:00Z"
+  },
+  {
+    "id": "61985d54-cfb8-4e6f-a9d6-8f23b489d070",
+    "card_id": "CARD-10020",
+    "amount": 359.51,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:34:00Z"
+  },
+  {
+    "id": "4eea04e7-0ab5-4bde-a0a0-45026e068097",
+    "card_id": "CARD-10007",
+    "amount": 2946.05,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:32:00Z"
+  },
+  {
+    "id": "3e5a87e3-5560-4b22-896b-5edb0cf2b69b",
+    "card_id": "CARD-10024",
+    "amount": 3219.57,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:22:00Z"
+  },
+  {
+    "id": "8da8eee4-0df5-4ac6-b96b-648a0ba6eab9",
+    "card_id": "CARD-10015",
+    "amount": 2713.85,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:18:00Z"
+  },
+  {
+    "id": "7394988f-847f-49b4-a64d-1bcb702753a1",
+    "card_id": "CARD-10004",
+    "amount": 3374.1,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:16:00Z"
+  },
+  {
+    "id": "03902c5d-6502-46a2-8a6a-2224171e16cc",
+    "card_id": "CARD-10023",
+    "amount": 4853.72,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:13:00Z"
+  },
+  {
+    "id": "716fda0a-45a8-4829-94e2-86e5ac8936bc",
+    "card_id": "CARD-10028",
+    "amount": 3771.29,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:13:00Z"
+  },
+  {
+    "id": "ef8c485b-c07a-40f2-add4-253b50f0fd0a",
+    "card_id": "CARD-10006",
+    "amount": 3248.4,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:03:00Z"
+  },
+  {
+    "id": "d9178793-a9d3-42e6-905c-c6869f871ce7",
+    "card_id": "CARD-10009",
+    "amount": 3338.34,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T23:03:00Z"
+  },
+  {
+    "id": "25c73c44-3e75-43b4-a64f-a6637e8f8095",
+    "card_id": "CARD-10010",
+    "amount": 1083.29,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:46:00Z"
+  },
+  {
+    "id": "ff37d19c-2e76-428b-8735-44f9ea83bf00",
+    "card_id": "CARD-10018",
+    "amount": 2641.03,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:45:00Z"
+  },
+  {
+    "id": "969b6662-0562-4059-968c-c69b1064005c",
+    "card_id": "CARD-10004",
+    "amount": 730.82,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:42:00Z"
+  },
+  {
+    "id": "bfbf397b-ac3e-4b0d-9e5b-a13d746cdb77",
+    "card_id": "CARD-10023",
+    "amount": 1419.4,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:36:00Z"
+  },
+  {
+    "id": "1723199d-bf2c-44a0-ba3c-8a71ff574e2b",
+    "card_id": "CARD-10021",
+    "amount": 478.42,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:33:00Z"
+  },
+  {
+    "id": "83639007-5cae-4610-872c-1fe372c22a16",
+    "card_id": "CARD-10025",
+    "amount": 3729.19,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:33:00Z"
+  },
+  {
+    "id": "7daa39f0-c0b6-4ce2-9e53-790aa34b6cf6",
+    "card_id": "CARD-10015",
+    "amount": 1552.26,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:28:00Z"
+  },
+  {
+    "id": "89456f27-d7fa-4d8d-bb2c-a025adf4e62d",
+    "card_id": "CARD-10008",
+    "amount": 1489.8,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:25:00Z"
+  },
+  {
+    "id": "df615a5c-b432-4070-a23d-4c2fc2a79689",
+    "card_id": "CARD-10021",
+    "amount": 2233.06,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:12:00Z"
+  },
+  {
+    "id": "45ee432d-6a07-4213-b129-cec79b69554d",
+    "card_id": "CARD-10028",
+    "amount": 3327.31,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:10:00Z"
+  },
+  {
+    "id": "9c3eb2d5-91e1-4a96-b6f7-2255c01f36bf",
+    "card_id": "CARD-10014",
+    "amount": 4381.83,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T22:07:00Z"
+  },
+  {
+    "id": "7a8d03aa-782a-45e0-88ca-765192f5df7b",
+    "card_id": "CARD-10015",
+    "amount": 642.42,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T21:45:00Z"
+  },
+  {
+    "id": "d605e770-8a63-4881-bfd0-f9d5a6f2f7b8",
+    "card_id": "CARD-10005",
+    "amount": 2791.56,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T21:40:00Z"
+  },
+  {
+    "id": "1b19d8b8-d830-4081-afcc-57dd168fae12",
+    "card_id": "CARD-10029",
+    "amount": 4143.72,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T21:40:00Z"
+  },
+  {
+    "id": "533420e6-d9d8-4b8d-be8a-dee70758e201",
+    "card_id": "CARD-10014",
+    "amount": 3357.3,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T21:24:00Z"
+  },
+  {
+    "id": "a18ff6b6-b535-406e-922c-9a5601d74256",
+    "card_id": "CARD-10004",
+    "amount": 2808.82,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T21:22:00Z"
+  },
+  {
+    "id": "5f18e583-f0b6-483f-a377-f6f1d289f0ab",
+    "card_id": "CARD-10023",
+    "amount": 3377.24,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T21:18:00Z"
+  },
+  {
+    "id": "0769165f-e746-4cb9-8ca9-cf07b1aa0f6a",
+    "card_id": "CARD-10021",
+    "amount": 632.43,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:47:00Z"
+  },
+  {
+    "id": "1c8eaee9-5715-4d6f-a416-1293c4c2e2e3",
+    "card_id": "CARD-10003",
+    "amount": 4396.98,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:44:00Z"
+  },
+  {
+    "id": "b8db0672-f42d-47cc-80d4-af5974273ca3",
+    "card_id": "CARD-10003",
+    "amount": 1558.8,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:37:00Z"
+  },
+  {
+    "id": "688c7015-aab9-4e49-8f2d-479681d2c7de",
+    "card_id": "CARD-10009",
+    "amount": 748.2,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:37:00Z"
+  },
+  {
+    "id": "dedab027-6550-474a-9422-373f862268d1",
+    "card_id": "CARD-10029",
+    "amount": 1317.92,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:12:00Z"
+  },
+  {
+    "id": "6e417d47-5ff5-45ea-9bc4-40f14b1a269b",
+    "card_id": "CARD-10021",
+    "amount": 370.76,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:11:00Z"
+  },
+  {
+    "id": "87d292a6-98ee-4c2b-be9f-ecaa6182f347",
+    "card_id": "CARD-10026",
+    "amount": 755.72,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:03:00Z"
+  },
+  {
+    "id": "5913f9d3-7852-49f4-975b-a98df8140102",
+    "card_id": "CARD-10018",
+    "amount": 2959.58,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T20:01:00Z"
+  },
+  {
+    "id": "398d1ca6-8b68-40b5-9d61-fac36cd5e859",
+    "card_id": "CARD-10017",
+    "amount": 3323.68,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:49:00Z"
+  },
+  {
+    "id": "3c835dc0-d944-4fa5-80e9-ab30ed2662e9",
+    "card_id": "CARD-10005",
+    "amount": 220.84,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:44:00Z"
+  },
+  {
+    "id": "42deffcc-f86c-4ca2-a085-96db1d870966",
+    "card_id": "CARD-10008",
+    "amount": 1739.52,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:42:00Z"
+  },
+  {
+    "id": "6f3f920c-98b8-44cc-9bc0-44fc09cb3942",
+    "card_id": "CARD-10008",
+    "amount": 1007.13,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:41:00Z"
+  },
+  {
+    "id": "e25d36eb-9e9a-4f83-8668-03ee78b2b549",
+    "card_id": "CARD-10023",
+    "amount": 670.06,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:35:00Z"
+  },
+  {
+    "id": "dde9f863-22bd-4388-adb9-9102a48b3dbe",
+    "card_id": "CARD-10012",
+    "amount": 3332.4,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:27:00Z"
+  },
+  {
+    "id": "57207246-4223-423b-8c3e-bdde5ad5cf06",
+    "card_id": "CARD-10014",
+    "amount": 1022.83,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:25:00Z"
+  },
+  {
+    "id": "146d3f31-fc37-4a4c-8a15-544dc5e7ce8a",
+    "card_id": "CARD-10001",
+    "amount": 369.96,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:21:00Z"
+  },
+  {
+    "id": "2dbc2134-c30f-446e-8026-695ff8cda88b",
+    "card_id": "CARD-10003",
+    "amount": 4354.09,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:21:00Z"
+  },
+  {
+    "id": "66aa9385-dd59-4a71-b6b8-24817b3a4e3e",
+    "card_id": "CARD-10005",
+    "amount": 948.29,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:18:00Z"
+  },
+  {
+    "id": "1d4a3d81-b3a7-40e0-8b08-587d1963c26d",
+    "card_id": "CARD-10026",
+    "amount": 1565.51,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:12:00Z"
+  },
+  {
+    "id": "63f2ae24-fc3d-4348-808d-4127610461e3",
+    "card_id": "CARD-10005",
+    "amount": 4481.73,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:03:00Z"
+  },
+  {
+    "id": "292bd156-db94-4570-9ac7-0ec0ab8ddeb4",
+    "card_id": "CARD-10018",
+    "amount": 2110.07,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:01:00Z"
+  },
+  {
+    "id": "92f837d4-4750-4f1d-833a-1f6c1d691fba",
+    "card_id": "CARD-10027",
+    "amount": 4207.79,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T19:01:00Z"
+  },
+  {
+    "id": "f2b43abf-8441-4efd-8299-436a8e485223",
+    "card_id": "CARD-10014",
+    "amount": 1492.36,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:58:00Z"
+  },
+  {
+    "id": "8e200724-7d13-4018-a80b-ac63b856d035",
+    "card_id": "CARD-10014",
+    "amount": 1067.07,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:54:00Z"
+  },
+  {
+    "id": "362f5e5c-53cd-4268-a10c-f37342999aa4",
+    "card_id": "CARD-10012",
+    "amount": 2366.15,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:53:00Z"
+  },
+  {
+    "id": "6ba25efe-311c-4eb6-a095-eef68dedf9fb",
+    "card_id": "CARD-10009",
+    "amount": 1715.68,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:52:00Z"
+  },
+  {
+    "id": "2b0abedd-c774-44cb-9543-fc3c38b8f24e",
+    "card_id": "CARD-10029",
+    "amount": 1639.32,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:52:00Z"
+  },
+  {
+    "id": "668409e3-f1f8-443e-a99f-131849c8a43f",
+    "card_id": "CARD-10018",
+    "amount": 1733.06,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:49:00Z"
+  },
+  {
+    "id": "25074181-8d1f-4540-b4ef-f5453e652603",
+    "card_id": "CARD-10019",
+    "amount": 4156.67,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:48:00Z"
+  },
+  {
+    "id": "a5cc8bf7-38ab-454c-9c2e-58deea4e3617",
+    "card_id": "CARD-10023",
+    "amount": 4677.21,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:43:00Z"
+  },
+  {
+    "id": "c521bf2d-dc45-4539-803f-3538e4855aa1",
+    "card_id": "CARD-10010",
+    "amount": 3299.08,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:41:00Z"
+  },
+  {
+    "id": "f53d4330-cdda-44ba-ad06-e8cf3805f907",
+    "card_id": "CARD-10010",
+    "amount": 4400.23,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:40:00Z"
+  },
+  {
+    "id": "3a7e8e14-e359-4ee1-b399-1a476e191042",
+    "card_id": "CARD-10026",
+    "amount": 4243.41,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:37:00Z"
+  },
+  {
+    "id": "2051acef-097a-4e10-b6fe-bc0e7ecddbaf",
+    "card_id": "CARD-10020",
+    "amount": 2003.18,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:31:00Z"
+  },
+  {
+    "id": "8ae8905b-54b4-4482-a858-6eba6a34c854",
+    "card_id": "CARD-10011",
+    "amount": 3540.81,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:24:00Z"
+  },
+  {
+    "id": "0f44704f-1247-4a4e-a469-98e8d39e198b",
+    "card_id": "CARD-10017",
+    "amount": 3258.65,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:23:00Z"
+  },
+  {
+    "id": "f0e98b3b-40a2-4c60-8d27-0659f72ada9b",
+    "card_id": "CARD-10015",
+    "amount": 2264.25,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:16:00Z"
+  },
+  {
+    "id": "72bb912d-7da6-4785-b63b-4dc3a559e463",
+    "card_id": "CARD-10014",
+    "amount": 3789.19,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:04:00Z"
+  },
+  {
+    "id": "7f2984f5-bec3-4a37-9b3d-74bde91e314e",
+    "card_id": "CARD-10022",
+    "amount": 3441.84,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T18:04:00Z"
+  },
+  {
+    "id": "4f76e388-12fe-48bf-81e0-d4895a18e2a3",
+    "card_id": "CARD-10030",
+    "amount": 3972.38,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:55:00Z"
+  },
+  {
+    "id": "eadf5085-3fcb-4546-8eb2-25790cdb1ca4",
+    "card_id": "CARD-10010",
+    "amount": 3490.38,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:53:00Z"
+  },
+  {
+    "id": "9b689c88-3ae9-49fe-8c82-18dac696f5e6",
+    "card_id": "CARD-10022",
+    "amount": 4147.63,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:53:00Z"
+  },
+  {
+    "id": "f512c4c3-b253-4218-ac4a-37ea490617f2",
+    "card_id": "CARD-10005",
+    "amount": 1422.97,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:49:00Z"
+  },
+  {
+    "id": "91b78d8e-d301-4989-bfbb-b17f9854ce4e",
+    "card_id": "CARD-10017",
+    "amount": 946.43,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:43:00Z"
+  },
+  {
+    "id": "aae65fc1-76f2-4bfe-8d29-a36f222282e1",
+    "card_id": "CARD-10010",
+    "amount": 4222.01,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:36:00Z"
+  },
+  {
+    "id": "c85aca46-90e0-44a0-bbdd-3933cbd58bf6",
+    "card_id": "CARD-10013",
+    "amount": 4231.41,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:36:00Z"
+  },
+  {
+    "id": "c4767556-f97b-42dd-8f9b-72aed85c16bd",
+    "card_id": "CARD-10027",
+    "amount": 1235.56,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:34:00Z"
+  },
+  {
+    "id": "63b4c08b-6b8e-469f-9538-5b0e34f3193c",
+    "card_id": "CARD-10011",
+    "amount": 2386.44,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:33:00Z"
+  },
+  {
+    "id": "18578baf-bac7-42b9-aa7e-4c3666132e69",
+    "card_id": "CARD-10026",
+    "amount": 2136.31,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:25:00Z"
+  },
+  {
+    "id": "c5ce099c-46b8-4659-91df-12d7dd30de89",
+    "card_id": "CARD-10019",
+    "amount": 1991.21,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:13:00Z"
+  },
+  {
+    "id": "ff002d4d-9020-49e4-bf9a-b5c29f044aed",
+    "card_id": "CARD-10006",
+    "amount": 498.21,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:09:00Z"
+  },
+  {
+    "id": "473bd358-610e-4a64-a130-1617c2dff335",
+    "card_id": "CARD-10012",
+    "amount": 2332.56,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:06:00Z"
+  },
+  {
+    "id": "5496f63c-dc11-40c1-880a-adfbe7c99b26",
+    "card_id": "CARD-10004",
+    "amount": 432.59,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:05:00Z"
+  },
+  {
+    "id": "d85480f0-dfca-40b7-99b1-7e80dea4ae17",
+    "card_id": "CARD-10020",
+    "amount": 2561.0,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:03:00Z"
+  },
+  {
+    "id": "b118f68d-6786-4506-b8ba-8abc4b5305e5",
+    "card_id": "CARD-10014",
+    "amount": 3956.08,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:02:00Z"
+  },
+  {
+    "id": "f41ea3ac-5fd2-4109-8140-752caa448259",
+    "card_id": "CARD-10026",
+    "amount": 1650.23,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T17:01:00Z"
+  },
+  {
+    "id": "8de08fc2-c3e1-4a85-946e-f10411906f50",
+    "card_id": "CARD-10024",
+    "amount": 4896.34,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:57:00Z"
+  },
+  {
+    "id": "409d3602-5084-4242-968b-1625746f7891",
+    "card_id": "CARD-10018",
+    "amount": 4055.12,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:54:00Z"
+  },
+  {
+    "id": "497de16d-d4ea-420a-9e65-96540e9058b6",
+    "card_id": "CARD-10030",
+    "amount": 2366.36,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:54:00Z"
+  },
+  {
+    "id": "fcf56188-d32e-4dcd-83bc-9478dd6ac7b8",
+    "card_id": "CARD-10018",
+    "amount": 1701.71,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:41:00Z"
+  },
+  {
+    "id": "e7ea8d5a-31a3-4c4d-828c-37e787d5b7be",
+    "card_id": "CARD-10029",
+    "amount": 516.62,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:41:00Z"
+  },
+  {
+    "id": "714c7df4-e434-4d51-8158-1092f335cba3",
+    "card_id": "CARD-10010",
+    "amount": 2699.43,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:19:00Z"
+  },
+  {
+    "id": "2c8d0e44-e71e-43a6-bf85-bf0ead64b56c",
+    "card_id": "CARD-10009",
+    "amount": 3341.66,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:18:00Z"
+  },
+  {
+    "id": "722764e6-8c41-461b-a827-a1b9d4a02e53",
+    "card_id": "CARD-10010",
+    "amount": 3090.73,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T16:10:00Z"
+  },
+  {
+    "id": "9360715f-c3fe-4183-a172-b725db52ca58",
+    "card_id": "CARD-10011",
+    "amount": 4493.22,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:58:00Z"
+  },
+  {
+    "id": "ae9bec36-35c7-436c-9b99-62c6e61fecc0",
+    "card_id": "CARD-10007",
+    "amount": 1900.33,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:42:00Z"
+  },
+  {
+    "id": "36d8393a-7c44-4fe7-ab42-20a7474a493b",
+    "card_id": "CARD-10004",
+    "amount": 490.12,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:39:00Z"
+  },
+  {
+    "id": "a53bc024-d1a6-4d87-b54e-2019ba35844e",
+    "card_id": "CARD-10029",
+    "amount": 3875.9,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:35:00Z"
+  },
+  {
+    "id": "2e183554-cae2-4e66-ae8a-781390e0a95b",
+    "card_id": "CARD-10021",
+    "amount": 848.74,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:33:00Z"
+  },
+  {
+    "id": "3f22faf8-23be-401d-83cf-2fde24933b83",
+    "card_id": "CARD-10002",
+    "amount": 4396.48,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:32:00Z"
+  },
+  {
+    "id": "78660765-14f7-4e8d-95bc-b8d04094dded",
+    "card_id": "CARD-10012",
+    "amount": 3759.65,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:23:00Z"
+  },
+  {
+    "id": "84b871bb-3005-48d2-8de0-51a669ca97d2",
+    "card_id": "CARD-10018",
+    "amount": 155.53,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:20:00Z"
+  },
+  {
+    "id": "eeea163e-21e8-4c68-83e4-2caf8181a8cc",
+    "card_id": "CARD-10006",
+    "amount": 629.91,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:15:00Z"
+  },
+  {
+    "id": "a2bc372f-7412-4293-8729-4739614ff3d7",
+    "card_id": "CARD-10001",
+    "amount": 4255.53,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:09:00Z"
+  },
+  {
+    "id": "39669fa7-5997-4043-b3b1-025bfff9f585",
+    "card_id": "CARD-10012",
+    "amount": 243.04,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:07:00Z"
+  },
+  {
+    "id": "402913ec-9ef2-493e-b0ac-7d7ba2f963a3",
+    "card_id": "CARD-10022",
+    "amount": 3999.27,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:06:00Z"
+  },
+  {
+    "id": "81fb18b3-c9a7-491f-af2a-e71357021049",
+    "card_id": "CARD-10019",
+    "amount": 3942.03,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T15:01:00Z"
+  },
+  {
+    "id": "7de31a51-6694-4343-90ba-58e3d2762bdc",
+    "card_id": "CARD-10015",
+    "amount": 4286.27,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:58:00Z"
+  },
+  {
+    "id": "e256a6dc-8f54-46b7-87b5-b2bc5a8aaeca",
+    "card_id": "CARD-10007",
+    "amount": 1347.74,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:52:00Z"
+  },
+  {
+    "id": "dd56cc94-3c9a-414c-ae0c-aeb5ecfedb99",
+    "card_id": "CARD-10007",
+    "amount": 4348.62,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:50:00Z"
+  },
+  {
+    "id": "48f4ef12-5e99-43d2-be89-6c64e117dac3",
+    "card_id": "CARD-10006",
+    "amount": 1825.24,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:47:00Z"
+  },
+  {
+    "id": "4882d73c-1c63-45ab-ae0e-d1e8585d3f86",
+    "card_id": "CARD-10028",
+    "amount": 1184.73,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:45:00Z"
+  },
+  {
+    "id": "328067a1-4187-422b-a57d-5e521a5165ca",
+    "card_id": "CARD-10029",
+    "amount": 4062.18,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:41:00Z"
+  },
+  {
+    "id": "19675f06-bd76-4e35-b5c9-b0479c10c572",
+    "card_id": "CARD-10016",
+    "amount": 1615.83,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:33:00Z"
+  },
+  {
+    "id": "001a9a8b-d56f-4350-8c45-9ce267f48ad5",
+    "card_id": "CARD-10009",
+    "amount": 3104.47,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:05:00Z"
+  },
+  {
+    "id": "a911d192-43bf-4931-b605-bf54a021c0ca",
+    "card_id": "CARD-10016",
+    "amount": 4698.43,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T14:04:00Z"
+  },
+  {
+    "id": "ce9e1a11-fcbb-4e59-bbdd-cf7c9c96e9ec",
+    "card_id": "CARD-10006",
+    "amount": 907.18,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:59:00Z"
+  },
+  {
+    "id": "a6348e78-4d5c-45c7-b379-cb1ee8cda0cc",
+    "card_id": "CARD-10023",
+    "amount": 453.44,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:59:00Z"
+  },
+  {
+    "id": "68f45bce-24e7-4e8e-b8f2-142303edd1f8",
+    "card_id": "CARD-10020",
+    "amount": 2263.47,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:58:00Z"
+  },
+  {
+    "id": "9d77a45e-f206-4269-b8b7-7c0780fb9296",
+    "card_id": "CARD-10025",
+    "amount": 2999.6,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:45:00Z"
+  },
+  {
+    "id": "f81dbaa1-c812-4a8e-b830-89301327f1bc",
+    "card_id": "CARD-10020",
+    "amount": 4330.48,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:43:00Z"
+  },
+  {
+    "id": "ab9099a4-35a2-40ae-9af3-05535ec42e08",
+    "card_id": "CARD-10001",
+    "amount": 4153.73,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:36:00Z"
+  },
+  {
+    "id": "4dd8eb85-b04d-4376-b7fc-97031fd5a423",
+    "card_id": "CARD-10017",
+    "amount": 4571.72,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:29:00Z"
+  },
+  {
+    "id": "07f97d05-f6ca-4b8b-a4b1-f99175424646",
+    "card_id": "CARD-10025",
+    "amount": 358.15,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:25:00Z"
+  },
+  {
+    "id": "d777a477-4c66-40a8-a013-ac6ededa4e16",
+    "card_id": "CARD-10003",
+    "amount": 2586.87,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:24:00Z"
+  },
+  {
+    "id": "0d366dfc-c28e-4d70-b129-9889a01ac992",
+    "card_id": "CARD-10018",
+    "amount": 1886.54,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:21:00Z"
+  },
+  {
+    "id": "ceb81f9d-7914-4120-88dc-d19f3e351128",
+    "card_id": "CARD-10004",
+    "amount": 2738.32,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:19:00Z"
+  },
+  {
+    "id": "626d719d-81cf-4252-9815-9d6c9d713084",
+    "card_id": "CARD-10030",
+    "amount": 518.31,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:12:00Z"
+  },
+  {
+    "id": "3f4df561-f319-4125-87f1-94f9c1156d6d",
+    "card_id": "CARD-10012",
+    "amount": 3270.69,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:10:00Z"
+  },
+  {
+    "id": "9b4e2c24-9479-41e6-8927-7d9b6e0d2648",
+    "card_id": "CARD-10009",
+    "amount": 1608.6,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T13:04:00Z"
+  },
+  {
+    "id": "e5d7b875-6dad-46c7-95a7-6d79bf3c4c06",
+    "card_id": "CARD-10002",
+    "amount": 3725.95,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:58:00Z"
+  },
+  {
+    "id": "0ba078e8-4ef4-42c1-aac9-331686e52753",
+    "card_id": "CARD-10028",
+    "amount": 3405.45,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:58:00Z"
+  },
+  {
+    "id": "f200c261-4d29-41ab-b455-12f701f7c7ec",
+    "card_id": "CARD-10028",
+    "amount": 1208.49,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:49:00Z"
+  },
+  {
+    "id": "8186a576-11a7-4609-9edd-bbbfa9597663",
+    "card_id": "CARD-10013",
+    "amount": 347.13,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:33:00Z"
+  },
+  {
+    "id": "53ffd3a2-4a19-4501-8169-b9fcc3a00c6f",
+    "card_id": "CARD-10028",
+    "amount": 1163.92,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:32:00Z"
+  },
+  {
+    "id": "9ea556aa-61ee-4c5b-9eef-580f9c07a751",
+    "card_id": "CARD-10021",
+    "amount": 965.92,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:29:00Z"
+  },
+  {
+    "id": "295b4715-c333-4861-9fb8-d16c2720797d",
+    "card_id": "CARD-10003",
+    "amount": 3216.96,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:20:00Z"
+  },
+  {
+    "id": "925817b7-cf50-4889-a8b7-7f7b7321bf6b",
+    "card_id": "CARD-10030",
+    "amount": 2371.02,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:19:00Z"
+  },
+  {
+    "id": "2812859a-1337-439e-8d4f-5d272c7f0b79",
+    "card_id": "CARD-10016",
+    "amount": 539.7,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:16:00Z"
+  },
+  {
+    "id": "2369b584-ff5e-4ff0-bf50-bde4382567b8",
+    "card_id": "CARD-10002",
+    "amount": 2950.96,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:05:00Z"
+  },
+  {
+    "id": "58007c02-87ea-4ff5-8db0-674679279973",
+    "card_id": "CARD-10014",
+    "amount": 1317.86,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:04:00Z"
+  },
+  {
+    "id": "c0e3befd-4c71-40fe-9a0c-dd7cf1578470",
+    "card_id": "CARD-10011",
+    "amount": 1975.83,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T12:00:00Z"
+  },
+  {
+    "id": "a0a11839-e745-4704-98df-bc3ca0d4de3d",
+    "card_id": "CARD-10022",
+    "amount": 3403.27,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-04T11:59:00Z"
+  },
+  {
+    "id": "2112507c-2cfa-45b0-ae3f-683abf3c5140",
+    "card_id": "CARD-10028",
+    "amount": 725.92,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T11:49:00Z"
+  },
+  {
+    "id": "1c11f735-dc71-4d96-8c0f-d195c17af08a",
+    "card_id": "CARD-10002",
+    "amount": 2595.73,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-04T11:38:00Z"
+  },
+  {
+    "id": "3b70b3a1-24a3-4cf2-9549-c931e9af299d",
+    "card_id": "CARD-10021",
+    "amount": 3429.05,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-04T11:35:00Z"
+  }
+]

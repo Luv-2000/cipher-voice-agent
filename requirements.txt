@@ -1,0 +1,2 @@
+# Minimal Stage 1 dependencies (Stage 2+ will add google-adk, fastapi, etc.)
+pytest>=8.0.0

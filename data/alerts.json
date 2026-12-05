@@ -1,0 +1,1914 @@
+[
+  {
+    "alert_id": "ALT-0001",
+    "transaction_id": "f52d4af2-269e-44c9-8059-9b9379c2d2e4",
+    "card_id": "CARD-10001",
+    "amount": 240000.0,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T10:18:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 240000.00 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10001 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0002",
+    "transaction_id": "9a4ffc0c-9165-42ed-8c63-6e95025f5543",
+    "card_id": "CARD-10013",
+    "amount": 230266.42,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "US",
+    "timestamp": "2026-12-05T04:19:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 230266.42 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10013 changed country from IN to US within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0003",
+    "transaction_id": "7aa4f052-bf51-4362-81a6-4feda7edc8d8",
+    "card_id": "CARD-10020",
+    "amount": 199267.66,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T04:48:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 199267.66 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10020 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0004",
+    "transaction_id": "2db0728d-1e5e-4e54-9907-7299dc3bbdd8",
+    "card_id": "CARD-10020",
+    "amount": 192724.07,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T03:16:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 192724.07 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10020 changed country from IN to AE within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0005",
+    "transaction_id": "39c59df9-87f2-45d6-a7ba-26acab7a3d1c",
+    "card_id": "CARD-10025",
+    "amount": 183353.81,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T04:41:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 183353.81 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10025 changed country from IN to US within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0006",
+    "transaction_id": "f5e4a471-3fe6-4c9c-8758-367ba6499cdc",
+    "card_id": "CARD-10029",
+    "amount": 176182.49,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T07:43:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 176182.49 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10029 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0007",
+    "transaction_id": "9a3a6103-6e3c-4532-9434-8f626cac028c",
+    "card_id": "CARD-10020",
+    "amount": 174909.48,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T08:11:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 174909.48 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10020 changed country from IN to AE within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0008",
+    "transaction_id": "1b84edc3-d8e0-49de-8217-ea0e896490ab",
+    "card_id": "CARD-10020",
+    "amount": 171861.78,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T06:06:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 171861.78 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10020 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0009",
+    "transaction_id": "f6ba745b-a558-41e3-bab2-b77dfa740cc8",
+    "card_id": "CARD-10010",
+    "amount": 161108.37,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T03:18:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 161108.37 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10010 changed country from IN to AE within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0010",
+    "transaction_id": "519554e3-0737-4c86-b97b-5f515ffa46ef",
+    "card_id": "CARD-10015",
+    "amount": 156745.19,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "US",
+    "timestamp": "2026-12-05T09:18:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 156745.19 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10015 changed country from IN to US within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0011",
+    "transaction_id": "a6129a1c-889d-4b76-b75c-30b561730c48",
+    "card_id": "CARD-10011",
+    "amount": 139916.37,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:09:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 139916.37 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10011 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0012",
+    "transaction_id": "5d42b9e9-692e-47b6-8b2f-6d5c700b5d5f",
+    "card_id": "CARD-10009",
+    "amount": 132605.75,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:43:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 132605.75 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10009 changed country from IN to AE within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0013",
+    "transaction_id": "b74eba93-1027-4b53-a285-b2efcfbe4fe9",
+    "card_id": "CARD-10025",
+    "amount": 128825.39,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "US",
+    "timestamp": "2026-12-05T08:36:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 128825.39 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10025 changed country from IN to US within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0014",
+    "transaction_id": "143df5b3-a58e-43dd-948c-1d84340de049",
+    "card_id": "CARD-10012",
+    "amount": 126761.59,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:26:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 126761.59 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10012 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0015",
+    "transaction_id": "b42a0456-8736-4a84-b25e-134d86879aa9",
+    "card_id": "CARD-10030",
+    "amount": 126297.44,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T03:51:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 126297.44 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10030 changed country from IN to US within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0016",
+    "transaction_id": "bd17c5e8-d5ca-49ab-8a2e-6a93c5580bb2",
+    "card_id": "CARD-10014",
+    "amount": 119645.64,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:50:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 119645.64 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10014 changed country from IN to AE within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0017",
+    "transaction_id": "4cfd0fc1-39b0-4e2a-996e-684f3db0174e",
+    "card_id": "CARD-10019",
+    "amount": 75245.31,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:34:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 75245.31 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10019 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0018",
+    "transaction_id": "6118433b-882c-4d1e-ac93-a7918b60c511",
+    "card_id": "CARD-10020",
+    "amount": 62124.98,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "AE",
+    "timestamp": "2026-12-05T03:07:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 62124.98 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10020 changed country from IN to AE within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0019",
+    "transaction_id": "a56895c6-812a-4f9b-9596-9802b6dd6257",
+    "card_id": "CARD-10002",
+    "amount": 480000.0,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "AE",
+    "timestamp": "2026-12-05T10:12:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 480000.00 is above the threshold 50000",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0020",
+    "transaction_id": "9b11b530-fd24-4c11-bf6b-8cdf74797b61",
+    "card_id": "CARD-10017",
+    "amount": 172836.57,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "US",
+    "timestamp": "2026-12-05T03:54:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 172836.57 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10017 changed country from IN to US within 30 minutes"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0021",
+    "transaction_id": "e86e8e63-0f25-477d-a559-90e74910fade",
+    "card_id": "CARD-10013",
+    "amount": 138993.06,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "SG",
+    "timestamp": "2026-12-05T04:32:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 138993.06 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10013 changed country from IN to SG within 30 minutes"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0022",
+    "transaction_id": "b526b22d-3f6c-41f7-8a05-37f02c2cd22b",
+    "card_id": "CARD-10003",
+    "amount": 135000.0,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T10:08:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 135000.00 is above the threshold 50000",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0023",
+    "transaction_id": "915a1c30-4b86-45a1-8a6f-bff8564cfbd2",
+    "card_id": "CARD-10016",
+    "amount": 132724.49,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "AE",
+    "timestamp": "2026-12-05T04:11:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 132724.49 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10016 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0024",
+    "transaction_id": "e4a4474c-9b33-43a4-a620-f9a974fd33d1",
+    "card_id": "CARD-10012",
+    "amount": 131883.43,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T05:47:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 131883.43 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10012 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0025",
+    "transaction_id": "0f79a8a7-5f8a-44bd-b4bd-0c938177b661",
+    "card_id": "CARD-10029",
+    "amount": 130804.49,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "US",
+    "timestamp": "2026-12-05T01:24:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 130804.49 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10029 changed country from IN to US within 30 minutes"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0026",
+    "transaction_id": "01582463-9d87-46a0-b2d7-8bdd781799ff",
+    "card_id": "CARD-10030",
+    "amount": 128940.09,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:09:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 128940.09 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10030 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0027",
+    "transaction_id": "fc568b53-24ac-4722-a052-77394d406f1b",
+    "card_id": "CARD-10017",
+    "amount": 124985.36,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "US",
+    "timestamp": "2026-12-05T02:47:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 124985.36 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10017 changed country from IN to US within 30 minutes"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0028",
+    "transaction_id": "2227219f-551f-4086-81b5-b5cabc3536df",
+    "card_id": "CARD-10019",
+    "amount": 122393.54,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "AE",
+    "timestamp": "2026-12-05T08:42:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 122393.54 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10019 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0029",
+    "transaction_id": "161237c9-e25d-49a8-9ca8-a5c42138afe0",
+    "card_id": "CARD-10011",
+    "amount": 108142.6,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T07:12:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 108142.60 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10011 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0030",
+    "transaction_id": "86295b5d-707d-4251-bdb1-429e7010ed13",
+    "card_id": "CARD-10004",
+    "amount": 95000.0,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "SG",
+    "timestamp": "2026-12-05T10:05:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 95000.00 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10004 changed country from IN to SG within 30 minutes"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0031",
+    "transaction_id": "5d286aa4-28a3-4779-9c1c-351785d2d0a6",
+    "card_id": "CARD-10005",
+    "amount": 78000.0,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T10:02:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 78000.00 is above the threshold 50000",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0032",
+    "transaction_id": "23ff23d3-fb4f-488a-af4d-d219186b2880",
+    "card_id": "CARD-10014",
+    "amount": 67091.68,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T04:06:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 67091.68 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10014 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0033",
+    "transaction_id": "e346f415-e526-4a2b-ac50-ace480a52e65",
+    "card_id": "CARD-10008",
+    "amount": 63543.47,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T04:00:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 63543.47 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10008 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0034",
+    "transaction_id": "92070158-f277-4f63-ada5-84175e2ad32d",
+    "card_id": "CARD-10015",
+    "amount": 52180.31,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "US",
+    "timestamp": "2026-12-05T09:36:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT",
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 52180.31 is above the threshold 50000",
+      "COUNTRY_CHANGE": "Card CARD-10015 changed country from IN to US within 30 minutes"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0035",
+    "transaction_id": "a4244f23-0d5b-47cd-8000-35f0df7d0dd7",
+    "card_id": "CARD-10022",
+    "amount": 45549.22,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "US",
+    "timestamp": "2026-12-05T09:27:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10022 changed country from IN to US within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0036",
+    "transaction_id": "734a6ca3-8116-43fc-a2e7-c1a612d2fa06",
+    "card_id": "CARD-10016",
+    "amount": 44702.09,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "SG",
+    "timestamp": "2026-12-05T05:57:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10016 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0037",
+    "transaction_id": "5c8ac066-cb2f-4fa3-ac91-3a7ca3404f08",
+    "card_id": "CARD-10018",
+    "amount": 38460.88,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "AE",
+    "timestamp": "2026-12-05T07:19:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10018 changed country from IN to AE within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0038",
+    "transaction_id": "0463750e-4964-4b96-ba3c-1628892621df",
+    "card_id": "CARD-10029",
+    "amount": 14809.99,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "SG",
+    "timestamp": "2026-12-05T01:22:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE",
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10029 changed country from IN to SG within 30 minutes",
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0039",
+    "transaction_id": "d40ac5e9-81df-4517-961c-921097fe56c5",
+    "card_id": "CARD-10018",
+    "amount": 317513.17,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:42:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 317513.17 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0040",
+    "transaction_id": "35102852-b474-4349-89fc-2cd8c56bad4c",
+    "card_id": "CARD-10025",
+    "amount": 312821.32,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:01:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 312821.32 is above the threshold 50000"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0041",
+    "transaction_id": "d8c128e7-d6cd-4155-88a8-ac7f862138ad",
+    "card_id": "CARD-10012",
+    "amount": 290681.6,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:33:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 290681.60 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0042",
+    "transaction_id": "93e34c35-ef0a-473d-93d2-d56dd0401587",
+    "card_id": "CARD-10020",
+    "amount": 284306.49,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:18:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 284306.49 is above the threshold 50000"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0043",
+    "transaction_id": "6ec01269-2108-4dd9-b75d-1e3cc48d5650",
+    "card_id": "CARD-10022",
+    "amount": 274699.24,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:58:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 274699.24 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0044",
+    "transaction_id": "cb8383f2-bb96-4602-ab11-5c3675f8e3a8",
+    "card_id": "CARD-10028",
+    "amount": 272721.86,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:40:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 272721.86 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0045",
+    "transaction_id": "7092947d-be49-49ec-a667-d3bbe3b56360",
+    "card_id": "CARD-10028",
+    "amount": 266825.74,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:18:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 266825.74 is above the threshold 50000"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0046",
+    "transaction_id": "c7e53bbb-dcb5-4c53-9b62-a8df493e904d",
+    "card_id": "CARD-10020",
+    "amount": 254622.09,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:27:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 254622.09 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0047",
+    "transaction_id": "c2baf0e0-2179-43f0-a612-4ab4f9b21e6e",
+    "card_id": "CARD-10018",
+    "amount": 245366.16,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:25:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 245366.16 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0048",
+    "transaction_id": "1c221cea-b355-46a5-b2bd-92f29293f705",
+    "card_id": "CARD-10028",
+    "amount": 235392.63,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:27:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 235392.63 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0049",
+    "transaction_id": "084a6780-9136-41f8-b310-46dc6202bee6",
+    "card_id": "CARD-10012",
+    "amount": 225968.16,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:46:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 225968.16 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0050",
+    "transaction_id": "92779574-c457-4cc3-b5f7-89bca6b07458",
+    "card_id": "CARD-10008",
+    "amount": 224985.24,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:38:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 224985.24 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0051",
+    "transaction_id": "0a8bb5b4-9049-4583-ac86-a890d7b00bdc",
+    "card_id": "CARD-10026",
+    "amount": 220486.98,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:42:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 220486.98 is above the threshold 50000"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0052",
+    "transaction_id": "2a1f1b61-265c-49d9-8962-8f6e929c93b3",
+    "card_id": "CARD-10026",
+    "amount": 200127.05,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:42:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 200127.05 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0053",
+    "transaction_id": "0b251279-785a-45d0-9f92-a62163f4c69d",
+    "card_id": "CARD-10024",
+    "amount": 194405.75,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:49:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 194405.75 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0054",
+    "transaction_id": "18c8a616-2410-4e9a-bf77-9cae7318b96d",
+    "card_id": "CARD-10025",
+    "amount": 178615.23,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:21:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 178615.23 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0055",
+    "transaction_id": "6b535a19-a902-473f-8f39-f648083f64c3",
+    "card_id": "CARD-10015",
+    "amount": 128047.18,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:03:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 128047.18 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0056",
+    "transaction_id": "951c25d5-4d4c-4280-9462-52e7f43ba052",
+    "card_id": "CARD-10015",
+    "amount": 117413.13,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:02:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 117413.13 is above the threshold 50000"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0057",
+    "transaction_id": "720b274b-82a7-4586-a61d-9cde1747f387",
+    "card_id": "CARD-10024",
+    "amount": 109431.39,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:39:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 109431.39 is above the threshold 50000"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0058",
+    "transaction_id": "3ee82983-d557-4241-91dd-b9bf613d2de9",
+    "card_id": "CARD-10026",
+    "amount": 106990.82,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:48:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 106990.82 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0059",
+    "transaction_id": "3cd5fd7f-49c1-4669-86b3-3fe61c76bdf6",
+    "card_id": "CARD-10008",
+    "amount": 94622.7,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:02:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 94622.70 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0060",
+    "transaction_id": "b40a9181-ac09-4db7-9908-6e477249f62c",
+    "card_id": "CARD-10008",
+    "amount": 81737.63,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:54:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 81737.63 is above the threshold 50000"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0061",
+    "transaction_id": "8ece1128-56ce-4b42-bc9e-1dcbcb7e6268",
+    "card_id": "CARD-10016",
+    "amount": 80620.59,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:50:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 80620.59 is above the threshold 50000"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0062",
+    "transaction_id": "b7b8c1a5-9a45-493d-b227-890e4e76833a",
+    "card_id": "CARD-10013",
+    "amount": 76218.26,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:04:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 76218.26 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0063",
+    "transaction_id": "7bf7e1d3-6a66-4fce-b089-fc6d2877f5d9",
+    "card_id": "CARD-10029",
+    "amount": 74337.85,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:33:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 74337.85 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0064",
+    "transaction_id": "8e4c3ab5-6d5d-4477-adc2-9178a0411612",
+    "card_id": "CARD-10015",
+    "amount": 71153.77,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:42:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 71153.77 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0065",
+    "transaction_id": "eef16694-50ca-432d-8aba-590ee2c328aa",
+    "card_id": "CARD-10022",
+    "amount": 66608.66,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:29:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 66608.66 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0066",
+    "transaction_id": "cf9b8558-1a7f-495b-b355-7b9d0fd6f47e",
+    "card_id": "CARD-10001",
+    "amount": 62000.0,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "SG",
+    "timestamp": "2026-12-05T08:18:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 62000.00 is above the threshold 50000"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0067",
+    "transaction_id": "6c776e95-0b98-4ccd-92b2-102d940c3503",
+    "card_id": "CARD-10008",
+    "amount": 55799.1,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:26:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 55799.10 is above the threshold 50000"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0068",
+    "transaction_id": "632dbb5e-486b-46bf-aafd-e7d95f733a3e",
+    "card_id": "CARD-10006",
+    "amount": 54500.0,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T10:00:00Z",
+    "rules_fired": [
+      "HIGH_AMOUNT"
+    ],
+    "rule_reasons": {
+      "HIGH_AMOUNT": "Amount 54500.00 is above the threshold 50000"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0069",
+    "transaction_id": "363908bf-03ec-48ff-a8b3-d763f4ff3f3a",
+    "card_id": "CARD-10010",
+    "amount": 47093.37,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "SG",
+    "timestamp": "2026-12-05T02:14:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10010 changed country from IN to SG within 30 minutes"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0070",
+    "transaction_id": "b43bd27f-42a2-49a6-8664-12854303cbc1",
+    "card_id": "CARD-10013",
+    "amount": 43979.73,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:34:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0071",
+    "transaction_id": "9adf4709-ac75-4344-a08e-149e44b9e602",
+    "card_id": "CARD-10019",
+    "amount": 40067.39,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:17:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0072",
+    "transaction_id": "177a8a5f-6ffe-43b3-94bf-7a4b25b8a42f",
+    "card_id": "CARD-10019",
+    "amount": 38932.47,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "AE",
+    "timestamp": "2026-12-05T09:21:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10019 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0073",
+    "transaction_id": "c8040fb7-ad97-4b67-9b89-e5cbd942644c",
+    "card_id": "CARD-10009",
+    "amount": 38877.77,
+    "currency": "INR",
+    "merchant_category": "GROCERY",
+    "country": "US",
+    "timestamp": "2026-12-05T07:49:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10009 changed country from IN to US within 30 minutes"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0074",
+    "transaction_id": "e7b7b4c6-d631-4a80-9c61-2ec210142131",
+    "card_id": "CARD-10009",
+    "amount": 38416.31,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T08:56:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0075",
+    "transaction_id": "a4704d48-5128-49b1-b8ed-e0ca20156a72",
+    "card_id": "CARD-10020",
+    "amount": 37266.15,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:07:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0076",
+    "transaction_id": "5abca6e5-d0b1-43eb-809e-7a8086c5d1d6",
+    "card_id": "CARD-10030",
+    "amount": 37014.78,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "AE",
+    "timestamp": "2026-12-05T01:13:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10030 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0077",
+    "transaction_id": "6afa828c-2cd1-4b9f-abe5-841fe9c96c52",
+    "card_id": "CARD-10028",
+    "amount": 35124.97,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:24:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0078",
+    "transaction_id": "01539221-2331-4a28-8550-eca8ae62990c",
+    "card_id": "CARD-10009",
+    "amount": 34857.15,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:35:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0079",
+    "transaction_id": "a417c093-80a8-423d-97ea-ec838892042f",
+    "card_id": "CARD-10024",
+    "amount": 33028.61,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "AE",
+    "timestamp": "2026-12-05T06:48:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10024 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0080",
+    "transaction_id": "f5141058-3138-4975-bbf3-3a349c2dfa97",
+    "card_id": "CARD-10025",
+    "amount": 32927.89,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:08:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0081",
+    "transaction_id": "d9df0d0e-225a-4d6c-b045-8043e3a68a70",
+    "card_id": "CARD-10018",
+    "amount": 31321.03,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:17:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0082",
+    "transaction_id": "7ba24588-4d56-4a3d-b4e7-069aa4540937",
+    "card_id": "CARD-10028",
+    "amount": 30663.13,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:35:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0083",
+    "transaction_id": "f4e95734-5052-4700-a077-96a38685abaa",
+    "card_id": "CARD-10009",
+    "amount": 27581.23,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:12:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0084",
+    "transaction_id": "ad371d9e-92cf-4021-9f33-242d49ac9087",
+    "card_id": "CARD-10023",
+    "amount": 27562.67,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T04:55:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0085",
+    "transaction_id": "05eee1d4-7f53-488e-8efc-8248e10b1a47",
+    "card_id": "CARD-10014",
+    "amount": 25434.71,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:10:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0086",
+    "transaction_id": "78308631-b8f0-488e-bb37-afaecd8563ca",
+    "card_id": "CARD-10016",
+    "amount": 24623.39,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:00:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0087",
+    "transaction_id": "cf7dcb43-1679-442f-bf4c-96d671f2ce8f",
+    "card_id": "CARD-10027",
+    "amount": 24440.74,
+    "currency": "INR",
+    "merchant_category": "FUEL",
+    "country": "AE",
+    "timestamp": "2026-12-05T07:25:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10027 changed country from IN to AE within 30 minutes"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0088",
+    "transaction_id": "ce920136-ac3a-412f-b65e-6cb58f0d5540",
+    "card_id": "CARD-10022",
+    "amount": 22741.13,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T03:30:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0089",
+    "transaction_id": "42c21797-0426-4cc9-a55b-30e2bdc2b74b",
+    "card_id": "CARD-10018",
+    "amount": 20747.75,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:53:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0090",
+    "transaction_id": "9c89d374-c664-45a7-8077-3e33690e7e62",
+    "card_id": "CARD-10022",
+    "amount": 20702.65,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:19:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "pending",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0091",
+    "transaction_id": "4ccb2355-39d1-47ff-b27e-1442fd7fe973",
+    "card_id": "CARD-10020",
+    "amount": 20380.27,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T01:05:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0092",
+    "transaction_id": "39b86bb2-b596-4a7c-af4a-fa885299e505",
+    "card_id": "CARD-10009",
+    "amount": 15641.79,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:51:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0093",
+    "transaction_id": "fb7d9f1c-57eb-49b1-965e-59dde62d2d06",
+    "card_id": "CARD-10001",
+    "amount": 14500.0,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T06:18:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0094",
+    "transaction_id": "7afeb114-9561-4813-8d25-9caab8adad87",
+    "card_id": "CARD-10030",
+    "amount": 13847.17,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:29:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0095",
+    "transaction_id": "0e731dd7-c6ac-4b04-9d1d-6cd1c11f6bf5",
+    "card_id": "CARD-10015",
+    "amount": 12396.78,
+    "currency": "INR",
+    "merchant_category": "GAMBLING",
+    "country": "IN",
+    "timestamp": "2026-12-05T02:49:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category GAMBLING is on the high-risk list"
+    },
+    "customer_reply": "no_reply",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0096",
+    "transaction_id": "aa143cd8-2ff3-4de4-aaa4-2c9f92170475",
+    "card_id": "CARD-10025",
+    "amount": 12262.81,
+    "currency": "INR",
+    "merchant_category": "RESTAURANT",
+    "country": "US",
+    "timestamp": "2026-12-05T08:51:00Z",
+    "rules_fired": [
+      "COUNTRY_CHANGE"
+    ],
+    "rule_reasons": {
+      "COUNTRY_CHANGE": "Card CARD-10025 changed country from IN to US within 30 minutes"
+    },
+    "customer_reply": "confirmed",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0097",
+    "transaction_id": "46494296-6f58-42c3-bf86-cc319d66e815",
+    "card_id": "CARD-10030",
+    "amount": 3469.52,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T07:58:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0098",
+    "transaction_id": "822c4d32-6c64-4c15-aba3-01cba561e1e9",
+    "card_id": "CARD-10007",
+    "amount": 3095.02,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:40Z",
+    "rules_fired": [
+      "VELOCITY"
+    ],
+    "rule_reasons": {
+      "VELOCITY": "Card CARD-10007 made 11 transactions within 60 seconds (limit 10)"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0099",
+    "transaction_id": "f37fd50d-2e25-45ee-8f11-d8dc5cd33369",
+    "card_id": "CARD-10007",
+    "amount": 2502.58,
+    "currency": "INR",
+    "merchant_category": "ONLINE_RETAIL",
+    "country": "IN",
+    "timestamp": "2026-12-05T09:55:44Z",
+    "rules_fired": [
+      "VELOCITY"
+    ],
+    "rule_reasons": {
+      "VELOCITY": "Card CARD-10007 made 12 transactions within 60 seconds (limit 10)"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  },
+  {
+    "alert_id": "ALT-0100",
+    "transaction_id": "6aa26216-fada-48f5-9c0f-0bdcac7e937c",
+    "card_id": "CARD-10023",
+    "amount": 2273.62,
+    "currency": "INR",
+    "merchant_category": "CRYPTO_EXCHANGE",
+    "country": "IN",
+    "timestamp": "2026-12-05T05:35:00Z",
+    "rules_fired": [
+      "HIGH_RISK_MERCHANT"
+    ],
+    "rule_reasons": {
+      "HIGH_RISK_MERCHANT": "Merchant category CRYPTO_EXCHANGE is on the high-risk list"
+    },
+    "customer_reply": "denied",
+    "status": "open"
+  }
+]
