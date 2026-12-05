@@ -49,6 +49,7 @@
   let processorNode = null;
   let playbackCtx = null;
   let nextPlayTime = 0;
+  let playbackEndPerf = 0;
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
   let selectedLang = "Hinglish";
@@ -285,6 +286,7 @@
       playbackCtx = null;
     }
     nextPlayTime = 0;
+    playbackEndPerf = 0;
   }
 
   function playPcm24k(base64Str, mimeType) {
@@ -309,6 +311,8 @@
     const startAt = Math.max(playbackCtx.currentTime, nextPlayTime);
     src.start(startAt);
     nextPlayTime = startAt + audioBuf.duration;
+    const remainingSec = nextPlayTime - playbackCtx.currentTime;
+    playbackEndPerf = performance.now() + remainingSec * 1000 + 250;
   }
 
 
@@ -345,7 +349,8 @@
         } else if (msg.type === "output_transcript") {
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
-          appendMessage("tool", "Tool", `${msg.kind}: ${msg.name}`);
+          const detail = msg.detail ? ` (${msg.detail})` : "";
+          appendMessage("tool", "Tool", `${msg.kind}: ${msg.name}${detail}`);
         } else if (msg.type === "interrupted") {
           clearPlaybackQueue();
           activeAgentMsgEl = null;
@@ -369,13 +374,18 @@
     captureCtx = new (window.AudioContext || window.webkitAudioContext)();
     const source = captureCtx.createMediaStreamSource(micStream);
     processorNode = captureCtx.createScriptProcessor(4096, 1, 1);
+    const silentGain = captureCtx.createGain();
+    silentGain.gain.value = 0;
     processorNode.onaudioprocess = (e) => {
       if (!micActive || !ws || ws.readyState !== WebSocket.OPEN) return;
+      // Echo gate: avoid feeding laptop speaker playback back into Gemini Live
+      if (performance.now() < playbackEndPerf) return;
       const pcm = floatTo16BitPCM(e.inputBuffer.getChannelData(0), captureCtx.sampleRate, 16000);
       ws.send(JSON.stringify({ type: "audio", data: int16ToBase64(pcm), mime_type: "audio/pcm;rate=16000" }));
     };
     source.connect(processorNode);
-    processorNode.connect(captureCtx.destination);
+    processorNode.connect(silentGain);
+    silentGain.connect(captureCtx.destination);
     micActive = true;
     els.btnMic.classList.add("recording");
     els.micLabel.textContent = "Mute Mic";

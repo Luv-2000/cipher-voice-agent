@@ -39,9 +39,24 @@ def record_live_user_turn(transcript: str = "") -> int:
     """Advance live turn counter when an analyst speaks or sends a message in run_live."""
     global _live_user_turn_seq, _last_live_user_transcript
     _live_user_turn_seq += 1
+    _last_live_user_transcript = transcript.strip() if transcript else ""
+    return _live_user_turn_seq
+
+
+def update_live_user_transcript(transcript: str) -> None:
+    """Update latest live transcript text without double-advancing the turn counter."""
+    global _last_live_user_transcript
     if transcript:
         _last_live_user_transcript = transcript.strip()
-    return _live_user_turn_seq
+
+
+def mark_readback_delivered(confirmation_id: str) -> None:
+    """Mark that Cipher finished speaking/delivering the plan read-back to the analyst."""
+    global _last_live_user_transcript
+    plan = _plans.get(confirmation_id)
+    if plan:
+        plan["readback_delivered"] = True
+    _last_live_user_transcript = ""
 
 
 def reset_executor() -> None:
@@ -165,6 +180,7 @@ def propose_plan(
         "proposed_invocation_id": proposed_inv_id,
         "proposed_event_count": proposed_event_count,
         "proposed_user_turn_seq": _live_user_turn_seq,
+        "readback_delivered": False,
         "completed_steps": [],
         "created_case_id": None,
         "read_back_text": read_back,

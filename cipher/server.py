@@ -272,6 +272,21 @@ async def api_reset() -> dict[str, Any]:
 
 
 
+def _pcm16_rms(raw_bytes: bytes) -> float:
+    """Compute RMS amplitude of little-endian 16-bit PCM audio without external deps."""
+    if len(raw_bytes) < 2:
+        return 0.0
+    import array
+
+    samples = array.array("h")
+    usable = len(raw_bytes) - (len(raw_bytes) % 2)
+    samples.frombytes(raw_bytes[:usable])
+    if not samples:
+        return 0.0
+    sq = sum(s * s for s in samples)
+    return (sq / len(samples)) ** 0.5
+
+
 def _has_live_credentials() -> bool:
     vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE").strip().upper() == "TRUE"
     api_key = os.getenv("GOOGLE_API_KEY", "").strip()
@@ -331,6 +346,9 @@ async def ws_voice(websocket: WebSocket) -> None:
         recorded_turn_latency = False
         user_turn_marked = False
         user_turn_buffer = ""
+        model_responded_in_turn = False
+        awaiting_user_voice_reply = True
+        pending_readback_cids: list[str] = []
 
         async def send_json(obj: dict[str, Any]) -> None:
             await websocket.send_text(json.dumps(obj))
@@ -342,6 +360,7 @@ async def ws_voice(websocket: WebSocket) -> None:
             async def forward_events() -> None:
                 global _active_investigation
                 nonlocal turn_start_perf, recorded_turn_latency, user_turn_marked, user_turn_buffer
+                nonlocal model_responded_in_turn, awaiting_user_voice_reply
 
                 while True:
                     received_any = False
@@ -367,6 +386,10 @@ async def ws_voice(websocket: WebSocket) -> None:
                                 if fc.name == "tool_investigate_alert" and isinstance(res, dict):
                                     if "error" not in res:
                                         _active_investigation = copy.deepcopy(res)
+                                if fc.name in ("tool_propose_plan", "tool_update_proposed_plan") and isinstance(res, dict):
+                                    cid = res.get("confirmation_id")
+                                    if cid and cid not in pending_readback_cids:
+                                        pending_readback_cids.append(cid)
                                 responses.append(
                                     types.FunctionResponse(
                                         id=fc.id,
@@ -374,8 +397,9 @@ async def ws_voice(websocket: WebSocket) -> None:
                                         response=res if isinstance(res, dict) else {"result": res},
                                     )
                                 )
+                                detail = res.get("status", "") if isinstance(res, dict) else ""
                                 await send_json(
-                                    {"type": "tool_event", "kind": "response", "name": fc.name}
+                                    {"type": "tool_event", "kind": "response", "name": fc.name, "detail": detail}
                                 )
                             await session.send_tool_response(function_responses=responses)
                             await send_json({"type": "state", "state": build_state_snapshot()})
@@ -391,8 +415,9 @@ async def ws_voice(websocket: WebSocket) -> None:
                             if not user_turn_marked:
                                 executor.record_live_user_turn(user_turn_buffer)
                                 user_turn_marked = True
+                                awaiting_user_voice_reply = False
                             else:
-                                executor._last_live_user_transcript = user_turn_buffer
+                                executor.update_live_user_transcript(user_turn_buffer)
                             await send_json(
                                 {
                                     "type": "input_transcript",
@@ -400,12 +425,13 @@ async def ws_voice(websocket: WebSocket) -> None:
                                     "finished": finished,
                                 }
                             )
-                            if finished:
+                            if finished and turn_start_perf is None:
                                 turn_start_perf = time.perf_counter()
                                 recorded_turn_latency = False
 
                         out_tr = getattr(sc, "output_transcription", None)
                         if out_tr and getattr(out_tr, "text", None):
+                            model_responded_in_turn = True
                             if turn_start_perf is not None and not recorded_turn_latency:
                                 telemetry.record_latency(
                                     (time.perf_counter() - turn_start_perf) * 1000.0,
@@ -426,6 +452,7 @@ async def ws_voice(websocket: WebSocket) -> None:
                                     continue
                                 inline = getattr(part, "inline_data", None)
                                 if inline and getattr(inline, "data", None):
+                                    model_responded_in_turn = True
                                     if turn_start_perf is not None and not recorded_turn_latency:
                                         telemetry.record_latency(
                                             (time.perf_counter() - turn_start_perf) * 1000.0,
@@ -443,14 +470,26 @@ async def ws_voice(websocket: WebSocket) -> None:
 
 
                         if getattr(sc, "interrupted", False):
+                            for cid in pending_readback_cids:
+                                executor.mark_readback_delivered(cid)
+                            pending_readback_cids.clear()
+                            awaiting_user_voice_reply = True
+                            user_turn_marked = False
+                            user_turn_buffer = ""
+                            model_responded_in_turn = False
                             await send_json({"type": "interrupted"})
 
                         if getattr(sc, "turn_complete", False):
-                            if recorded_turn_latency:
+                            if model_responded_in_turn:
+                                for cid in pending_readback_cids:
+                                    executor.mark_readback_delivered(cid)
+                                pending_readback_cids.clear()
                                 turn_start_perf = None
                                 recorded_turn_latency = False
                                 user_turn_marked = False
                                 user_turn_buffer = ""
+                                model_responded_in_turn = False
+                                awaiting_user_voice_reply = True
                             await send_json({"type": "state", "state": build_state_snapshot()})
                             await send_json({"type": "turn_complete"})
 
@@ -459,6 +498,7 @@ async def ws_voice(websocket: WebSocket) -> None:
 
             async def receive_client() -> None:
                 nonlocal turn_start_perf, recorded_turn_latency, user_turn_marked, user_turn_buffer
+                nonlocal awaiting_user_voice_reply
                 while True:
                     raw = await websocket.receive_text()
                     msg = json.loads(raw)
@@ -466,6 +506,12 @@ async def ws_voice(websocket: WebSocket) -> None:
 
                     if mtype == "audio":
                         raw_bytes = base64.b64decode(msg["data"])
+                        if awaiting_user_voice_reply and not user_turn_marked and _pcm16_rms(raw_bytes) >= 350.0:
+                            executor.record_live_user_turn("")
+                            user_turn_marked = True
+                            awaiting_user_voice_reply = False
+                            turn_start_perf = time.perf_counter()
+                            recorded_turn_latency = False
                         mime = msg.get("mime_type") or "audio/pcm;rate=16000"
                         await session.send_realtime_input(
                             audio=types.Blob(data=raw_bytes, mime_type=mime)
@@ -479,6 +525,7 @@ async def ws_voice(websocket: WebSocket) -> None:
                         if text:
                             executor.record_live_user_turn(text)
                             user_turn_marked = True
+                            awaiting_user_voice_reply = False
                             user_turn_buffer = text
                             turn_start_perf = time.perf_counter()
                             recorded_turn_latency = False

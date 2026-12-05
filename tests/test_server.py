@@ -123,3 +123,27 @@ def test_live_session_turn_confirmation_gate() -> None:
     executor.record_live_user_turn("haan confirm")
     ok = executor.execute_plan(cid, transcript_snippet="haan confirm", tool_context=fake_ctx)
     assert ok["status"] == "done"
+
+
+def test_live_audio_rms_and_prior_negative_transcript_cleared() -> None:
+    import array
+    from types import SimpleNamespace
+    from cipher.server import _pcm16_rms
+
+    silence = array.array("h", [0, 5, -5, 0]).tobytes()
+    speech = array.array("h", [1200, -1400, 1600, -1100]).tobytes()
+    assert _pcm16_rms(silence) < 350.0
+    assert _pcm16_rms(speech) >= 350.0
+
+    fake_ctx = SimpleNamespace(invocation_id="live-inv-2", session=None)
+    # Prior negative utterance on an earlier turn must not poison next turn after read-back
+    executor.record_live_user_turn("nahi, Sophia ko assign karo")
+    plan = executor.propose_plan("ALT-0001", "stolen_card", assignee="Sophia", tool_context=fake_ctx)
+    cid = plan["confirmation_id"]
+    executor.mark_readback_delivered(cid)
+
+    # Raw speech detected before input_transcription finishes
+    executor.record_live_user_turn("")
+    res = executor.execute_plan(cid, transcript_snippet="confirm", tool_context=fake_ctx)
+    assert res["status"] == "done"
+
