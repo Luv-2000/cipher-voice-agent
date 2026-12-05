@@ -29,13 +29,24 @@ _manual_queue: list[dict[str, Any]] = []
 _replacement_counts_by_card: dict[str, int] = {}
 _plan_seq = 0
 _manual_seq = 0
+_live_user_turn_seq = 0
+_last_live_user_transcript = ""
 
 _NEGATIVE_WORDS = ("nahi", "no ", "cancel", "stop", "mat ", "change", "undo", "reject")
 
 
+def record_live_user_turn(transcript: str = "") -> int:
+    """Advance live turn counter when an analyst speaks or sends a message in run_live."""
+    global _live_user_turn_seq, _last_live_user_transcript
+    _live_user_turn_seq += 1
+    if transcript:
+        _last_live_user_transcript = transcript.strip()
+    return _live_user_turn_seq
+
+
 def reset_executor() -> None:
     """Clear in-memory plans, idempotency keys, pending approvals, and manual queue."""
-    global _plan_seq, _manual_seq
+    global _plan_seq, _manual_seq, _live_user_turn_seq, _last_live_user_transcript
     _plans.clear()
     _executed_idempotency_keys.clear()
     _plan_order.clear()
@@ -44,6 +55,8 @@ def reset_executor() -> None:
     _replacement_counts_by_card.clear()
     _plan_seq = 0
     _manual_seq = 0
+    _live_user_turn_seq = 0
+    _last_live_user_transcript = ""
 
 
 def _build_steps(verdict: str, alert: dict[str, Any], assignee: str, reason: str) -> list[dict[str, str]]:
@@ -123,6 +136,8 @@ def propose_plan(
     read_back += f"Say 'confirm' to proceed (confirmation ID {conf_id})."
 
     proposed_inv_id = getattr(tool_context, "invocation_id", None) if tool_context else None
+    proposed_session = getattr(tool_context, "session", None) if tool_context else None
+    proposed_event_count = len(getattr(proposed_session, "events", None) or [])
 
     plan = {
         "confirmation_id": conf_id,
@@ -148,6 +163,8 @@ def propose_plan(
         "undone": False,
         "status": "proposed",
         "proposed_invocation_id": proposed_inv_id,
+        "proposed_event_count": proposed_event_count,
+        "proposed_user_turn_seq": _live_user_turn_seq,
         "completed_steps": [],
         "created_case_id": None,
         "read_back_text": read_back,
@@ -251,20 +268,34 @@ def confirm_plan(
 def _check_adk_turn_confirmation(plan: dict[str, Any], tool_context: Any) -> tuple[bool, str]:
     """Verify in code that an ADK live/async session did not self-confirm in the same turn."""
     current_inv = getattr(tool_context, "invocation_id", None)
-    if current_inv and current_inv == plan.get("proposed_invocation_id"):
-        return False, "Refused: execute_plan cannot run in the same turn as propose_plan without analyst confirmation."
-
     session = getattr(tool_context, "session", None)
-    if session and getattr(session, "events", None):
-        for ev in reversed(session.events):
-            if getattr(ev, "author", None) == "user":
-                content = getattr(ev, "content", None)
-                parts = getattr(content, "parts", None) or []
-                texts = [getattr(p, "text", "") or "" for p in parts]
-                joined = " ".join(texts).strip().lower()
-                if joined and any(neg in joined for neg in _NEGATIVE_WORDS):
-                    return False, f"Refused: latest analyst utterance ('{joined}') did not confirm."
-                break
+    events = getattr(session, "events", None) or []
+
+    if current_inv and current_inv == plan.get("proposed_invocation_id"):
+        # In run_async each turn has a distinct invocation_id; in run_live one invocation_id
+        # spans the live session, so require a subsequent user turn/event after propose_plan.
+        proposed_idx = int(plan.get("proposed_event_count", 0))
+        new_user_event = any(
+            getattr(ev, "author", None) == "user" for ev in events[proposed_idx:]
+        )
+        new_live_turn = _live_user_turn_seq > int(plan.get("proposed_user_turn_seq", 0))
+        if not (new_user_event or new_live_turn):
+            return False, "Refused: execute_plan cannot run in the same turn as propose_plan without analyst confirmation."
+
+    latest_user_text = ""
+    for ev in reversed(events):
+        if getattr(ev, "author", None) == "user":
+            content = getattr(ev, "content", None)
+            parts = getattr(content, "parts", None) or []
+            texts = [getattr(p, "text", "") or "" for p in parts]
+            latest_user_text = " ".join(texts).strip().lower()
+            break
+    if not latest_user_text and _last_live_user_transcript:
+        latest_user_text = _last_live_user_transcript.lower()
+
+    if latest_user_text and any(neg in latest_user_text for neg in _NEGATIVE_WORDS):
+        return False, f"Refused: latest analyst utterance ('{latest_user_text}') did not confirm."
+
     return True, "Confirmed in subsequent ADK user turn."
 
 

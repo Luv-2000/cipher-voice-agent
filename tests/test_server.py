@@ -1,0 +1,125 @@
+"""Stage 3 tests: FastAPI console routes, latency telemetry, fallback controls, and WebSocket state sync."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from cipher import telemetry
+from cipher.roles import executor
+from cipher.server import app
+from cipher.systems import reset_all_systems
+
+
+@pytest.fixture(autouse=True)
+def _clean() -> None:
+    reset_all_systems()
+    executor.reset_executor()
+    telemetry.reset()
+
+
+def test_console_serves_html_and_health() -> None:
+    client = TestClient(app)
+    res_html = client.get("/")
+    assert res_html.status_code == 200
+    assert "Cipher" in res_html.text
+    assert "John, Analyst" in res_html.text
+
+    health = client.get("/api/health").json()
+    assert health["ok"] is True
+    assert health["model"] == "gemini-3.8-live"
+
+
+def test_investigate_propose_change_confirm_undo_via_rest() -> None:
+    client = TestClient(app)
+
+    inv = client.post("/api/investigate/ALT-0001")
+    assert inv.status_code == 200
+    data = inv.json()
+    assert data["state"]["echo_card_id"] == "CARD-10001"
+
+    prop = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "stolen_card", "assignee": "John"})
+    assert prop.status_code == 200
+    cid = prop.json()["plan"]["confirmation_id"]
+
+    changed = client.post("/api/change", json={"confirmation_id": cid, "assignee": "Sophia"})
+    assert changed.status_code == 200
+    assert changed.json()["plan"]["assignee"] == "Sophia"
+
+    conf = client.post("/api/confirm", json={"confirmation_id": cid})
+    assert conf.status_code == 200
+    assert conf.json()["result"]["status"] == "done"
+    assert len(conf.json()["state"]["audit_log"]) == 7
+
+    undone = client.post("/api/undo", json={"confirmation_id": cid})
+    assert undone.status_code == 200
+    assert undone.json()["result"]["status"] == "undone"
+    assert undone.json()["state"]["latency"]["p50_ms"] is not None
+    assert undone.json()["state"]["latency"]["p95_ms"] is not None
+
+
+def test_sophia_approval_and_outage_toggle_endpoints() -> None:
+    client = TestClient(app)
+
+    # Over-limit card CARD-10002 -> routes to Sophia
+    state = client.get("/api/state").json()
+    alt_over = next(a["alert_id"] for a in state["alerts"] if a["card_id"] == "CARD-10002")
+
+    cid = client.post("/api/propose", json={"alert_id": alt_over, "verdict": "stolen_card"}).json()["plan"]["confirmation_id"]
+    res = client.post("/api/confirm", json={"confirmation_id": cid}).json()
+    assert res["result"]["status"] == "pending_approval"
+    assert len(res["state"]["pending_approvals"]) == 1
+
+    case_id = res["result"]["case_id"]
+    approved = client.post(f"/api/sophia/{case_id}/decide", json={"decision": "approve"}).json()
+    assert approved["result"]["status"] == "done"
+    assert approved["state"]["pending_approvals"] == []
+
+    # Toggle simulated outage and verify manual queue
+    tog = client.post("/api/systems/disputes_ledger/toggle", json={"down": True}).json()
+    assert tog["system_health"]["disputes_ledger"] is False
+
+    cid2 = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "stolen_card"}).json()["plan"]["confirmation_id"]
+    down_res = client.post("/api/confirm", json={"confirmation_id": cid2}).json()
+    assert down_res["result"]["status"] == "partial_manual_queue"
+    assert len(down_res["state"]["manual_queue"]) == 1
+
+    reset = client.post("/api/reset").json()
+    assert reset["ok"] is True
+    assert reset["state"]["system_health"]["disputes_ledger"] is True
+    assert reset["state"]["manual_queue"] == []
+
+
+def test_websocket_initial_state_sync_without_live_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+    client = TestClient(app)
+    with client.websocket_connect("/ws/voice") as ws:
+        msg1 = ws.receive_json()
+        assert msg1["type"] == "state"
+        assert msg1["state"]["open_count"] == 100
+        msg2 = ws.receive_json()
+        assert msg2["type"] == "error"
+
+
+
+def test_live_session_turn_confirmation_gate() -> None:
+    from types import SimpleNamespace
+
+    fake_ctx = SimpleNamespace(invocation_id="live-inv-1", session=None)
+    plan = executor.propose_plan("ALT-0001", "stolen_card", tool_context=fake_ctx)
+    cid = plan["confirmation_id"]
+
+    # Same live invocation_id with no subsequent user turn -> refused
+    refused = executor.execute_plan(cid, tool_context=fake_ctx)
+    assert refused["status"] == "refused_unconfirmed"
+
+    # Negative utterance in subsequent live turn -> refused
+    executor.record_live_user_turn("nahi cancel karo")
+    refused_neg = executor.execute_plan(cid, tool_context=fake_ctx)
+    assert refused_neg["status"] == "refused_unconfirmed"
+
+    # Positive spoken confirmation in subsequent live turn -> executes
+    executor.record_live_user_turn("haan confirm")
+    ok = executor.execute_plan(cid, transcript_snippet="haan confirm", tool_context=fake_ctx)
+    assert ok["status"] == "done"

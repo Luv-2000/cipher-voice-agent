@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cipher — Voice-First Fraud Operations Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">C</div>
+      <div>
+        <div class="brand-title">Cipher <span class="model-pill" id="model-pill">gemini-3.8-live</span></div>
+        <div class="brand-sub">Voice-First Fraud Operations Agent · Rules flag payments; analyst decides</div>
+      </div>
+    </div>
+
+    <div class="health-strip" id="health-strip" title="Click any simulated system to toggle outage injection"></div>
+
+    <div class="topbar-actions">
+      <div class="latency-badge" id="latency-badge" title="Live turn / action latency">
+        p50: <strong>--</strong> · p95: <strong>--</strong>
+      </div>
+      <button class="btn btn-secondary" id="btn-audit" type="button">
+        Audit log <span class="count-pill" id="audit-count">0</span>
+      </button>
+      <button class="btn btn-ghost" id="btn-reset" type="button">Reset demo</button>
+      <div class="user-badge">
+        <span class="avatar">J</span>
+        <span>John, Analyst</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Alert Queue -->
+    <section class="panel queue-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Alert Queue</h2>
+          <p class="panel-sub">Fixed priority: rules count desc, INR amount desc</p>
+        </div>
+        <span class="badge badge-info" id="open-count-badge">100 open</span>
+      </div>
+      <div class="queue-list" id="alert-queue"></div>
+    </section>
+
+    <!-- Center Column: Conversation with Cipher + Echo + Mic -->
+    <section class="panel chat-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Conversation with Cipher</h2>
+          <p class="panel-sub">Two-way native audio · natural barge-in · read-back before writes</p>
+        </div>
+        <div class="lang-chips" id="lang-chips">
+          <button class="chip active" data-lang="Hinglish" type="button">Hinglish</button>
+          <button class="chip" data-lang="English" type="button">English</button>
+          <button class="chip" data-lang="Marathi" type="button">Marathi</button>
+        </div>
+      </div>
+
+      <!-- On-screen Card ID & Amount Echo (noisy-floor safety) -->
+      <div class="echo-banner" id="echo-banner">
+        <div class="echo-item">
+          <span class="echo-label">ON-SCREEN ECHO · CARD ID</span>
+          <span class="echo-value" id="echo-card">Select or ask about an alert</span>
+        </div>
+        <div class="echo-item">
+          <span class="echo-label">AMOUNT (INR)</span>
+          <span class="echo-value" id="echo-amount">—</span>
+        </div>
+        <div class="echo-item">
+          <span class="echo-label">CONFIRMATION ID</span>
+          <span class="echo-value mono" id="echo-conf">—</span>
+        </div>
+      </div>
+
+      <!-- Investigation Quick Context -->
+      <div class="investigation-strip hidden" id="investigation-strip"></div>
+
+      <!-- Transcript -->
+      <div class="transcript-feed" id="transcript-feed">
+        <div class="msg system">
+          <div class="msg-author">Cipher Console</div>
+          <div class="msg-body">
+            Click <strong>Start Voice</strong> and speak in Hinglish, English, or Marathi (e.g.,
+            <em>"Is alert ka kya scene hai?"</em>) or click any alert on the left to inspect it.
+          </div>
+        </div>
+      </div>
+
+      <!-- Fallback Confirm / Change Bar -->
+      <div class="fallback-bar hidden" id="fallback-bar">
+        <div class="fallback-summary" id="fallback-summary"></div>
+        <div class="fallback-actions">
+          <button class="btn btn-confirm" id="btn-confirm" type="button">Confirm &amp; Execute</button>
+          <button class="btn btn-secondary" id="btn-change-toggle" type="button">Change</button>
+        </div>
+      </div>
+
+      <div class="change-drawer hidden" id="change-drawer">
+        <select id="change-verdict">
+          <option value="stolen_card">stolen_card</option>
+          <option value="risky_but_genuine">risky_but_genuine</option>
+          <option value="false_alarm">false_alarm</option>
+        </select>
+        <input id="change-assignee" type="text" placeholder="Assignee (e.g., Sophia)" value="Sophia" />
+        <input id="change-reason" type="text" placeholder="Reason note" />
+        <button class="btn btn-primary" id="btn-change-apply" type="button">Update Plan</button>
+      </div>
+
+
+      <!-- Mic & Text Fallback Input -->
+      <div class="voice-controls">
+        <button class="btn-mic" id="btn-mic" type="button">
+          <span class="mic-dot" id="mic-dot"></span>
+          <span id="mic-label">Start Voice</span>
+        </button>
+        <span class="voice-status" id="voice-status">Ready</span>
+        <form class="text-form" id="text-form">
+          <input id="text-input" type="text" placeholder='Or type e.g. "Is alert ka kya scene hai?" / "Theek hai, stolen card" / "confirm"' autocomplete="off" />
+          <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Column: Workflow Timeline + Sophia Approvals + Manual Queue -->
+    <section class="panel workflow-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Workflow Timeline</h2>
+          <p class="panel-sub" id="timeline-subtitle">No active plan yet</p>
+        </div>
+        <button class="btn btn-danger" id="btn-undo" type="button" disabled>Undo</button>
+      </div>
+
+      <div class="timeline-list" id="timeline-list">
+        <div class="empty-state">Propose a verdict to inspect planned steps across the 5 simulated systems.</div>
+      </div>
+
+      <!-- Quick Verdict Fallback Buttons when an alert is investigated -->
+      <div class="quick-verdicts hidden" id="quick-verdicts">
+        <div class="section-label">Button fallback (voice is primary)</div>
+        <div class="verdict-btn-row">
+          <button class="btn btn-sm btn-warn" data-verdict="stolen_card" type="button">Stolen Card</button>
+          <button class="btn btn-sm btn-secondary" data-verdict="risky_but_genuine" type="button">Risky Genuine</button>
+          <button class="btn btn-sm btn-ok" data-verdict="false_alarm" type="button">False Alarm</button>
+        </div>
+      </div>
+
+      <!-- Sophia's Approvals Panel -->
+      <div class="subpanel">
+        <div class="subpanel-header">
+          <h3>Sophia's Approvals</h3>
+          <span class="badge badge-warn" id="sophia-count">0 pending</span>
+        </div>
+        <div id="sophia-list" class="subpanel-list">
+          <div class="empty-state">No out-of-policy escalations pending Sophia.</div>
+        </div>
+      </div>
+
+      <!-- Manual Queue Panel -->
+      <div class="subpanel">
+        <div class="subpanel-header">
+          <h3>Manual Queue</h3>
+          <span class="badge badge-danger" id="manual-count">0 queued</span>
+        </div>
+        <div id="manual-list" class="subpanel-list">
+          <div class="empty-state">All systems nominal; no steps queued manually.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Synthetic Data &amp; Simulated Systems Notice: All 100 alerts, 24h transactions, and 5 banking systems (Card, Disputes/Ledger, Customer Messaging, Case System, Audit Log) are simulated for prototype evaluation.</span>
+    <span>Cipher never declares fraud itself — analyst makes the call.</span>
+  </footer>
+
+  <!-- Audit Log Drawer/Modal -->
+  <div class="modal-backdrop hidden" id="audit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Append-Only Audit Log</h2>
+          <p class="panel-sub">Immutable record of who, when, why, before/after state, transcript snippet, confirmation ID, and approver</p>
+        </div>
+        <button class="btn btn-ghost" id="btn-audit-close" type="button">Close</button>
+      </div>
+      <div class="audit-list" id="audit-list"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

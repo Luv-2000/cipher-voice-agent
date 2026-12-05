@@ -13,7 +13,7 @@ from cipher.tools import ALL_CIPHER_TOOLS
 # Load root .env once so `adk web` and scripts pick up GOOGLE_API_KEY automatically.
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-DEFAULT_LIVE_MODEL = "gemini-2.5-flash-native-audio-preview-12-2025"
+DEFAULT_LIVE_MODEL = "gemini-3.8-live"
 DEFAULT_TEXT_MODEL = "gemini-2.5-flash"
 
 CIPHER_SYSTEM_PROMPT = """You are Cipher, a voice-first fraud operations assistant for bank fraud analyst John (senior approver is Sophia).
