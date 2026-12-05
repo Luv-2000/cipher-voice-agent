@@ -1,44 +1,43 @@
 (() => {
   const els = {
     modelPill: document.getElementById("model-pill"),
-    healthStrip: document.getElementById("health-strip"),
+    openCountPill: document.getElementById("open-count-pill"),
     latencyBadge: document.getElementById("latency-badge"),
-    auditCount: document.getElementById("audit-count"),
-    openCountBadge: document.getElementById("open-count-badge"),
-    alertQueue: document.getElementById("alert-queue"),
+    btnInspector: document.getElementById("btn-inspector"),
+    inspectorBadge: document.getElementById("inspector-badge"),
+    orbWrap: document.getElementById("orb-wrap"),
+    btnMic: document.getElementById("btn-mic"),
+    orbIcon: document.getElementById("orb-icon"),
+    agentStateLabel: document.getElementById("agent-state-label"),
+    langChips: document.getElementById("lang-chips"),
+    contextCard: document.getElementById("context-card"),
     echoCard: document.getElementById("echo-card"),
     echoAmount: document.getElementById("echo-amount"),
     echoConf: document.getElementById("echo-conf"),
-    investigationStrip: document.getElementById("investigation-strip"),
-    transcriptFeed: document.getElementById("transcript-feed"),
-    fallbackBar: document.getElementById("fallback-bar"),
-    fallbackSummary: document.getElementById("fallback-summary"),
+    contextMeta: document.getElementById("context-meta"),
+    stepStrip: document.getElementById("step-strip"),
     btnConfirm: document.getElementById("btn-confirm"),
     btnChangeToggle: document.getElementById("btn-change-toggle"),
+    btnUndo: document.getElementById("btn-undo"),
     changeDrawer: document.getElementById("change-drawer"),
     changeVerdict: document.getElementById("change-verdict"),
     changeAssignee: document.getElementById("change-assignee"),
     changeReason: document.getElementById("change-reason"),
     btnChangeApply: document.getElementById("btn-change-apply"),
-    btnMic: document.getElementById("btn-mic"),
-    micLabel: document.getElementById("mic-label"),
-    voiceStatus: document.getElementById("voice-status"),
+    sophiaInline: document.getElementById("sophia-inline"),
+    transcriptFeed: document.getElementById("transcript-feed"),
     textForm: document.getElementById("text-form"),
     textInput: document.getElementById("text-input"),
-    timelineSubtitle: document.getElementById("timeline-subtitle"),
-    timelineList: document.getElementById("timeline-list"),
-    btnUndo: document.getElementById("btn-undo"),
-    quickVerdicts: document.getElementById("quick-verdicts"),
-    sophiaCount: document.getElementById("sophia-count"),
-    sophiaList: document.getElementById("sophia-list"),
-    manualCount: document.getElementById("manual-count"),
-    manualList: document.getElementById("manual-list"),
-    btnAudit: document.getElementById("btn-audit"),
-    btnAuditClose: document.getElementById("btn-audit-close"),
-    auditModal: document.getElementById("audit-modal"),
-    auditList: document.getElementById("audit-list"),
+    inspectorBackdrop: document.getElementById("inspector-backdrop"),
+    btnInspectorClose: document.getElementById("btn-inspector-close"),
     btnReset: document.getElementById("btn-reset"),
-    langChips: document.getElementById("lang-chips"),
+    drawerTabs: document.getElementById("drawer-tabs"),
+    tabPendCount: document.getElementById("tab-pend-count"),
+    tabAuditCount: document.getElementById("tab-audit-count"),
+    paneQueue: document.getElementById("pane-queue"),
+    paneApprovals: document.getElementById("pane-approvals"),
+    paneAudit: document.getElementById("pane-audit"),
+    paneSystems: document.getElementById("pane-systems"),
   };
 
   let state = null;
@@ -53,27 +52,30 @@
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
   let selectedLang = "Hinglish";
+  let greetedOnce = false;
 
-  function esc(str) {
-    return String(str ?? "")
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;");
+  const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+
+  function setOrb(orbState, label) {
+    els.orbWrap.dataset.state = orbState;
+    els.agentStateLabel.textContent = label;
+    els.orbIcon.textContent = micActive ? "⏸" : "🎙";
   }
 
   function appendMessage(role, author, text) {
     const div = document.createElement("div");
     div.className = `msg ${role}`;
-    div.innerHTML = `<div class="msg-author">${esc(author)}</div><div class="msg-body">${esc(text)}</div>`;
+    div.innerHTML = role === "tool"
+      ? esc(text)
+      : `<div class="msg-author">${esc(author)}</div><div class="msg-body">${esc(text)}</div>`;
     els.transcriptFeed.appendChild(div);
     els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
     return div;
   }
 
   function updateStreamingMessage(existingEl, role, author, text, finished) {
-    if (!existingEl) {
-      existingEl = appendMessage(role, author, text);
-    } else {
+    if (!existingEl) existingEl = appendMessage(role, author, text);
+    else {
       const body = existingEl.querySelector(".msg-body");
       body.textContent = (body.textContent || "") + text;
       els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
@@ -104,159 +106,122 @@
   function renderState(next) {
     state = next;
     els.modelPill.textContent = next.model || "gemini-3.8-live";
-    els.openCountBadge.textContent = `${next.open_count} open`;
-    els.auditCount.textContent = String((next.audit_log || []).length);
+    els.openCountPill.textContent = `${next.open_count} open`;
 
-    // Latency p50 / p95
     const lat = next.latency || {};
     const p50 = lat.p50_ms != null ? `${lat.p50_ms} ms` : "--";
     const p95 = lat.p95_ms != null ? `${lat.p95_ms} ms` : "--";
     els.latencyBadge.innerHTML = `p50: <strong>${esc(p50)}</strong> · p95: <strong>${esc(p95)}</strong>`;
 
-    // Simulated system health toggles
-    const health = next.system_health || {};
-    els.healthStrip.innerHTML = Object.entries(health)
-      .map(([name, isUp]) => {
-        const label = name.replace("_", " ");
-        return `<button class="sys-pill ${isUp ? "" : "down"}" data-sys="${esc(name)}" data-down="${isUp ? "true" : "false"}" type="button">
-          <span class="dot"></span>${esc(label)}: ${isUp ? "UP" : "DOWN"}
-        </button>`;
-      })
-      .join("");
-    els.healthStrip.querySelectorAll(".sys-pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        apiPost(`/api/systems/${btn.dataset.sys}/toggle`, { down: btn.dataset.down === "true" });
-      });
-    });
+    const pending = next.pending_approvals || [];
+    const manual = next.manual_queue || [];
+    const entries = next.audit_log || [];
+    const alertBadgeCount = pending.length + manual.length;
+    els.inspectorBadge.textContent = String(alertBadgeCount);
+    els.inspectorBadge.classList.toggle("hidden", alertBadgeCount === 0);
+    els.tabPendCount.textContent = String(alertBadgeCount);
+    els.tabAuditCount.textContent = String(entries.length);
 
-    // Alert queue
-    const activeId = next.investigated?.alert?.alert_id || next.latest_plan?.alert_id;
-    els.alertQueue.innerHTML = (next.alerts || [])
-      .map((a) => {
-        const isActive = a.alert_id === activeId;
-        const isClosed = a.status !== "open";
-        const rules = (a.rules_fired || []).map((r) => `<span class="rule-tag">${esc(r)}</span>`).join("");
-        return `<button class="alert-card ${isActive ? "active" : ""} ${isClosed ? "closed-card" : ""}" data-alert="${esc(a.alert_id)}" type="button">
-          <div class="alert-top">
-            <span>${esc(a.alert_id)} · ${esc(a.card_id)}</span>
-            <span class="alert-amt">INR ${Number(a.amount).toLocaleString("en-IN")}</span>
-          </div>
-          <div class="alert-meta">${esc(a.merchant_category)} · ${esc(a.country)} · status: <strong>${esc(a.status)}</strong></div>
-          <div class="rule-tags">${rules}<span class="reply-tag">reply: ${esc(a.customer_reply)}</span></div>
-        </button>`;
-      })
-      .join("");
-    els.alertQueue.querySelectorAll(".alert-card").forEach((card) => {
-      card.addEventListener("click", () => apiPost(`/api/investigate/${card.dataset.alert}`));
-    });
-
-    // Echo banner (noisy-floor safety)
-    els.echoCard.textContent = next.echo_card_id || "Select or ask about an alert";
-    els.echoAmount.textContent = next.echo_amount || "—";
-    els.echoConf.textContent = next.latest_plan?.confirmation_id || "—";
-
-    // Investigation strip & fallback verdict buttons
+    // Ephemeral Active Context Card
     const inv = next.investigated;
-    if (inv && inv.alert) {
-      els.investigationStrip.classList.remove("hidden");
-      els.investigationStrip.innerHTML = `<strong>${esc(inv.alert.alert_id)}</strong> (${esc(inv.card_status)} card) · 24h: ${inv.history_24h_count} tx across ${esc((inv.history_24h_countries || []).join(", "))} · ${inv.other_open_alerts_count} other open alert(s) · Reply (evidence): <strong>${esc(inv.customer_reply)}</strong> · Suggested: <strong>${esc(inv.suggested_verdict)}</strong>`;
-      els.quickVerdicts.classList.remove("hidden");
-    } else {
-      els.investigationStrip.classList.add("hidden");
-      els.quickVerdicts.classList.add("hidden");
-    }
-
-    // Active plan / Workflow timeline
     const plan = next.latest_plan;
-    if (plan) {
-      els.timelineSubtitle.textContent = `${plan.confirmation_id} · ${plan.verdict} · ${plan.status}`;
-      els.timelineList.innerHTML = (plan.steps || [])
-        .map(
-          (s) => `<div class="step-item">
-            <div class="step-left">
-              <strong>${esc(s.label)}</strong>
-              <span class="step-sys">${esc(s.system)}${s.detail ? " · " + esc(s.detail) : ""}</span>
-            </div>
-            <div class="step-right">
-              <span>${s.duration_ms ? `${s.duration_ms}ms` : ""}</span>
-              <span class="status-pill status-${esc(s.status)}">${esc(s.status)}</span>
-            </div>
-          </div>`
-        )
-        .join("");
-      const canConfirm = !plan.executed && (plan.status === "proposed" || plan.status === "updated");
-      els.fallbackBar.classList.toggle("hidden", !canConfirm);
+    const hasContext = Boolean((inv && inv.alert) || plan);
+    els.contextCard.classList.toggle("hidden", !hasContext);
+
+    if (hasContext) {
+      els.echoCard.textContent = next.echo_card_id || "—";
+      els.echoAmount.textContent = next.echo_amount || "—";
+      els.echoConf.textContent = plan?.confirmation_id || "";
+      els.echoConf.classList.toggle("hidden", !plan?.confirmation_id);
+
+      if (plan) {
+        els.contextMeta.innerHTML = `<strong>${esc(plan.alert_id)}</strong> · verdict: <strong>${esc(plan.verdict)}</strong> · status: <strong>${esc(plan.status)}</strong>`;
+        els.stepStrip.classList.remove("hidden");
+        els.stepStrip.innerHTML = (plan.steps || [])
+          .map((s) => `<span class="step-pill ${esc(s.status)}" title="${esc(s.system)}">${esc(s.step)}: ${esc(s.status)}</span>`)
+          .join("");
+      } else if (inv?.alert) {
+        els.contextMeta.innerHTML = `<strong>${esc(inv.alert.alert_id)}</strong> (${esc(inv.card_status)} card) · ${inv.history_24h_count} tx in 24h · Reply: <strong>${esc(inv.customer_reply)}</strong> · Suggested: <strong>${esc(inv.suggested_verdict)}</strong>`;
+        els.stepStrip.classList.add("hidden");
+      }
+
+      const canConfirm = Boolean(plan && !plan.executed && (plan.status === "proposed" || plan.status === "updated"));
+      els.btnConfirm.classList.toggle("hidden", !canConfirm);
+      els.btnChangeToggle.classList.toggle("hidden", !canConfirm);
       if (canConfirm) {
-        els.fallbackSummary.textContent = plan.read_back_text;
         els.changeVerdict.value = plan.verdict;
         els.changeAssignee.value = plan.assignee || "Sophia";
+        setOrb("confirm", 'Awaiting "confirm" (or say a change)');
       } else {
         els.changeDrawer.classList.add("hidden");
+        if (micActive) setOrb("listening", "Listening — speak naturally");
       }
-      els.btnUndo.disabled = !(plan.executed && !plan.undone);
-    } else {
-      els.timelineSubtitle.textContent = "No active plan yet";
-      els.timelineList.innerHTML = `<div class="empty-state">Propose a verdict to inspect planned steps across the 5 simulated systems.</div>`;
-      els.fallbackBar.classList.add("hidden");
-      els.changeDrawer.classList.add("hidden");
-      els.btnUndo.disabled = true;
+      els.btnUndo.classList.toggle("hidden", !(plan && plan.executed && !plan.undone));
+
+      const activePending = plan?.status === "pending_approval"
+        ? pending.find((p) => p.confirmation_id === plan.confirmation_id)
+        : null;
+      els.sophiaInline.classList.toggle("hidden", !activePending);
+      if (activePending) {
+        els.sophiaInline.innerHTML = `<span>Waiting for <strong>Sophia</strong> (${esc(activePending.case_id)}): ${esc((activePending.reasons || []).join("; "))}</span>
+          <span>
+            <button class="btn-confirm sophia-act" data-case="${esc(activePending.case_id)}" data-dec="approve" type="button">Sophia Approve</button>
+            <button class="btn-danger sophia-act" data-case="${esc(activePending.case_id)}" data-dec="reject" type="button">Reject</button>
+          </span>`;
+      }
     }
 
-    // Sophia's Approvals
-    const pending = next.pending_approvals || [];
-    els.sophiaCount.textContent = `${pending.length} pending`;
-    els.sophiaList.innerHTML = pending.length
-      ? pending
-          .map(
-            (p) => `<div class="card-box">
-              <div><strong>${esc(p.case_id)}</strong> · ${esc(p.card_id)} · INR ${Number(p.amount).toLocaleString("en-IN")}</div>
-              <div class="alert-meta">${esc((p.reasons || []).join("; "))}</div>
-              <div style="margin:4px 0;color:#cbd5e1;">${esc(p.summary)}</div>
-              <div class="card-box-actions">
-                <button class="btn btn-sm btn-confirm sophia-act" data-case="${esc(p.case_id)}" data-dec="approve" type="button">Sophia Approve</button>
-                <button class="btn btn-sm btn-danger sophia-act" data-case="${esc(p.case_id)}" data-dec="reject" type="button">Reject</button>
-              </div>
-            </div>`
-          )
-          .join("")
-      : `<div class="empty-state">No out-of-policy escalations pending Sophia.</div>`;
-
-    els.sophiaList.querySelectorAll(".sophia-act").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        apiPost(`/api/sophia/${btn.dataset.case}/decide`, { decision: btn.dataset.dec });
+    // Inspector Drawer Tabs
+    const activeId = inv?.alert?.alert_id || plan?.alert_id;
+    els.paneQueue.innerHTML = (next.alerts || [])
+      .map((a) => `<button class="drawer-card clickable" data-alert="${esc(a.alert_id)}" type="button" style="${a.alert_id === activeId ? "border-color:var(--accent);" : ""}">
+        <div class="drawer-row">
+          <span>${esc(a.alert_id)} · ${esc(a.card_id)}</span>
+          <span>INR ${Number(a.amount).toLocaleString("en-IN")}</span>
+        </div>
+        <div class="drawer-meta">${esc(a.merchant_category)} · ${esc(a.country)} · ${(a.rules_fired || []).join(", ")} · reply: ${esc(a.customer_reply)} · <strong>${esc(a.status)}</strong></div>
+      </button>`)
+      .join("");
+    els.paneQueue.querySelectorAll("[data-alert]").forEach((el) => {
+      el.addEventListener("click", async () => {
+        await apiPost(`/api/investigate/${el.dataset.alert}`);
+        els.inspectorBackdrop.classList.add("hidden");
       });
     });
 
-    // Manual Queue
-    const manual = next.manual_queue || [];
-    els.manualCount.textContent = `${manual.length} queued`;
-    els.manualList.innerHTML = manual.length
-      ? manual
-          .map(
-            (m) => `<div class="card-box">
-              <div><strong>${esc(m.manual_id)}</strong> · ${esc(m.card_id)} · failed: <strong>${esc(m.failed_system)}</strong></div>
-              <div class="alert-meta">Remaining: ${esc((m.remaining_steps || []).join(", "))}</div>
-            </div>`
-          )
-          .join("")
-      : `<div class="empty-state">All systems nominal; no steps queued manually.</div>`;
+    const pendHtml = pending.map((p) => `<div class="drawer-card">
+      <div class="drawer-row"><span>${esc(p.case_id)} · ${esc(p.card_id)}</span><span>INR ${Number(p.amount).toLocaleString("en-IN")}</span></div>
+      <div class="drawer-meta">${esc(p.summary)}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;">
+        <button class="btn-confirm sophia-act" data-case="${esc(p.case_id)}" data-dec="approve" type="button">Approve</button>
+        <button class="btn-danger sophia-act" data-case="${esc(p.case_id)}" data-dec="reject" type="button">Reject</button>
+      </div>
+    </div>`).join("");
+    const manHtml = manual.map((m) => `<div class="drawer-card">
+      <div class="drawer-row"><span>${esc(m.manual_id)} · ${esc(m.card_id)}</span><span>Failed: ${esc(m.failed_system)}</span></div>
+      <div class="drawer-meta">Remaining: ${esc((m.remaining_steps || []).join(", "))}</div>
+    </div>`).join("");
+    els.paneApprovals.innerHTML = (pendHtml + manHtml) || `<div class="drawer-meta">No pending approvals or manual queue items.</div>`;
 
-    // Audit Log Modal
-    const entries = next.audit_log || [];
-    els.auditList.innerHTML = entries.length
-      ? entries
-          .map(
-            (e) => `<div class="audit-row">
-              <div class="audit-meta">
-                <span>${esc(e.entry_id)} · ${esc(e.when)} · ${esc(e.system)}.${esc(e.action)}</span>
-                <span>who: ${esc(e.who)} | approver: ${esc(e.approver)} | ${esc(e.confirmation_id || "-")}</span>
-              </div>
-              <div><strong>${esc(e.card_id)}</strong> (${esc(e.alert_id)}) · why: ${esc(e.why)}</div>
-              ${e.transcript_snippet ? `<div class="alert-meta">transcript: "${esc(e.transcript_snippet)}"</div>` : ""}
-            </div>`
-          )
-          .join("")
-      : `<div class="empty-state">No state changes logged yet.</div>`;
+    document.querySelectorAll(".sophia-act").forEach((btn) => {
+      btn.addEventListener("click", () => apiPost(`/api/sophia/${btn.dataset.case}/decide`, { decision: btn.dataset.dec }));
+    });
+
+    els.paneAudit.innerHTML = entries.length
+      ? entries.map((e) => `<div class="drawer-card">
+          <div class="drawer-row"><span class="mono">${esc(e.entry_id)} · ${esc(e.system)}.${esc(e.action)}</span><span>${esc(e.who)} / ${esc(e.approver)}</span></div>
+          <div class="drawer-meta">${esc(e.card_id)} (${esc(e.alert_id)}) · ${esc(e.why)}${e.transcript_snippet ? ` · "${esc(e.transcript_snippet)}"` : ""}</div>
+        </div>`).join("")
+      : `<div class="drawer-meta">No audit entries yet.</div>`;
+
+    els.paneSystems.innerHTML = Object.entries(next.system_health || {})
+      .map(([name, isUp]) => `<div class="drawer-card sys-toggle-row">
+        <span><strong>${esc(name)}</strong> · ${isUp ? "UP" : "DOWN"}</span>
+        <button class="btn-outline sys-toggle" data-sys="${esc(name)}" data-down="${isUp ? "true" : "false"}" type="button">${isUp ? "Simulate Outage" : "Restore"}</button>
+      </div>`).join("");
+    els.paneSystems.querySelectorAll(".sys-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => apiPost(`/api/systems/${btn.dataset.sys}/toggle`, { down: btn.dataset.down === "true" }));
+    });
   }
 
   // --- Audio Helpers (16kHz PCM capture, 24kHz PCM playback with barge-in) ---
@@ -323,26 +288,26 @@
     return new Promise((resolve, reject) => {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       ws = new WebSocket(`${proto}//${location.host}/ws/voice`);
-      els.voiceStatus.textContent = "Connecting...";
+      setOrb("idle", "Connecting to Cipher...");
 
       ws.onopen = () => {
-        els.voiceStatus.textContent = micActive ? "Listening" : "Connected";
+        setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the orb to talk with Cipher");
         resolve(ws);
       };
       ws.onerror = (err) => {
-        els.voiceStatus.textContent = "Socket error";
+        setOrb("idle", "Connection error");
         reject(err);
       };
       ws.onclose = () => {
-        els.voiceStatus.textContent = "Disconnected";
         if (micActive) stopMic();
+        setOrb("idle", "Disconnected — tap orb to reconnect");
       };
       ws.onmessage = (ev) => {
         const msg = JSON.parse(ev.data);
         if (msg.type === "state" && msg.state) {
           renderState(msg.state);
         } else if (msg.type === "audio" && msg.data) {
-          els.voiceStatus.textContent = "Cipher speaking";
+          setOrb("speaking", "Cipher is speaking...");
           playPcm24k(msg.data, msg.mime_type);
         } else if (msg.type === "input_transcript") {
           activeUserMsgEl = updateStreamingMessage(activeUserMsgEl, "user", "John (Voice)", msg.text, msg.finished);
@@ -350,15 +315,17 @@
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
           const detail = msg.detail ? ` (${msg.detail})` : "";
-          appendMessage("tool", "Tool", `${msg.kind}: ${msg.name}${detail}`);
+          if (msg.kind === "response") appendMessage("tool", "Tool", `${msg.name}${detail}`);
         } else if (msg.type === "interrupted") {
           clearPlaybackQueue();
           activeAgentMsgEl = null;
-          els.voiceStatus.textContent = micActive ? "Listening (barge-in)" : "Interrupted";
+          setOrb(micActive ? "listening" : "idle", micActive ? "Listening (barge-in)" : "Interrupted");
         } else if (msg.type === "turn_complete") {
           activeAgentMsgEl = null;
           activeUserMsgEl = null;
-          els.voiceStatus.textContent = micActive ? "Listening" : "Connected";
+          const awaiting = state?.latest_plan && !state.latest_plan.executed && ["proposed", "updated"].includes(state.latest_plan.status);
+          if (awaiting) setOrb("confirm", 'Awaiting "confirm" (or say a change)');
+          else setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the orb to talk with Cipher");
         } else if (msg.type === "error") {
           appendMessage("system", "Live Voice", msg.message);
         }
@@ -378,7 +345,6 @@
     silentGain.gain.value = 0;
     processorNode.onaudioprocess = (e) => {
       if (!micActive || !ws || ws.readyState !== WebSocket.OPEN) return;
-      // Echo gate: avoid feeding laptop speaker playback back into Gemini Live
       if (performance.now() < playbackEndPerf) return;
       const pcm = floatTo16BitPCM(e.inputBuffer.getChannelData(0), captureCtx.sampleRate, 16000);
       ws.send(JSON.stringify({ type: "audio", data: int16ToBase64(pcm), mime_type: "audio/pcm;rate=16000" }));
@@ -387,9 +353,15 @@
     processorNode.connect(silentGain);
     silentGain.connect(captureCtx.destination);
     micActive = true;
-    els.btnMic.classList.add("recording");
-    els.micLabel.textContent = "Mute Mic";
-    els.voiceStatus.textContent = "Listening";
+    setOrb("listening", "Listening — speak naturally");
+
+    if (!greetedOnce && !state?.investigated && !state?.latest_plan && ws?.readyState === WebSocket.OPEN) {
+      greetedOnce = true;
+      ws.send(JSON.stringify({
+        type: "text",
+        text: `Briefly greet John in ${selectedLang} and investigate the top open alert.`,
+      }));
+    }
   }
 
   function stopMic() {
@@ -397,12 +369,8 @@
     if (processorNode) { processorNode.disconnect(); processorNode = null; }
     if (captureCtx) { try { captureCtx.close(); } catch (_) {} captureCtx = null; }
     if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: "audio_end" }));
-    }
-    els.btnMic.classList.remove("recording");
-    els.micLabel.textContent = "Start Voice";
-    els.voiceStatus.textContent = ws && ws.readyState === WebSocket.OPEN ? "Connected" : "Ready";
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "audio_end" }));
+    setOrb("idle", "Mic muted — tap orb to resume");
   }
 
 
@@ -419,6 +387,7 @@
     const text = els.textInput.value.trim();
     if (!text) return;
     els.textInput.value = "";
+    greetedOnce = true;
     appendMessage("user", `John (${selectedLang})`, text);
     try {
       await ensureSocket();
@@ -428,18 +397,11 @@
     }
   });
 
-  els.langChips.querySelectorAll(".chip").forEach((chip) => {
+  els.langChips.querySelectorAll(".lang-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
-      els.langChips.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      els.langChips.querySelectorAll(".lang-chip").forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
       selectedLang = chip.dataset.lang;
-    });
-  });
-
-  els.quickVerdicts.querySelectorAll("button").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const alertId = state?.investigated?.alert?.alert_id;
-      if (alertId) apiPost("/api/propose", { alert_id: alertId, verdict: btn.dataset.verdict, assignee: "Sophia" });
     });
   });
 
@@ -462,15 +424,25 @@
   });
 
   els.btnUndo.addEventListener("click", () => {
-    const cid = state?.latest_plan?.confirmation_id;
-    apiPost("/api/undo", { confirmation_id: cid, transcript_snippet: "Undo via console button" });
+    apiPost("/api/undo", { confirmation_id: state?.latest_plan?.confirmation_id, transcript_snippet: "Undo via console button" });
   });
 
-  els.btnAudit.addEventListener("click", () => els.auditModal.classList.remove("hidden"));
-  els.btnAuditClose.addEventListener("click", () => els.auditModal.classList.add("hidden"));
+  els.btnInspector.addEventListener("click", () => els.inspectorBackdrop.classList.remove("hidden"));
+  els.btnInspectorClose.addEventListener("click", () => els.inspectorBackdrop.classList.add("hidden"));
+  els.drawerTabs.querySelectorAll(".tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      els.drawerTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      ["queue", "approvals", "audit", "systems"].forEach((name) => {
+        document.getElementById(`pane-${name}`).classList.toggle("hidden", name !== tab.dataset.tab);
+      });
+    });
+  });
+
   els.btnReset.addEventListener("click", async () => {
+    greetedOnce = false;
     await apiPost("/api/reset");
-    appendMessage("system", "Reset", "All 5 simulated systems, alerts, and latency telemetry were reset.");
+    appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
   refreshState();
