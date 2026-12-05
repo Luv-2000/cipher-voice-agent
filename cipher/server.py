@@ -158,96 +158,94 @@ async def api_state() -> dict[str, Any]:
     return build_state_snapshot()
 
 
+async def _timed_action(kind: str, result_key: str, fn: Any) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    res = fn()
+    if isinstance(res, dict) and (res.get("error") or res.get("status") == "error"):
+        code = 404 if "not found" in str(res.get("error", "")).lower() else 400
+        raise HTTPException(status_code=code, detail=res.get("error", "Request failed."))
+    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind=kind)
+    await _broadcast_state()
+    return {result_key: res, "state": build_state_snapshot()}
+
+
 @app.post("/api/investigate/{alert_id}")
 async def api_investigate(alert_id: str) -> dict[str, Any]:
     global _active_investigation
-    t0 = time.perf_counter()
-    res = investigator.investigate_alert(alert_id)
-    if "error" in res:
-        raise HTTPException(status_code=404, detail=res["error"])
-    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind="investigate")
-    _active_investigation = res
-    await _broadcast_state()
-    return {"investigation": res, "state": build_state_snapshot()}
+    data = await _timed_action("investigate", "investigation", lambda: investigator.investigate_alert(alert_id))
+    _active_investigation = data["investigation"]
+    data["state"] = build_state_snapshot()
+    return data
 
 
 @app.post("/api/propose")
 async def api_propose(req: ProposeRequest) -> dict[str, Any]:
-    t0 = time.perf_counter()
-    res = executor.propose_plan(
-        alert_id=req.alert_id,
-        verdict=req.verdict,
-        assignee=req.assignee,
-        reason=req.reason,
-        transcript_snippet="Proposed via console fallback",
+    return await _timed_action(
+        "propose",
+        "plan",
+        lambda: executor.propose_plan(
+            alert_id=req.alert_id,
+            verdict=req.verdict,
+            assignee=req.assignee,
+            reason=req.reason,
+            transcript_snippet="Proposed via console fallback",
+        ),
     )
-    if "error" in res:
-        raise HTTPException(status_code=400, detail=res["error"])
-    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind="propose")
-    await _broadcast_state()
-    return {"plan": res, "state": build_state_snapshot()}
 
 
 @app.post("/api/confirm")
 async def api_confirm(req: ConfirmRequest) -> dict[str, Any]:
-    t0 = time.perf_counter()
-    conf = executor.confirm_plan(
-        confirmation_id=req.confirmation_id,
-        transcript_snippet=req.transcript_snippet,
-        confirmed_by="John",
-    )
-    if "error" in conf:
-        raise HTTPException(status_code=404, detail=conf["error"])
-    result = executor.execute_plan(
-        confirmation_id=req.confirmation_id,
-        transcript_snippet=req.transcript_snippet,
-        approver="John",
-    )
-    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind="execute")
-    await _broadcast_state()
-    return {"result": result, "state": build_state_snapshot()}
+    def _confirm_and_run() -> dict[str, Any]:
+        conf = executor.confirm_plan(
+            confirmation_id=req.confirmation_id,
+            transcript_snippet=req.transcript_snippet,
+            confirmed_by="John",
+        )
+        if "error" in conf:
+            raise HTTPException(status_code=404, detail=conf["error"])
+        return executor.execute_plan(
+            confirmation_id=req.confirmation_id,
+            transcript_snippet=req.transcript_snippet,
+            approver="John",
+        )
+
+    return await _timed_action("execute", "result", _confirm_and_run)
 
 
 @app.post("/api/change")
 async def api_change(req: ChangeRequest) -> dict[str, Any]:
-    t0 = time.perf_counter()
-    res = executor.update_proposed_plan(
-        confirmation_id=req.confirmation_id,
-        assignee=req.assignee,
-        verdict=req.verdict,
-        reason=req.reason,
+    return await _timed_action(
+        "change",
+        "plan",
+        lambda: executor.update_proposed_plan(
+            confirmation_id=req.confirmation_id,
+            assignee=req.assignee,
+            verdict=req.verdict,
+            reason=req.reason,
+        ),
     )
-    if "error" in res:
-        raise HTTPException(status_code=400, detail=res["error"])
-    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind="change")
-    await _broadcast_state()
-    return {"plan": res, "state": build_state_snapshot()}
 
 
 @app.post("/api/undo")
 async def api_undo(req: UndoRequest) -> dict[str, Any]:
-    t0 = time.perf_counter()
-    res = executor.undo_plan(
-        confirmation_id=req.confirmation_id,
-        transcript_snippet=req.transcript_snippet,
-        who="John",
+    return await _timed_action(
+        "undo",
+        "result",
+        lambda: executor.undo_plan(
+            confirmation_id=req.confirmation_id,
+            transcript_snippet=req.transcript_snippet,
+            who="John",
+        ),
     )
-    if res.get("status") == "error":
-        raise HTTPException(status_code=400, detail=res.get("error", "Cannot undo."))
-    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind="undo")
-    await _broadcast_state()
-    return {"result": res, "state": build_state_snapshot()}
 
 
 @app.post("/api/sophia/{case_id}/decide")
 async def api_sophia_decide(case_id: str, req: SophiaDecisionRequest) -> dict[str, Any]:
-    t0 = time.perf_counter()
-    res = executor.sophia_decide(case_id=case_id, decision=req.decision, note=req.note)
-    if res.get("status") == "error":
-        raise HTTPException(status_code=400, detail=res.get("error", "Decision failed."))
-    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind="sophia_decide")
-    await _broadcast_state()
-    return {"result": res, "state": build_state_snapshot()}
+    return await _timed_action(
+        "sophia_decide",
+        "result",
+        lambda: executor.sophia_decide(case_id=case_id, decision=req.decision, note=req.note),
+    )
 
 
 @app.post("/api/systems/{system_name}/toggle")

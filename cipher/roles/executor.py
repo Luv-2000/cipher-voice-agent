@@ -108,6 +108,48 @@ def _build_steps(verdict: str, alert: dict[str, Any], assignee: str, reason: str
     raise ValueError(f"Invalid verdict '{verdict}'. Must be one of {VALID_VERDICTS}.")
 
 
+def _format_read_back(plan: dict[str, Any], updated: bool = False) -> str:
+    prefix = "Updated read-back" if updated else "Read-back"
+    step_labels = ", ".join(s["label"] for s in plan["steps"])
+    msg = f"{prefix} for {plan['card_id']}, amount {plan['echo_amount']}, verdict {plan['verdict']}: {step_labels}. "
+    if plan["requires_sophia_approval"]:
+        msg += "Policy notice: this exceeds analyst limits and will route to Sophia for approval. "
+    return msg + f"Say 'confirm' to proceed (confirmation ID {plan['confirmation_id']})."
+
+
+def _apply_policy_and_steps(plan: dict[str, Any], alert: dict[str, Any], updated: bool = False) -> None:
+    policy = check_policy(
+        alert=alert,
+        verdict=plan["verdict"],
+        approver="John",
+        existing_replacements_for_card=_replacement_counts_by_card.get(plan["card_id"], 0),
+    )
+    steps = _build_steps(plan["verdict"], alert, plan["assignee"], plan["reason"])
+    plan["policy"] = policy
+    plan["requires_sophia_approval"] = policy["requires_sophia_approval"]
+    plan["steps"] = [{**s, "status": "pending", "duration_ms": 0.0, "detail": "", "result": None} for s in steps]
+    plan["read_back_text"] = _format_read_back(plan, updated=updated)
+
+
+def _plan_summary_response(plan: dict[str, Any], status: str) -> dict[str, Any]:
+    return {
+        "confirmation_id": plan["confirmation_id"],
+        "idempotency_key": plan["idempotency_key"],
+        "alert_id": plan["alert_id"],
+        "card_id": plan["card_id"],
+        "amount": plan["amount"],
+        "echo_card_id": plan["echo_card_id"],
+        "echo_amount": plan["echo_amount"],
+        "verdict": plan["verdict"],
+        "assignee": plan["assignee"],
+        "steps": copy.deepcopy(plan["steps"]),
+        "requires_sophia_approval": plan["requires_sophia_approval"],
+        "policy_reasons": plan["policy"]["reasons"],
+        "read_back_text": plan["read_back_text"],
+        "status": status,
+    }
+
+
 def propose_plan(
     alert_id: str,
     verdict: str,
@@ -120,90 +162,47 @@ def propose_plan(
     global _plan_seq
     if verdict not in VALID_VERDICTS:
         return {"error": f"Unknown verdict '{verdict}'. Choose one of {VALID_VERDICTS}."}
-
     alert = get_alert(alert_id)
     if not alert:
         return {"error": f"Alert '{alert_id}' not found."}
 
-    card_id = alert["card_id"]
-    amount = float(alert["amount"])
-    policy = check_policy(
-        alert=alert,
-        verdict=verdict,
-        approver="John",
-        existing_replacements_for_card=_replacement_counts_by_card.get(card_id, 0),
-    )
-    steps = _build_steps(verdict, alert, assignee, reason)
-
     _plan_seq += 1
     conf_id = f"CONF-{_plan_seq:04d}"
-    idem_key = f"IDEM-{conf_id}"
-    step_labels = ", ".join(s["label"] for s in steps)
-
-    read_back = (
-        f"Read-back for {card_id}, amount INR {amount:,.2f}, verdict {verdict}: "
-        f"{step_labels}. "
-    )
-    if policy["requires_sophia_approval"]:
-        read_back += (
-            "Policy notice: this exceeds analyst limits and will route to Sophia for approval. "
-        )
-    read_back += f"Say 'confirm' to proceed (confirmation ID {conf_id})."
-
-    proposed_inv_id = getattr(tool_context, "invocation_id", None) if tool_context else None
+    amount = float(alert["amount"])
     proposed_session = getattr(tool_context, "session", None) if tool_context else None
-    proposed_event_count = len(getattr(proposed_session, "events", None) or [])
 
-    plan = {
+    plan: dict[str, Any] = {
         "confirmation_id": conf_id,
-        "idempotency_key": idem_key,
+        "idempotency_key": f"IDEM-{conf_id}",
         "alert_id": alert_id,
-        "card_id": card_id,
+        "card_id": alert["card_id"],
         "amount": amount,
-        "echo_card_id": card_id,
+        "echo_card_id": alert["card_id"],
         "echo_amount": f"INR {amount:,.2f}",
         "verdict": verdict,
         "assignee": assignee,
         "reason": reason or verdict,
         "transcript_snippet": transcript_snippet,
-        "steps": [
-            {**s, "status": "pending", "duration_ms": 0.0, "detail": "", "result": None}
-            for s in steps
-        ],
-        "policy": policy,
-        "requires_sophia_approval": policy["requires_sophia_approval"],
+        "steps": [],
+        "policy": {},
+        "requires_sophia_approval": False,
         "confirmed": False,
         "confirmed_by": None,
         "executed": False,
         "undone": False,
         "status": "proposed",
-        "proposed_invocation_id": proposed_inv_id,
-        "proposed_event_count": proposed_event_count,
+        "proposed_invocation_id": getattr(tool_context, "invocation_id", None) if tool_context else None,
+        "proposed_event_count": len(getattr(proposed_session, "events", None) or []),
         "proposed_user_turn_seq": _live_user_turn_seq,
         "readback_delivered": False,
         "completed_steps": [],
         "created_case_id": None,
-        "read_back_text": read_back,
+        "read_back_text": "",
     }
+    _apply_policy_and_steps(plan, alert, updated=False)
     _plans[conf_id] = plan
     _plan_order.append(conf_id)
-
-    return {
-        "confirmation_id": conf_id,
-        "idempotency_key": idem_key,
-        "alert_id": alert_id,
-        "card_id": card_id,
-        "amount": amount,
-        "echo_card_id": card_id,
-        "echo_amount": f"INR {amount:,.2f}",
-        "verdict": verdict,
-        "assignee": assignee,
-        "steps": copy.deepcopy(plan["steps"]),
-        "requires_sophia_approval": policy["requires_sophia_approval"],
-        "policy_reasons": policy["reasons"],
-        "read_back_text": read_back,
-        "status": "proposed",
-    }
+    return _plan_summary_response(plan, "proposed")
 
 
 def update_proposed_plan(
@@ -218,47 +217,19 @@ def update_proposed_plan(
         return {"error": f"Unknown confirmation_id '{confirmation_id}'."}
     if plan["executed"]:
         return {"error": f"Plan {confirmation_id} has already executed and cannot be edited."}
-
-    if assignee:
-        plan["assignee"] = assignee
     if verdict:
         if verdict not in VALID_VERDICTS:
             return {"error": f"Invalid verdict '{verdict}'."}
         plan["verdict"] = verdict
+    if assignee:
+        plan["assignee"] = assignee
     if reason:
         plan["reason"] = reason
 
     alert = get_alert(plan["alert_id"])
     assert alert is not None
-    plan["policy"] = check_policy(
-        alert=alert,
-        verdict=plan["verdict"],
-        approver="John",
-        existing_replacements_for_card=_replacement_counts_by_card.get(plan["card_id"], 0),
-    )
-    plan["requires_sophia_approval"] = plan["policy"]["requires_sophia_approval"]
-    new_steps = _build_steps(plan["verdict"], alert, plan["assignee"], plan["reason"])
-    plan["steps"] = [
-        {**s, "status": "pending", "duration_ms": 0.0, "detail": "", "result": None}
-        for s in new_steps
-    ]
-    step_labels = ", ".join(s["label"] for s in new_steps)
-    plan["read_back_text"] = (
-        f"Updated read-back for {plan['card_id']}, amount INR {plan['amount']:,.2f}, "
-        f"verdict {plan['verdict']}: {step_labels}. Say 'confirm' to proceed."
-    )
-    return {
-        "confirmation_id": confirmation_id,
-        "card_id": plan["card_id"],
-        "amount": plan["amount"],
-        "echo_card_id": plan["card_id"],
-        "echo_amount": plan["echo_amount"],
-        "verdict": plan["verdict"],
-        "assignee": plan["assignee"],
-        "steps": copy.deepcopy(plan["steps"]),
-        "read_back_text": plan["read_back_text"],
-        "status": "updated",
-    }
+    _apply_policy_and_steps(plan, alert, updated=True)
+    return _plan_summary_response(plan, "updated")
 
 
 def confirm_plan(
@@ -328,7 +299,8 @@ def _run_step_with_retries(fn, *args, **kwargs) -> dict[str, Any]:
     raise last_exc
 
 
-def _safe_audit(
+def _audit_plan_event(
+    plan: dict[str, Any],
     *,
     who: str,
     why: str,
@@ -337,11 +309,8 @@ def _safe_audit(
     before: Any,
     after: Any,
     transcript_snippet: str,
-    confirmation_id: str,
     approver: str,
-    idempotency_key: str,
-    card_id: str,
-    alert_id: str,
+    idempotency_key: str | None = None,
 ) -> dict[str, Any] | None:
     try:
         return audit_log.append_entry(
@@ -352,11 +321,11 @@ def _safe_audit(
             before=before,
             after=after,
             transcript_snippet=transcript_snippet,
-            confirmation_id=confirmation_id,
+            confirmation_id=plan["confirmation_id"],
             approver=approver,
-            idempotency_key=idempotency_key,
-            card_id=card_id,
-            alert_id=alert_id,
+            idempotency_key=idempotency_key or plan["idempotency_key"],
+            card_id=plan["card_id"],
+            alert_id=plan["alert_id"],
         )
     except SystemDownError:
         return None
@@ -378,6 +347,158 @@ def _enqueue_manual(plan: dict[str, Any], remaining_steps: list[dict[str, Any]],
     }
     _manual_queue.append(item)
     return item
+
+
+def _route_out_of_policy(plan: dict[str, Any], policy: dict[str, Any], snippet: str) -> dict[str, Any]:
+    cid = plan["confirmation_id"]
+    summary = write_case_summary(plan["alert_id"])
+    try:
+        case_res = case_system.open_case(
+            card_id=plan["card_id"],
+            alert_id=plan["alert_id"],
+            summary=summary,
+            assigned_to="Sophia",
+            status="pending_approval",
+        )
+    except SystemDownError as exc:
+        manual = _enqueue_manual(plan, plan["steps"], exc.system_name, str(exc))
+        return {
+            "status": "partial_manual_queue",
+            "confirmation_id": cid,
+            "manual_item": manual,
+            "message": "Out-of-policy escalation failed because case_system is down; queued manually.",
+        }
+
+    case_id = case_res["case_id"]
+    plan["status"] = "pending_approval"
+    plan["created_case_id"] = case_id
+    _pending_approvals[case_id] = {
+        "case_id": case_id,
+        "confirmation_id": cid,
+        "alert_id": plan["alert_id"],
+        "card_id": plan["card_id"],
+        "amount": plan["amount"],
+        "verdict": plan["verdict"],
+        "reasons": policy["reasons"],
+        "summary": summary,
+        "status": "pending_approval",
+    }
+    _audit_plan_event(
+        plan,
+        who="John",
+        why=f"out_of_policy:{plan['verdict']}",
+        system="case_system",
+        action="route_pending_approval",
+        before=case_res.get("before"),
+        after=case_res.get("after"),
+        transcript_snippet=snippet,
+        approver="pending:Sophia",
+    )
+    return {
+        "status": "pending_approval",
+        "confirmation_id": cid,
+        "case_id": case_id,
+        "requires_sophia_approval": True,
+        "reasons": policy["reasons"],
+        "summary": summary,
+        "message": f"Out of policy ({'; '.join(policy['reasons'])}). Routed to Sophia as {case_id} (pending_approval).",
+    }
+
+def _execute_step(
+    plan: dict[str, Any],
+    step: dict[str, Any],
+    case_summary_text: str | None,
+    unreachable_flagged: bool,
+) -> tuple[dict[str, Any], str | None, bool]:
+    step_name = step["step"]
+    card_id, alert_id = plan["card_id"], plan["alert_id"]
+    amount = float(plan["amount"])
+    verdict, assignee, reason = plan["verdict"], plan["assignee"], plan["reason"]
+
+    if step_name == "block_card":
+        res = _run_step_with_retries(card_system.block_card, card_id, f"{verdict}: {alert_id}")
+    elif step_name == "unblock_card":
+        res = _run_step_with_retries(card_system.unblock_card, card_id, f"{verdict}: {reason}")
+    elif step_name == "file_dispute":
+        res = _run_step_with_retries(disputes_ledger.file_dispute, alert_id, card_id, amount, f"{verdict}: {reason}")
+    elif step_name == "issue_temporary_refund":
+        res = _run_step_with_retries(disputes_ledger.issue_temporary_refund, card_id, alert_id, amount, f"{verdict}: {reason}")
+    elif step_name == "order_replacement_card":
+        res = _run_step_with_retries(card_system.order_replacement_card, card_id, f"{verdict}: {alert_id}")
+        _replacement_counts_by_card[card_id] = _replacement_counts_by_card.get(card_id, 0) + 1
+    elif step_name == "send_sms":
+        msg = (
+            f"Cipher Bank Alert: Your card {card_id} was blocked for INR {amount:,.2f}. Replacement ordered."
+            if verdict == "stolen_card"
+            else f"Cipher Bank Alert: Transaction of INR {amount:,.2f} on {card_id} marked cleared."
+        )
+        res = _run_step_with_retries(customer_messaging.send_sms, card_id, msg, alert_id=alert_id)
+        unreachable_flagged = unreachable_flagged or (res.get("status") == "unreachable")
+    elif step_name == "open_case":
+        if case_summary_text is None:
+            case_summary_text = write_case_summary(alert_id)
+        res = _run_step_with_retries(case_system.open_case, card_id, alert_id, case_summary_text, assigned_to=assignee, status="open")
+        plan["created_case_id"] = res["case_id"]
+    elif step_name == "add_case_note":
+        target_case = plan.get("created_case_id")
+        if target_case:
+            note_text = f"[{alert_id}] {reason}" + (" | Customer unreachable." if unreachable_flagged else "")
+            res = _run_step_with_retries(case_system.add_case_note, target_case, note_text)
+        else:
+            res = {"system": "case_system", "action": "add_case_note", "status": "skipped", "before": None, "after": None}
+    elif step_name == "add_to_watchlist":
+        res = _run_step_with_retries(case_system.add_to_watchlist, card_id, f"{verdict}: {reason}")
+    elif step_name == "close_alert":
+        from cipher.data_loader import set_alert_status
+
+        target_status = "closed" if verdict == "false_alarm" else ("contained" if verdict == "stolen_card" else "escalated")
+        res = set_alert_status(alert_id, target_status, f"{verdict}: {reason}")
+        res.update({"system": "alerts", "action": "close_alert", "status": "done"})
+    else:
+        res = {"system": step["system"], "action": step_name, "status": "skipped", "before": None, "after": None}
+
+    return res, case_summary_text, unreachable_flagged
+
+
+def _halt_to_manual(
+    plan: dict[str, Any],
+    idx: int,
+    failed_system: str,
+    detail: str,
+    who: str,
+    snippet: str,
+    approver: str,
+    include_current: bool,
+) -> dict[str, Any]:
+    step = plan["steps"][idx]
+    step["status"] = "failed"
+    remaining = plan["steps"][idx:] if include_current else plan["steps"][idx + 1 :]
+    for rem in (remaining[1:] if include_current else remaining):
+        rem["status"] = "queued_manual"
+    manual = _enqueue_manual(plan, remaining, failed_system, detail)
+    if include_current:
+        _audit_plan_event(
+            plan,
+            who=who,
+            why=f"system_down:{failed_system}",
+            system=failed_system,
+            action=step["step"],
+            before=None,
+            after={"manual_id": manual["manual_id"], "error": detail},
+            transcript_snippet=snippet,
+            approver=approver,
+        )
+    plan["status"] = "partial_manual_queue"
+    return {
+        "status": "partial_manual_queue",
+        "confirmation_id": plan["confirmation_id"],
+        "failed_system": failed_system,
+        "manual_item": manual,
+        "steps": copy.deepcopy(plan["steps"]),
+        "message": f"{failed_system} is down. Stopped cleanly; remaining steps added to manual queue ({manual['manual_id']}).",
+    }
+
+
 
 
 def execute_plan(
@@ -427,61 +548,7 @@ def execute_plan(
         existing_replacements_for_card=_replacement_counts_by_card.get(plan["card_id"], 0),
     )
     if not policy["allowed"]:
-        summary = write_case_summary(plan["alert_id"])
-        try:
-            case_res = case_system.open_case(
-                card_id=plan["card_id"],
-                alert_id=plan["alert_id"],
-                summary=summary,
-                assigned_to="Sophia",
-                status="pending_approval",
-            )
-            case_id = case_res["case_id"]
-        except SystemDownError as exc:
-            manual = _enqueue_manual(plan, plan["steps"], exc.system_name, str(exc))
-            return {
-                "status": "partial_manual_queue",
-                "confirmation_id": confirmation_id,
-                "manual_item": manual,
-                "message": "Out-of-policy escalation failed because case_system is down; queued manually.",
-            }
-
-        plan["status"] = "pending_approval"
-        plan["created_case_id"] = case_id
-        _pending_approvals[case_id] = {
-            "case_id": case_id,
-            "confirmation_id": confirmation_id,
-            "alert_id": plan["alert_id"],
-            "card_id": plan["card_id"],
-            "amount": plan["amount"],
-            "verdict": plan["verdict"],
-            "reasons": policy["reasons"],
-            "summary": summary,
-            "status": "pending_approval",
-        }
-        _safe_audit(
-            who="John",
-            why=f"out_of_policy:{plan['verdict']}",
-            system="case_system",
-            action="route_pending_approval",
-            before=case_res.get("before"),
-            after=case_res.get("after"),
-            transcript_snippet=snippet,
-            confirmation_id=confirmation_id,
-            approver="pending:Sophia",
-            idempotency_key=idem_key,
-            card_id=plan["card_id"],
-            alert_id=plan["alert_id"],
-        )
-        return {
-            "status": "pending_approval",
-            "confirmation_id": confirmation_id,
-            "case_id": case_id,
-            "requires_sophia_approval": True,
-            "reasons": policy["reasons"],
-            "summary": summary,
-            "message": f"Out of policy ({'; '.join(policy['reasons'])}). Routed to Sophia as {case_id} (pending_approval).",
-        }
+        return _route_out_of_policy(plan, policy, snippet)
 
     # Mark idempotency key consumed before running side effects
     _executed_idempotency_keys.add(idem_key)
@@ -500,139 +567,35 @@ def execute_plan(
     unreachable_flagged = False
 
     for idx, step in enumerate(plan["steps"]):
-        step_name = step["step"]
         t0 = time.perf_counter()
         try:
-            if step_name == "block_card":
-                res = _run_step_with_retries(card_system.block_card, card_id, f"{verdict}: {alert_id}")
-            elif step_name == "unblock_card":
-                res = _run_step_with_retries(card_system.unblock_card, card_id, f"{verdict}: {reason}")
-            elif step_name == "file_dispute":
-                res = _run_step_with_retries(disputes_ledger.file_dispute, alert_id, card_id, amount, f"{verdict}: {reason}")
-            elif step_name == "issue_temporary_refund":
-                res = _run_step_with_retries(disputes_ledger.issue_temporary_refund, card_id, alert_id, amount, f"{verdict}: {reason}")
-            elif step_name == "order_replacement_card":
-                res = _run_step_with_retries(card_system.order_replacement_card, card_id, f"{verdict}: {alert_id}")
-                _replacement_counts_by_card[card_id] = _replacement_counts_by_card.get(card_id, 0) + 1
-            elif step_name == "send_sms":
-                msg = (
-                    f"Cipher Bank Alert: Your card {card_id} was blocked for INR {amount:,.2f}. Replacement ordered."
-                    if verdict == "stolen_card"
-                    else f"Cipher Bank Alert: Transaction of INR {amount:,.2f} on {card_id} marked cleared."
-                )
-                res = _run_step_with_retries(customer_messaging.send_sms, card_id, msg, alert_id=alert_id)
-                if res.get("status") == "unreachable":
-                    unreachable_flagged = True
-            elif step_name == "open_case":
-                if case_summary_text is None:
-                    case_summary_text = write_case_summary(alert_id)
-                res = _run_step_with_retries(
-                    case_system.open_case,
-                    card_id,
-                    alert_id,
-                    case_summary_text,
-                    assigned_to=assignee,
-                    status="open",
-                )
-                plan["created_case_id"] = res["case_id"]
-            elif step_name == "add_case_note":
-                target_case = plan.get("created_case_id")
-                if target_case:
-                    note_text = f"[{alert_id}] {reason}" + (" | Customer unreachable." if unreachable_flagged else "")
-                    res = _run_step_with_retries(case_system.add_case_note, target_case, note_text)
-                else:
-                    res = {"system": "case_system", "action": "add_case_note", "status": "skipped", "before": None, "after": None}
-            elif step_name == "add_to_watchlist":
-                res = _run_step_with_retries(case_system.add_to_watchlist, card_id, f"{verdict}: {reason}")
-            elif step_name == "close_alert":
-                from cipher.data_loader import set_alert_status
-
-                target_status = (
-                    "closed"
-                    if verdict == "false_alarm"
-                    else ("contained" if verdict == "stolen_card" else "escalated")
-                )
-                res = set_alert_status(alert_id, target_status, f"{verdict}: {reason}")
-                res["system"] = "alerts"
-                res["action"] = "close_alert"
-                res["status"] = "done"
-            else:
-                res = {"system": step["system"], "action": step_name, "status": "skipped", "before": None, "after": None}
-
-            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
-            step_status = res.get("status", "done")
-            step["status"] = "skipped" if step_status == "skipped" else ("unreachable" if step_status == "unreachable" else "done")
-            step["duration_ms"] = elapsed
-            step["detail"] = res.get("note", "")
-            step["result"] = copy.deepcopy(res)
-
-            plan["completed_steps"].append({"step": step_name, "system": step["system"], "result": copy.deepcopy(res)})
-
-            audit_entry = _safe_audit(
-                who=who,
-                why=f"{verdict}:{reason}",
-                system=step["system"],
-                action=step_name,
-                before=res.get("before"),
-                after=res.get("after"),
-                transcript_snippet=snippet,
-                confirmation_id=confirmation_id,
-                approver=approver,
-                idempotency_key=idem_key,
-                card_id=card_id,
-                alert_id=alert_id,
-            )
-            if audit_entry is None:
-                # audit_log itself is down -> stop cleanly and queue remaining steps
-                step["status"] = "failed"
-                remaining = plan["steps"][idx + 1 :]
-                for rem in remaining:
-                    rem["status"] = "queued_manual"
-                manual = _enqueue_manual(plan, remaining, "audit_log", "audit_log is down")
-                plan["status"] = "partial_manual_queue"
-                return {
-                    "status": "partial_manual_queue",
-                    "confirmation_id": confirmation_id,
-                    "failed_system": "audit_log",
-                    "manual_item": manual,
-                    "steps": copy.deepcopy(plan["steps"]),
-                    "message": "Audit log system down; stopped cleanly and moved remaining steps to manual queue.",
-                }
-
+            res, case_summary_text, unreachable_flagged = _execute_step(plan, step, case_summary_text, unreachable_flagged)
         except SystemDownError as exc:
-            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
-            step["status"] = "failed"
-            step["duration_ms"] = elapsed
+            step["duration_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
             step["detail"] = str(exc)
-            remaining = plan["steps"][idx:]
-            for rem in remaining[1:]:
-                rem["status"] = "queued_manual"
-            manual = _enqueue_manual(plan, remaining, exc.system_name, str(exc))
-            _safe_audit(
-                who=who,
-                why=f"system_down:{exc.system_name}",
-                system=exc.system_name,
-                action=step_name,
-                before=None,
-                after={"manual_id": manual["manual_id"], "error": str(exc)},
-                transcript_snippet=snippet,
-                confirmation_id=confirmation_id,
-                approver=approver,
-                idempotency_key=idem_key,
-                card_id=card_id,
-                alert_id=alert_id,
-            )
-            plan["status"] = "partial_manual_queue"
-            return {
-                "status": "partial_manual_queue",
-                "confirmation_id": confirmation_id,
-                "failed_system": exc.system_name,
-                "manual_item": manual,
-                "steps": copy.deepcopy(plan["steps"]),
-                "message": f"{exc.system_name} is down after retries. Stopped cleanly; remaining steps added to manual queue ({manual['manual_id']}).",
-            }
+            return _halt_to_manual(plan, idx, exc.system_name, str(exc), who, snippet, approver, include_current=True)
 
-    # Route customer-unreachable exception if SMS could not be delivered
+        step["duration_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+        step_status = res.get("status", "done")
+        step["status"] = step_status if step_status in ("skipped", "unreachable") else "done"
+        step["detail"] = res.get("note", "")
+        step["result"] = copy.deepcopy(res)
+        plan["completed_steps"].append({"step": step["step"], "system": step["system"], "result": copy.deepcopy(res)})
+
+        audit_entry = _audit_plan_event(
+            plan,
+            who=who,
+            why=f"{verdict}:{reason}",
+            system=step["system"],
+            action=step["step"],
+            before=res.get("before"),
+            after=res.get("after"),
+            transcript_snippet=snippet,
+            approver=approver,
+        )
+        if audit_entry is None:
+            return _halt_to_manual(plan, idx, "audit_log", "audit_log is down", who, snippet, approver, include_current=False)
+
     if unreachable_flagged:
         try:
             if plan.get("created_case_id"):
@@ -738,7 +701,8 @@ def undo_plan(
 
         if undo_res:
             reversed_actions.append({"step": step_name, "undo_action": undo_action, "result": undo_res})
-            _safe_audit(
+            _audit_plan_event(
+                plan,
                 who=who,
                 why=f"undo:{confirmation_id}",
                 system=undo_res.get("system", item["system"]),
@@ -746,11 +710,8 @@ def undo_plan(
                 before=undo_res.get("before"),
                 after=undo_res.get("after"),
                 transcript_snippet=transcript_snippet,
-                confirmation_id=confirmation_id,
                 approver=who,
                 idempotency_key=f"UNDO-{plan['idempotency_key']}-{step_name}",
-                card_id=plan["card_id"],
-                alert_id=plan["alert_id"],
             )
 
     plan["undone"] = True
@@ -790,20 +751,20 @@ def sophia_decide(case_id: str, decision: str, note: str = "") -> dict[str, Any]
     if decision_norm == "reject":
         approval["status"] = "rejected"
         case_res = case_system.set_case_status(case_id, "rejected", f"Rejected by Sophia. {note}".strip())
-        _safe_audit(
-            who="Sophia",
-            why=f"sophia_rejected:{case_id}",
-            system="case_system",
-            action="reject_pending_approval",
-            before=case_res.get("before"),
-            after=case_res.get("after"),
-            transcript_snippet=f"Sophia rejected {case_id}",
-            confirmation_id=approval["confirmation_id"],
-            approver="Sophia",
-            idempotency_key=f"REJECT-{case_id}",
-            card_id=approval["card_id"],
-            alert_id=approval["alert_id"],
-        )
+        plan = _plans.get(approval["confirmation_id"])
+        if plan:
+            _audit_plan_event(
+                plan,
+                who="Sophia",
+                why=f"sophia_rejected:{case_id}",
+                system="case_system",
+                action="reject_pending_approval",
+                before=case_res.get("before"),
+                after=case_res.get("after"),
+                transcript_snippet=f"Sophia rejected {case_id}",
+                approver="Sophia",
+                idempotency_key=f"REJECT-{case_id}",
+            )
         return {
             "status": "rejected",
             "case_id": case_id,
