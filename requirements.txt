@@ -1,2 +1,3 @@
-# Minimal Stage 1 dependencies (Stage 2+ will add google-adk, fastapi, etc.)
+google-adk>=1.0.0
+python-dotenv>=1.0.0
 pytest>=8.0.0

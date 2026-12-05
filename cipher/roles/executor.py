@@ -1,0 +1,782 @@
+"""Executor role: plan proposal, code-enforced confirmation gating, execution, manual queue, and undo."""
+
+from __future__ import annotations
+
+import copy
+import time
+from typing import Any
+
+from cipher.data_loader import close_alert, get_alert, reopen_alert
+from cipher.roles.case_summary import write_case_summary
+from cipher.roles.policy_guard import check_policy
+from cipher.systems import (
+    audit_log,
+    card_system,
+    case_system,
+    customer_messaging,
+    disputes_ledger,
+)
+from cipher.systems.base import SystemDownError
+
+VALID_VERDICTS = ("stolen_card", "risky_but_genuine", "false_alarm")
+MAX_RETRIES = 2
+
+_plans: dict[str, dict[str, Any]] = {}
+_executed_idempotency_keys: set[str] = set()
+_plan_order: list[str] = []
+_pending_approvals: dict[str, dict[str, Any]] = {}  # case_id -> approval metadata
+_manual_queue: list[dict[str, Any]] = []
+_replacement_counts_by_card: dict[str, int] = {}
+_plan_seq = 0
+_manual_seq = 0
+
+_NEGATIVE_WORDS = ("nahi", "no ", "cancel", "stop", "mat ", "change", "undo", "reject")
+
+
+def reset_executor() -> None:
+    """Clear in-memory plans, idempotency keys, pending approvals, and manual queue."""
+    global _plan_seq, _manual_seq
+    _plans.clear()
+    _executed_idempotency_keys.clear()
+    _plan_order.clear()
+    _pending_approvals.clear()
+    _manual_queue.clear()
+    _replacement_counts_by_card.clear()
+    _plan_seq = 0
+    _manual_seq = 0
+
+
+def _build_steps(verdict: str, alert: dict[str, Any], assignee: str, reason: str) -> list[dict[str, str]]:
+    card_id = alert["card_id"]
+    alert_id = alert["alert_id"]
+    amount = float(alert["amount"])
+
+    if verdict == "stolen_card":
+        return [
+            {"step": "block_card", "system": "card_system", "label": f"Block {card_id}"},
+            {"step": "file_dispute", "system": "disputes_ledger", "label": f"File dispute for INR {amount:,.2f}"},
+            {"step": "issue_temporary_refund", "system": "disputes_ledger", "label": f"Temporary refund INR {amount:,.2f}"},
+            {"step": "order_replacement_card", "system": "card_system", "label": f"Order replacement for {card_id}"},
+            {"step": "send_sms", "system": "customer_messaging", "label": f"SMS customer on {card_id}"},
+            {"step": "open_case", "system": "case_system", "label": f"Open/link case for {assignee} with summary"},
+            {"step": "close_alert", "system": "alerts", "label": f"Mark {alert_id} contained"},
+        ]
+
+    if verdict == "risky_but_genuine":
+        return [
+            {"step": "add_to_watchlist", "system": "case_system", "label": f"Add {card_id} to watchlist"},
+            {"step": "open_case", "system": "case_system", "label": f"Escalate case to {assignee} with summary"},
+            {"step": "add_case_note", "system": "case_system", "label": f"Add note: {reason or 'Risky but genuine'}"},
+            {"step": "close_alert", "system": "alerts", "label": f"Mark {alert_id} escalated"},
+        ]
+
+    if verdict == "false_alarm":
+        return [
+            {"step": "close_alert", "system": "alerts", "label": f"Close {alert_id}: {reason or 'False alarm'}"},
+            {"step": "unblock_card", "system": "card_system", "label": f"Unblock {card_id} if blocked"},
+            {"step": "send_sms", "system": "customer_messaging", "label": f"Inform customer on {card_id}"},
+        ]
+
+    raise ValueError(f"Invalid verdict '{verdict}'. Must be one of {VALID_VERDICTS}.")
+
+
+def propose_plan(
+    alert_id: str,
+    verdict: str,
+    assignee: str = "Sophia",
+    reason: str = "",
+    transcript_snippet: str = "",
+    tool_context: Any = None,
+) -> dict[str, Any]:
+    """Build a plan and return confirmation_id + read-back text without changing any state."""
+    global _plan_seq
+    if verdict not in VALID_VERDICTS:
+        return {"error": f"Unknown verdict '{verdict}'. Choose one of {VALID_VERDICTS}."}
+
+    alert = get_alert(alert_id)
+    if not alert:
+        return {"error": f"Alert '{alert_id}' not found."}
+
+    card_id = alert["card_id"]
+    amount = float(alert["amount"])
+    policy = check_policy(
+        alert=alert,
+        verdict=verdict,
+        approver="John",
+        existing_replacements_for_card=_replacement_counts_by_card.get(card_id, 0),
+    )
+    steps = _build_steps(verdict, alert, assignee, reason)
+
+    _plan_seq += 1
+    conf_id = f"CONF-{_plan_seq:04d}"
+    idem_key = f"IDEM-{conf_id}"
+    step_labels = ", ".join(s["label"] for s in steps)
+
+    read_back = (
+        f"Read-back for {card_id}, amount INR {amount:,.2f}, verdict {verdict}: "
+        f"{step_labels}. "
+    )
+    if policy["requires_sophia_approval"]:
+        read_back += (
+            "Policy notice: this exceeds analyst limits and will route to Sophia for approval. "
+        )
+    read_back += f"Say 'confirm' to proceed (confirmation ID {conf_id})."
+
+    proposed_inv_id = getattr(tool_context, "invocation_id", None) if tool_context else None
+
+    plan = {
+        "confirmation_id": conf_id,
+        "idempotency_key": idem_key,
+        "alert_id": alert_id,
+        "card_id": card_id,
+        "amount": amount,
+        "echo_card_id": card_id,
+        "echo_amount": f"INR {amount:,.2f}",
+        "verdict": verdict,
+        "assignee": assignee,
+        "reason": reason or verdict,
+        "transcript_snippet": transcript_snippet,
+        "steps": [
+            {**s, "status": "pending", "duration_ms": 0.0, "detail": "", "result": None}
+            for s in steps
+        ],
+        "policy": policy,
+        "requires_sophia_approval": policy["requires_sophia_approval"],
+        "confirmed": False,
+        "confirmed_by": None,
+        "executed": False,
+        "undone": False,
+        "status": "proposed",
+        "proposed_invocation_id": proposed_inv_id,
+        "completed_steps": [],
+        "created_case_id": None,
+        "read_back_text": read_back,
+    }
+    _plans[conf_id] = plan
+    _plan_order.append(conf_id)
+
+    return {
+        "confirmation_id": conf_id,
+        "idempotency_key": idem_key,
+        "alert_id": alert_id,
+        "card_id": card_id,
+        "amount": amount,
+        "echo_card_id": card_id,
+        "echo_amount": f"INR {amount:,.2f}",
+        "verdict": verdict,
+        "assignee": assignee,
+        "steps": copy.deepcopy(plan["steps"]),
+        "requires_sophia_approval": policy["requires_sophia_approval"],
+        "policy_reasons": policy["reasons"],
+        "read_back_text": read_back,
+        "status": "proposed",
+    }
+
+
+def update_proposed_plan(
+    confirmation_id: str,
+    assignee: str | None = None,
+    verdict: str | None = None,
+    reason: str | None = None,
+) -> dict[str, Any]:
+    """Modify an unexecuted proposed plan (for mid-plan voice corrections)."""
+    plan = _plans.get(confirmation_id)
+    if not plan:
+        return {"error": f"Unknown confirmation_id '{confirmation_id}'."}
+    if plan["executed"]:
+        return {"error": f"Plan {confirmation_id} has already executed and cannot be edited."}
+
+    if assignee:
+        plan["assignee"] = assignee
+    if verdict:
+        if verdict not in VALID_VERDICTS:
+            return {"error": f"Invalid verdict '{verdict}'."}
+        plan["verdict"] = verdict
+    if reason:
+        plan["reason"] = reason
+
+    alert = get_alert(plan["alert_id"])
+    assert alert is not None
+    plan["policy"] = check_policy(
+        alert=alert,
+        verdict=plan["verdict"],
+        approver="John",
+        existing_replacements_for_card=_replacement_counts_by_card.get(plan["card_id"], 0),
+    )
+    plan["requires_sophia_approval"] = plan["policy"]["requires_sophia_approval"]
+    new_steps = _build_steps(plan["verdict"], alert, plan["assignee"], plan["reason"])
+    plan["steps"] = [
+        {**s, "status": "pending", "duration_ms": 0.0, "detail": "", "result": None}
+        for s in new_steps
+    ]
+    step_labels = ", ".join(s["label"] for s in new_steps)
+    plan["read_back_text"] = (
+        f"Updated read-back for {plan['card_id']}, amount INR {plan['amount']:,.2f}, "
+        f"verdict {plan['verdict']}: {step_labels}. Say 'confirm' to proceed."
+    )
+    return {
+        "confirmation_id": confirmation_id,
+        "card_id": plan["card_id"],
+        "amount": plan["amount"],
+        "echo_card_id": plan["card_id"],
+        "echo_amount": plan["echo_amount"],
+        "verdict": plan["verdict"],
+        "assignee": plan["assignee"],
+        "steps": copy.deepcopy(plan["steps"]),
+        "read_back_text": plan["read_back_text"],
+        "status": "updated",
+    }
+
+
+def confirm_plan(
+    confirmation_id: str,
+    transcript_snippet: str = "confirm",
+    confirmed_by: str = "John",
+) -> dict[str, Any]:
+    """Explicitly confirm a proposed plan (code gate before execute_plan)."""
+    plan = _plans.get(confirmation_id)
+    if not plan:
+        return {"error": f"Unknown confirmation_id '{confirmation_id}'."}
+    plan["confirmed"] = True
+    plan["confirmed_by"] = confirmed_by
+    if transcript_snippet:
+        plan["transcript_snippet"] = transcript_snippet
+    return {
+        "confirmation_id": confirmation_id,
+        "confirmed": True,
+        "confirmed_by": confirmed_by,
+    }
+
+
+def _check_adk_turn_confirmation(plan: dict[str, Any], tool_context: Any) -> tuple[bool, str]:
+    """Verify in code that an ADK live/async session did not self-confirm in the same turn."""
+    current_inv = getattr(tool_context, "invocation_id", None)
+    if current_inv and current_inv == plan.get("proposed_invocation_id"):
+        return False, "Refused: execute_plan cannot run in the same turn as propose_plan without analyst confirmation."
+
+    session = getattr(tool_context, "session", None)
+    if session and getattr(session, "events", None):
+        for ev in reversed(session.events):
+            if getattr(ev, "author", None) == "user":
+                content = getattr(ev, "content", None)
+                parts = getattr(content, "parts", None) or []
+                texts = [getattr(p, "text", "") or "" for p in parts]
+                joined = " ".join(texts).strip().lower()
+                if joined and any(neg in joined for neg in _NEGATIVE_WORDS):
+                    return False, f"Refused: latest analyst utterance ('{joined}') did not confirm."
+                break
+    return True, "Confirmed in subsequent ADK user turn."
+
+
+def _run_step_with_retries(fn, *args, **kwargs) -> dict[str, Any]:
+    last_exc: Exception | None = None
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            return fn(*args, **kwargs)
+        except SystemDownError as exc:
+            last_exc = exc
+            if attempt < MAX_RETRIES:
+                time.sleep(0.01)
+    assert last_exc is not None
+    raise last_exc
+
+
+def _safe_audit(
+    *,
+    who: str,
+    why: str,
+    system: str,
+    action: str,
+    before: Any,
+    after: Any,
+    transcript_snippet: str,
+    confirmation_id: str,
+    approver: str,
+    idempotency_key: str,
+    card_id: str,
+    alert_id: str,
+) -> dict[str, Any] | None:
+    try:
+        return audit_log.append_entry(
+            who=who,
+            why=why,
+            system=system,
+            action=action,
+            before=before,
+            after=after,
+            transcript_snippet=transcript_snippet,
+            confirmation_id=confirmation_id,
+            approver=approver,
+            idempotency_key=idempotency_key,
+            card_id=card_id,
+            alert_id=alert_id,
+        )
+    except SystemDownError:
+        return None
+
+
+def _enqueue_manual(plan: dict[str, Any], remaining_steps: list[dict[str, Any]], failed_system: str, error_msg: str) -> dict[str, Any]:
+    global _manual_seq
+    _manual_seq += 1
+    item = {
+        "manual_id": f"MAN-{_manual_seq:04d}",
+        "confirmation_id": plan["confirmation_id"],
+        "alert_id": plan["alert_id"],
+        "card_id": plan["card_id"],
+        "verdict": plan["verdict"],
+        "failed_system": failed_system,
+        "error": error_msg,
+        "remaining_steps": [s["step"] for s in remaining_steps],
+        "status": "pending_manual",
+    }
+    _manual_queue.append(item)
+    return item
+
+
+def execute_plan(
+    confirmation_id: str,
+    transcript_snippet: str = "",
+    approver: str = "John",
+    tool_context: Any = None,
+) -> dict[str, Any]:
+    """Execute a proposed plan ONLY if confirmed and within policy (or approved by Sophia)."""
+    plan = _plans.get(confirmation_id)
+    if not plan:
+        return {"status": "error", "error": f"Unknown confirmation_id '{confirmation_id}'."}
+
+    idem_key = plan["idempotency_key"]
+    if plan["executed"] or idem_key in _executed_idempotency_keys:
+        return {
+            "status": "duplicate_blocked",
+            "confirmation_id": confirmation_id,
+            "idempotency_key": idem_key,
+            "message": f"Plan {confirmation_id} already executed (idempotency key {idem_key} blocked duplicate).",
+        }
+
+    # Code-enforced confirmation check
+    if not plan["confirmed"]:
+        if tool_context is not None:
+            ok, msg = _check_adk_turn_confirmation(plan, tool_context)
+            if not ok:
+                return {"status": "refused_unconfirmed", "confirmation_id": confirmation_id, "message": msg}
+            plan["confirmed"] = True
+            plan["confirmed_by"] = approver
+        else:
+            return {
+                "status": "refused_unconfirmed",
+                "confirmation_id": confirmation_id,
+                "message": "Refused: plan has not been confirmed by the analyst.",
+            }
+
+    snippet = transcript_snippet or plan.get("transcript_snippet") or "confirm"
+    alert = get_alert(plan["alert_id"])
+    assert alert is not None
+
+    # Policy guard enforcement
+    policy = check_policy(
+        alert=alert,
+        verdict=plan["verdict"],
+        approver=approver,
+        existing_replacements_for_card=_replacement_counts_by_card.get(plan["card_id"], 0),
+    )
+    if not policy["allowed"]:
+        summary = write_case_summary(plan["alert_id"])
+        try:
+            case_res = case_system.open_case(
+                card_id=plan["card_id"],
+                alert_id=plan["alert_id"],
+                summary=summary,
+                assigned_to="Sophia",
+                status="pending_approval",
+            )
+            case_id = case_res["case_id"]
+        except SystemDownError as exc:
+            manual = _enqueue_manual(plan, plan["steps"], exc.system_name, str(exc))
+            return {
+                "status": "partial_manual_queue",
+                "confirmation_id": confirmation_id,
+                "manual_item": manual,
+                "message": "Out-of-policy escalation failed because case_system is down; queued manually.",
+            }
+
+        plan["status"] = "pending_approval"
+        plan["created_case_id"] = case_id
+        _pending_approvals[case_id] = {
+            "case_id": case_id,
+            "confirmation_id": confirmation_id,
+            "alert_id": plan["alert_id"],
+            "card_id": plan["card_id"],
+            "amount": plan["amount"],
+            "verdict": plan["verdict"],
+            "reasons": policy["reasons"],
+            "summary": summary,
+            "status": "pending_approval",
+        }
+        _safe_audit(
+            who="John",
+            why=f"out_of_policy:{plan['verdict']}",
+            system="case_system",
+            action="route_pending_approval",
+            before=case_res.get("before"),
+            after=case_res.get("after"),
+            transcript_snippet=snippet,
+            confirmation_id=confirmation_id,
+            approver="pending:Sophia",
+            idempotency_key=idem_key,
+            card_id=plan["card_id"],
+            alert_id=plan["alert_id"],
+        )
+        return {
+            "status": "pending_approval",
+            "confirmation_id": confirmation_id,
+            "case_id": case_id,
+            "requires_sophia_approval": True,
+            "reasons": policy["reasons"],
+            "summary": summary,
+            "message": f"Out of policy ({'; '.join(policy['reasons'])}). Routed to Sophia as {case_id} (pending_approval).",
+        }
+
+    # Mark idempotency key consumed before running side effects
+    _executed_idempotency_keys.add(idem_key)
+    plan["executed"] = True
+    plan["status"] = "executing"
+
+    card_id = plan["card_id"]
+    alert_id = plan["alert_id"]
+    amount = float(plan["amount"])
+    verdict = plan["verdict"]
+    assignee = plan["assignee"]
+    reason = plan["reason"]
+    who = approver if approver == "Sophia" else "John"
+
+    case_summary_text: str | None = None
+    unreachable_flagged = False
+
+    for idx, step in enumerate(plan["steps"]):
+        step_name = step["step"]
+        t0 = time.perf_counter()
+        try:
+            if step_name == "block_card":
+                res = _run_step_with_retries(card_system.block_card, card_id, f"{verdict}: {alert_id}")
+            elif step_name == "unblock_card":
+                res = _run_step_with_retries(card_system.unblock_card, card_id, f"{verdict}: {reason}")
+            elif step_name == "file_dispute":
+                res = _run_step_with_retries(disputes_ledger.file_dispute, alert_id, card_id, amount, f"{verdict}: {reason}")
+            elif step_name == "issue_temporary_refund":
+                res = _run_step_with_retries(disputes_ledger.issue_temporary_refund, card_id, alert_id, amount, f"{verdict}: {reason}")
+            elif step_name == "order_replacement_card":
+                res = _run_step_with_retries(card_system.order_replacement_card, card_id, f"{verdict}: {alert_id}")
+                _replacement_counts_by_card[card_id] = _replacement_counts_by_card.get(card_id, 0) + 1
+            elif step_name == "send_sms":
+                msg = (
+                    f"Cipher Bank Alert: Your card {card_id} was blocked for INR {amount:,.2f}. Replacement ordered."
+                    if verdict == "stolen_card"
+                    else f"Cipher Bank Alert: Transaction of INR {amount:,.2f} on {card_id} marked cleared."
+                )
+                res = _run_step_with_retries(customer_messaging.send_sms, card_id, msg, alert_id=alert_id)
+                if res.get("status") == "unreachable":
+                    unreachable_flagged = True
+            elif step_name == "open_case":
+                if case_summary_text is None:
+                    case_summary_text = write_case_summary(alert_id)
+                res = _run_step_with_retries(
+                    case_system.open_case,
+                    card_id,
+                    alert_id,
+                    case_summary_text,
+                    assigned_to=assignee,
+                    status="open",
+                )
+                plan["created_case_id"] = res["case_id"]
+            elif step_name == "add_case_note":
+                target_case = plan.get("created_case_id")
+                if target_case:
+                    note_text = f"[{alert_id}] {reason}" + (" | Customer unreachable." if unreachable_flagged else "")
+                    res = _run_step_with_retries(case_system.add_case_note, target_case, note_text)
+                else:
+                    res = {"system": "case_system", "action": "add_case_note", "status": "skipped", "before": None, "after": None}
+            elif step_name == "add_to_watchlist":
+                res = _run_step_with_retries(case_system.add_to_watchlist, card_id, f"{verdict}: {reason}")
+            elif step_name == "close_alert":
+                from cipher.data_loader import set_alert_status
+
+                target_status = (
+                    "closed"
+                    if verdict == "false_alarm"
+                    else ("contained" if verdict == "stolen_card" else "escalated")
+                )
+                res = set_alert_status(alert_id, target_status, f"{verdict}: {reason}")
+                res["system"] = "alerts"
+                res["action"] = "close_alert"
+                res["status"] = "done"
+            else:
+                res = {"system": step["system"], "action": step_name, "status": "skipped", "before": None, "after": None}
+
+            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+            step_status = res.get("status", "done")
+            step["status"] = "skipped" if step_status == "skipped" else ("unreachable" if step_status == "unreachable" else "done")
+            step["duration_ms"] = elapsed
+            step["detail"] = res.get("note", "")
+            step["result"] = copy.deepcopy(res)
+
+            plan["completed_steps"].append({"step": step_name, "system": step["system"], "result": copy.deepcopy(res)})
+
+            audit_entry = _safe_audit(
+                who=who,
+                why=f"{verdict}:{reason}",
+                system=step["system"],
+                action=step_name,
+                before=res.get("before"),
+                after=res.get("after"),
+                transcript_snippet=snippet,
+                confirmation_id=confirmation_id,
+                approver=approver,
+                idempotency_key=idem_key,
+                card_id=card_id,
+                alert_id=alert_id,
+            )
+            if audit_entry is None:
+                # audit_log itself is down -> stop cleanly and queue remaining steps
+                step["status"] = "failed"
+                remaining = plan["steps"][idx + 1 :]
+                for rem in remaining:
+                    rem["status"] = "queued_manual"
+                manual = _enqueue_manual(plan, remaining, "audit_log", "audit_log is down")
+                plan["status"] = "partial_manual_queue"
+                return {
+                    "status": "partial_manual_queue",
+                    "confirmation_id": confirmation_id,
+                    "failed_system": "audit_log",
+                    "manual_item": manual,
+                    "steps": copy.deepcopy(plan["steps"]),
+                    "message": "Audit log system down; stopped cleanly and moved remaining steps to manual queue.",
+                }
+
+        except SystemDownError as exc:
+            elapsed = round((time.perf_counter() - t0) * 1000.0, 2)
+            step["status"] = "failed"
+            step["duration_ms"] = elapsed
+            step["detail"] = str(exc)
+            remaining = plan["steps"][idx:]
+            for rem in remaining[1:]:
+                rem["status"] = "queued_manual"
+            manual = _enqueue_manual(plan, remaining, exc.system_name, str(exc))
+            _safe_audit(
+                who=who,
+                why=f"system_down:{exc.system_name}",
+                system=exc.system_name,
+                action=step_name,
+                before=None,
+                after={"manual_id": manual["manual_id"], "error": str(exc)},
+                transcript_snippet=snippet,
+                confirmation_id=confirmation_id,
+                approver=approver,
+                idempotency_key=idem_key,
+                card_id=card_id,
+                alert_id=alert_id,
+            )
+            plan["status"] = "partial_manual_queue"
+            return {
+                "status": "partial_manual_queue",
+                "confirmation_id": confirmation_id,
+                "failed_system": exc.system_name,
+                "manual_item": manual,
+                "steps": copy.deepcopy(plan["steps"]),
+                "message": f"{exc.system_name} is down after retries. Stopped cleanly; remaining steps added to manual queue ({manual['manual_id']}).",
+            }
+
+    # Route customer-unreachable exception if SMS could not be delivered
+    if unreachable_flagged:
+        try:
+            if plan.get("created_case_id"):
+                case_system.add_case_note(
+                    plan["created_case_id"],
+                    f"EXCEPTION: Customer unreachable on {card_id}; flagged for follow-up.",
+                )
+            else:
+                esc = case_system.open_case(
+                    card_id,
+                    alert_id,
+                    f"Customer unreachable while notifying {verdict} on {card_id}.",
+                    assigned_to="Sophia",
+                    status="open",
+                )
+                plan["created_case_id"] = esc["case_id"]
+        except SystemDownError:
+            pass
+
+    plan["status"] = "done"
+    return {
+        "status": "done",
+        "confirmation_id": confirmation_id,
+        "idempotency_key": idem_key,
+        "alert_id": alert_id,
+        "card_id": card_id,
+        "verdict": verdict,
+        "approver": approver,
+        "customer_unreachable_escalated": unreachable_flagged,
+        "case_id": plan.get("created_case_id"),
+        "steps": copy.deepcopy(plan["steps"]),
+        "message": f"Executed {verdict} for {card_id} ({alert_id}).",
+    }
+
+
+def undo_plan(
+    confirmation_id: str | None = None,
+    transcript_snippet: str = "undo",
+    who: str = "John",
+) -> dict[str, Any]:
+    """Reverse all completed reversible steps of an executed plan and audit-log each reversal."""
+    if confirmation_id is None:
+        for cid in reversed(_plan_order):
+            p = _plans[cid]
+            if p["executed"] and not p["undone"]:
+                confirmation_id = cid
+                break
+    if not confirmation_id or confirmation_id not in _plans:
+        return {"status": "error", "error": "No executed plan found to undo."}
+
+    plan = _plans[confirmation_id]
+    if not plan["executed"]:
+        return {"status": "error", "error": f"Plan {confirmation_id} has not been executed."}
+    if plan["undone"]:
+        return {"status": "already_undone", "confirmation_id": confirmation_id}
+
+    reversed_actions: list[dict[str, Any]] = []
+    for item in reversed(plan["completed_steps"]):
+        step_name = item["step"]
+        res = item["result"]
+        if res.get("status") == "skipped":
+            continue
+
+        undo_res: dict[str, Any] | None = None
+        undo_action = f"undo_{step_name}"
+        try:
+            if step_name == "block_card":
+                undo_res = card_system.unblock_card(plan["card_id"], f"Undo {confirmation_id}")
+            elif step_name == "unblock_card":
+                undo_res = card_system.block_card(plan["card_id"], f"Undo {confirmation_id}")
+            elif step_name == "order_replacement_card" and res.get("replacement_id"):
+                undo_res = card_system.cancel_replacement_card(res["replacement_id"], f"Undo {confirmation_id}")
+                _replacement_counts_by_card[plan["card_id"]] = max(
+                    0, _replacement_counts_by_card.get(plan["card_id"], 1) - 1
+                )
+            elif step_name == "file_dispute" and res.get("dispute_id"):
+                undo_res = disputes_ledger.cancel_dispute(res["dispute_id"], f"Undo {confirmation_id}")
+            elif step_name == "issue_temporary_refund" and res.get("refund_id"):
+                undo_res = disputes_ledger.reverse_refund(res["refund_id"], f"Undo {confirmation_id}")
+            elif step_name == "open_case" and res.get("case_id") and not res.get("linked_existing"):
+                undo_res = case_system.close_case(res["case_id"], f"Undo {confirmation_id}")
+            elif step_name == "add_to_watchlist":
+                undo_res = case_system.remove_from_watchlist(plan["card_id"], f"Undo {confirmation_id}")
+            elif step_name == "close_alert":
+                undo_res = reopen_alert(plan["alert_id"])
+                undo_res["system"] = "alerts"
+                undo_res["action"] = "reopen_alert"
+            elif step_name == "send_sms":
+                undo_res = {
+                    "system": "customer_messaging",
+                    "action": "sms_non_reversible_note",
+                    "status": "noted",
+                    "before": res.get("after"),
+                    "after": {"note": "SMS already sent; logged undo notice."},
+                }
+        except SystemDownError as exc:
+            return {
+                "status": "partial_undo_error",
+                "confirmation_id": confirmation_id,
+                "error": str(exc),
+                "reversed": reversed_actions,
+            }
+
+        if undo_res:
+            reversed_actions.append({"step": step_name, "undo_action": undo_action, "result": undo_res})
+            _safe_audit(
+                who=who,
+                why=f"undo:{confirmation_id}",
+                system=undo_res.get("system", item["system"]),
+                action=undo_action,
+                before=undo_res.get("before"),
+                after=undo_res.get("after"),
+                transcript_snippet=transcript_snippet,
+                confirmation_id=confirmation_id,
+                approver=who,
+                idempotency_key=f"UNDO-{plan['idempotency_key']}-{step_name}",
+                card_id=plan["card_id"],
+                alert_id=plan["alert_id"],
+            )
+
+    plan["undone"] = True
+    plan["status"] = "undone"
+    return {
+        "status": "undone",
+        "confirmation_id": confirmation_id,
+        "card_id": plan["card_id"],
+        "alert_id": plan["alert_id"],
+        "reversed_count": len(reversed_actions),
+        "reversed": reversed_actions,
+    }
+
+
+def list_pending_approvals() -> list[dict[str, Any]]:
+    return [copy.deepcopy(v) for v in _pending_approvals.values() if v["status"] == "pending_approval"]
+
+
+def sophia_decide(case_id: str, decision: str, note: str = "") -> dict[str, Any]:
+    """Senior analyst Sophia approves or rejects a pending_approval case."""
+    approval = _pending_approvals.get(case_id)
+    if not approval:
+        return {"status": "error", "error": f"No pending approval found for {case_id}."}
+    if approval["status"] != "pending_approval":
+        return {"status": "error", "error": f"Case {case_id} already decided ({approval['status']})."}
+
+    decision_norm = decision.strip().lower()
+    if decision_norm == "approve":
+        approval["status"] = "approved"
+        case_system.set_case_status(case_id, "open", f"Approved by Sophia. {note}".strip())
+        return execute_plan(
+            approval["confirmation_id"],
+            transcript_snippet=f"Sophia approved {case_id}",
+            approver="Sophia",
+        )
+
+    if decision_norm == "reject":
+        approval["status"] = "rejected"
+        case_res = case_system.set_case_status(case_id, "rejected", f"Rejected by Sophia. {note}".strip())
+        _safe_audit(
+            who="Sophia",
+            why=f"sophia_rejected:{case_id}",
+            system="case_system",
+            action="reject_pending_approval",
+            before=case_res.get("before"),
+            after=case_res.get("after"),
+            transcript_snippet=f"Sophia rejected {case_id}",
+            confirmation_id=approval["confirmation_id"],
+            approver="Sophia",
+            idempotency_key=f"REJECT-{case_id}",
+            card_id=approval["card_id"],
+            alert_id=approval["alert_id"],
+        )
+        return {
+            "status": "rejected",
+            "case_id": case_id,
+            "approver": "Sophia",
+            "message": f"Case {case_id} rejected by Sophia.",
+        }
+
+    return {"status": "error", "error": f"Invalid decision '{decision}'. Use 'approve' or 'reject'."}
+
+
+def get_manual_queue() -> list[dict[str, Any]]:
+    return copy.deepcopy(_manual_queue)
+
+
+def get_plan(confirmation_id: str) -> dict[str, Any] | None:
+    p = _plans.get(confirmation_id)
+    return copy.deepcopy(p) if p else None
+
+
+def get_latest_plan() -> dict[str, Any] | None:
+    if not _plan_order:
+        return None
+    return copy.deepcopy(_plans[_plan_order[-1]])
