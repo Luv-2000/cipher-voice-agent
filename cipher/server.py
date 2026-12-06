@@ -27,7 +27,13 @@ from google.genai import types
 from pydantic import BaseModel
 
 from cipher import telemetry
-from cipher.agent import build_cipher_agent, get_live_model_name
+from cipher.agent import (
+    build_cipher_agent,
+    build_speech_config,
+    get_live_model_name,
+    get_speech_language_code,
+    get_voice_name,
+)
 from cipher.data_loader import get_alert, get_alert_queue
 from cipher.roles import executor, investigator
 from cipher.systems import audit_log, base, reset_all_systems
@@ -161,6 +167,8 @@ async def api_health() -> dict[str, Any]:
     return {
         "ok": True,
         "model": get_live_model_name(),
+        "voice_name": get_voice_name(),
+        "speech_language": get_speech_language_code(),
         "voice_configured": bool(vertex or (api_key and api_key != "PASTE_KEY_HERE")),
         "system_health": base.get_system_health(),
     }
@@ -358,6 +366,7 @@ async def ws_voice(websocket: WebSocket) -> None:
 
         live_config = types.LiveConnectConfig(
             response_modalities=["AUDIO"],
+            speech_config=build_speech_config(),
             system_instruction=types.Content(
                 parts=[types.Part.from_text(text=agent.instruction)]
             ),

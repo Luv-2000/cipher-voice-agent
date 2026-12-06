@@ -11,11 +11,6 @@
     btnMic: document.getElementById("btn-mic"),
     orbIcon: document.getElementById("orb-icon"),
     agentStateLabel: document.getElementById("agent-state-label"),
-    contextCard: document.getElementById("context-card"),
-    echoCard: document.getElementById("echo-card"),
-    echoAmount: document.getElementById("echo-amount"),
-    echoConf: document.getElementById("echo-conf"),
-    contextMeta: document.getElementById("context-meta"),
     readbackCard: document.getElementById("readback-card"),
     rbCardId: document.getElementById("rb-card-id"),
     rbAmount: document.getElementById("rb-amount"),
@@ -57,6 +52,12 @@
   let playbackEndPerf = 0;
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
+  let selectedAlertId = null;
+  let prevOpenIds = [];
+  let lastBackendActiveId = null;
+  let lastUndoneCid = null;
+  let lastTranscriptContextKey = null;
+  const isDebugMode = new URLSearchParams(window.location.search).get("debug") === "1";
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
   const MUTE_SVG = `<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
@@ -139,6 +140,138 @@
     return { text: `Customer: ${reply || "Pending"}`, cls: "neutral" };
   }
 
+  function formatVerdict(verdict) {
+    const map = {
+      stolen_card: "Stolen card",
+      risky_but_genuine: "Risky but genuine",
+      false_alarm: "False alarm",
+    };
+    const key = String(verdict || "").toLowerCase();
+    if (map[key]) return map[key];
+    return String(verdict || "—").replaceAll("_", " ").replace(/^\w/, (c) => c.toUpperCase());
+  }
+
+  function formatPlanStatus(status, undone) {
+    if (undone) return "Undone (alert reopened)";
+    const map = {
+      proposed: "Proposed, awaiting confirmation",
+      updated: "Updated, awaiting confirmation",
+      confirmed: "Confirmed",
+      done: "Completed",
+      pending_approval: "Waiting for Sophia's approval",
+      partial_manual_queue: "Queued for manual follow-up",
+      rejected: "Rejected by Sophia",
+      undone: "Undone (alert reopened)",
+    };
+    const key = String(status || "").toLowerCase();
+    if (map[key]) return map[key];
+    return String(status || "—").replaceAll("_", " ");
+  }
+
+  function formatCategory(cat) {
+    return String(cat || "—").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function ruleChipLabel(rule) {
+    const map = {
+      HIGH_AMOUNT: "High amount",
+      COUNTRY_CHANGE: "Country change",
+      HIGH_RISK_MERCHANT: "High-risk merchant",
+      VELOCITY: "Velocity",
+    };
+    return map[rule] || String(rule || "").replaceAll("_", " ");
+  }
+
+  function usualCountryFor(alert) {
+    const reason = alert?.rule_reasons?.COUNTRY_CHANGE || "";
+    const match = /\bfrom\s+([A-Z]{2,3})\s+to\b/i.exec(reason);
+    return match ? match[1].toUpperCase() : "IN";
+  }
+
+  function formatTxTime(ts) {
+    if (!ts) return "—";
+    const d = new Date(ts);
+    if (Number.isNaN(d.getTime())) return String(ts);
+    return d.toLocaleString("en-IN", {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "UTC",
+    }) + " UTC";
+  }
+
+  function confirmationStatusText(reply) {
+    const r = String(reply || "").toLowerCase();
+    if (r === "confirmed") return "Customer confirmed";
+    if (r === "denied") return "Customer denied";
+    if (r === "no_reply" || r === "no reply") return "No customer reply";
+    if (r === "pending") return "Pending confirmation";
+    return reply || "Pending";
+  }
+
+  function renderAlertQueue(openAlerts, scrollIntoView = false) {
+    els.alertQueueList.innerHTML = openAlerts.map((a) => {
+      const sev = severityInfo(a);
+      const rep = replyInfo(a.customer_reply);
+      const isAct = a.alert_id === selectedAlertId;
+      const rules = a.rules_fired || [];
+      const reasons = a.rule_reasons || {};
+      const usual = usualCountryFor(a);
+
+      const expandedHtml = isAct ? `<div class="alert-details">
+        <div class="alert-rules">
+          ${rules.map((r) => {
+            const reason = reasons[r] || `${ruleChipLabel(r)} rule triggered`;
+            return `<div class="rule-row">
+              <span class="rule-chip">${esc(ruleChipLabel(r))}</span>
+              <span class="rule-reason" title="${esc(reason)}">${esc(reason)}</span>
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="alert-meta-grid">
+          <div class="alert-meta-row"><span>Merchant category</span><strong>${esc(formatCategory(a.merchant_category))}</strong></div>
+          <div class="alert-meta-row"><span>Country vs usual</span><strong>${esc(a.country)} (usual: ${esc(usual)})</strong></div>
+          <div class="alert-meta-row"><span>Transaction time</span><strong>${esc(formatTxTime(a.timestamp))}</strong></div>
+          <div class="alert-meta-row"><span>Confirmation</span><strong>${esc(confirmationStatusText(a.customer_reply))}</strong></div>
+        </div>
+      </div>` : "";
+
+      return `<div class="alert-card${isAct ? " active" : ""}" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
+        <div class="alert-top">
+          <span class="alert-card-id">${esc(a.card_id)}</span>
+          <span class="sev-pill ${sev.cls}">${sev.label}</span>
+        </div>
+        <div class="alert-amt">${fmtInr(a.amount)}</div>
+        <div class="alert-sub">${esc(a.merchant_category)}, ${esc(a.country)}, ${rules.length} rules fired</div>
+        <span class="reply-pill ${rep.cls}">${esc(rep.text)}</span>
+        ${expandedHtml}
+      </div>`;
+    }).join("");
+
+    els.alertQueueList.querySelectorAll(".alert-card").forEach((card) => {
+      const selectCard = () => {
+        const id = card.dataset.alertId;
+        if (!id || id === selectedAlertId) return;
+        selectedAlertId = id;
+        renderAlertQueue(openAlerts, true);
+      };
+      card.addEventListener("click", selectCard);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectCard();
+        }
+      });
+    });
+
+    if (scrollIntoView && selectedAlertId) {
+      const activeEl = els.alertQueueList.querySelector(".alert-card.active");
+      if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }
+
   function stepLabel(stepName, assignee) {
     const map = {
       card_block: "Card blocked", block_card: "Card blocked",
@@ -184,7 +317,10 @@
   function renderState(next) {
     state = next;
     els.modelPill.textContent = next.model || "gemini-3.8-live";
-    els.openCountPill.textContent = `${next.open_count} open`;
+
+    const openAlerts = (next.alerts || []).filter((a) => a.status === "open");
+    const openIds = openAlerts.map((a) => a.alert_id);
+    els.openCountPill.textContent = `${openAlerts.length} open`;
 
     const lat = next.latency || {};
     const p50Sec = lat.p50_ms != null ? `${(lat.p50_ms / 1000).toFixed(1)}s` : "--";
@@ -202,14 +338,46 @@
 
     const inv = next.investigated;
     const plan = next.latest_plan;
-    const activeId = inv?.alert?.alert_id || plan?.alert_id;
+    const backendActiveId = inv?.alert?.alert_id || plan?.alert_id || null;
+    const prevSelectedId = selectedAlertId;
+
+    if (plan && plan.undone && plan.confirmation_id && plan.confirmation_id !== lastUndoneCid) {
+      lastUndoneCid = plan.confirmation_id;
+      if (openIds.includes(plan.alert_id)) {
+        selectedAlertId = plan.alert_id;
+      }
+    } else if (!inv && !plan && lastBackendActiveId) {
+      lastBackendActiveId = null;
+      lastUndoneCid = null;
+      lastTranscriptContextKey = null;
+      selectedAlertId = openIds[0] || null;
+    } else if (backendActiveId && backendActiveId !== lastBackendActiveId) {
+      lastBackendActiveId = backendActiveId;
+      if (openIds.includes(backendActiveId)) {
+        selectedAlertId = backendActiveId;
+      }
+    }
+
+    if (selectedAlertId && !openIds.includes(selectedAlertId)) {
+      const prevIdx = prevOpenIds.indexOf(selectedAlertId);
+      const nextAfter = prevIdx >= 0
+        ? prevOpenIds.slice(prevIdx + 1).find((id) => openIds.includes(id))
+        : null;
+      selectedAlertId = nextAfter || openIds[Math.min(Math.max(prevIdx, 0), openIds.length - 1)] || null;
+    }
+    if (!selectedAlertId && openIds.length > 0) {
+      selectedAlertId = openIds[0];
+    }
+
+    const selectionChanged = selectedAlertId !== prevSelectedId;
+    prevOpenIds = openIds;
+
     const hasContext = Boolean((inv && inv.alert) || plan);
     const isPlanPending = Boolean(
       plan && !plan.executed && !plan.undone && (plan.status === "proposed" || plan.status === "updated")
     );
 
     els.readbackCard.classList.toggle("hidden", !isPlanPending);
-    els.contextCard.classList.toggle("hidden", !hasContext || isPlanPending);
     els.btnConfirm.classList.toggle("hidden", !isPlanPending);
 
     const canUndo = Boolean(plan && plan.executed && !plan.undone);
@@ -218,7 +386,7 @@
       els.rbAmount.textContent = plan.amount != null
         ? `${fmtInr(plan.amount)} (INR)`
         : (plan.echo_amount || next.echo_amount || "—");
-      els.rbVerdict.textContent = plan.verdict || "—";
+      els.rbVerdict.textContent = formatVerdict(plan.verdict);
       els.rbAssignee.textContent = plan.assignee || "Sophia";
       const rbSteps = plan.steps || [];
       els.rbSteps.innerHTML = rbSteps
@@ -236,17 +404,6 @@
       }
       setOrb("confirm", 'Awaiting "confirm" (or say a change)');
     } else if (hasContext) {
-      els.echoCard.textContent = next.echo_card_id || "—";
-      els.echoAmount.textContent = inv?.alert?.amount != null ? fmtInr(inv.alert.amount) : (next.echo_amount || "—");
-      els.echoConf.textContent = plan?.confirmation_id || "";
-      els.echoConf.classList.toggle("hidden", !plan?.confirmation_id);
-
-      if (plan) {
-        els.contextMeta.innerHTML = `<strong>${esc(plan.alert_id)}</strong> · verdict: <strong>${esc(plan.verdict)}</strong> · status: <strong>${esc(plan.status)}</strong>`;
-      } else if (inv?.alert) {
-        els.contextMeta.innerHTML = `<strong>${esc(inv.alert.alert_id)}</strong> (${esc(inv.card_status)} card) · ${inv.history_24h_count} tx in 24h · Reply: <strong>${esc(inv.customer_reply)}</strong> · Suggested: <strong>${esc(inv.suggested_verdict)}</strong>`;
-      }
-
       if (micActive) {
         setOrb("listening", "Listening — speak naturally");
       } else if (els.orbWrap.dataset.state === "confirm") {
@@ -254,6 +411,29 @@
       }
     } else if (!micActive && els.orbWrap.dataset.state === "confirm") {
       setOrb("idle", "Tap the mic to talk with Cipher");
+    }
+
+    if (plan) {
+      const ctxKey = `plan:${plan.confirmation_id}:${plan.verdict}:${plan.status}:${plan.undone ? 1 : 0}`;
+      if (ctxKey !== lastTranscriptContextKey) {
+        lastTranscriptContextKey = ctxKey;
+        const cardLabel = plan.card_id || next.echo_card_id || "card";
+        appendMessage(
+          "system",
+          "Status",
+          `${plan.alert_id} (${cardLabel}): verdict is ${formatVerdict(plan.verdict)} — ${formatPlanStatus(plan.status, plan.undone)}.`
+        );
+      }
+    } else if (inv?.alert) {
+      const ctxKey = `inv:${inv.alert.alert_id}:${inv.suggested_verdict}:${inv.customer_reply}`;
+      if (ctxKey !== lastTranscriptContextKey) {
+        lastTranscriptContextKey = ctxKey;
+        appendMessage(
+          "system",
+          "Status",
+          `Investigating ${inv.alert.alert_id} (${inv.card_id}): suggested verdict is ${formatVerdict(inv.suggested_verdict)} — ${confirmationStatusText(inv.customer_reply)}.`
+        );
+      }
     }
 
     renderTimeline(plan, canUndo);
@@ -269,22 +449,7 @@
         </span>`;
     }
 
-    // Left Rail Alert Queue (display-only)
-    const alerts = next.alerts || [];
-    els.alertQueueList.innerHTML = alerts.slice(0, 20).map((a) => {
-      const sev = severityInfo(a);
-      const rep = replyInfo(a.customer_reply);
-      const isAct = a.alert_id === activeId;
-      return `<div class="alert-card${isAct ? " active" : ""}">
-        <div class="alert-top">
-          <span class="alert-card-id">${esc(a.card_id)}</span>
-          <span class="sev-pill ${sev.cls}">${sev.label}</span>
-        </div>
-        <div class="alert-amt">${fmtInr(a.amount)}</div>
-        <div class="alert-sub">${esc(a.merchant_category)}, ${esc(a.country)}, ${(a.rules_fired || []).length} rules fired</div>
-        <span class="reply-pill ${rep.cls}">${esc(rep.text)}</span>
-      </div>`;
-    }).join("");
+    renderAlertQueue(openAlerts, selectionChanged);
 
     // Modal Tabs
 
@@ -597,6 +762,7 @@
     appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
+  els.textForm.classList.toggle("hidden", !isDebugMode);
   checkMediaSupport();
   refreshState();
   ensureSocket().catch(() => {});

@@ -40,6 +40,8 @@ def test_console_serves_html_and_health() -> None:
     health = client.get("/api/health").json()
     assert health["ok"] is True
     assert health["model"] == "gemini-3.8-live"
+    assert health["voice_name"] == "Alnilam"
+    assert health["speech_language"] == "en-IN"
 
 
 def test_investigate_propose_change_confirm_undo_via_rest() -> None:
@@ -132,6 +134,11 @@ def test_live_session_turn_confirmation_gate() -> None:
     refused_neg = executor.execute_plan(cid, tool_context=fake_ctx)
     assert refused_neg["status"] == "refused_unconfirmed"
 
+    # Devanagari Hindi negative utterance in subsequent live turn -> refused
+    executor.record_live_user_turn("नहीं, रद्द करो")
+    refused_hi_neg = executor.execute_plan(cid, tool_context=fake_ctx)
+    assert refused_hi_neg["status"] == "refused_unconfirmed"
+
     # Positive spoken confirmation in subsequent live turn -> executes
     executor.record_live_user_turn("haan confirm")
     ok = executor.execute_plan(cid, transcript_snippet="haan confirm", tool_context=fake_ctx)
@@ -218,5 +225,58 @@ def test_ws_voice_closes_cleanly_on_live_session_end_preserving_state(monkeypatc
     assert after["investigated"]["alert"]["alert_id"] == "ALT-0001"
     assert after["latest_plan"]["confirmation_id"] == cid
     assert len(after["audit_log"]) == audit_count
+
+
+def test_ws_voice_passes_male_indian_speech_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    import cipher.server as srv
+    from cipher.agent import build_speech_config
+
+    captured: dict = {}
+
+    class FakeLiveSession:
+        async def receive(self):
+            if False:
+                yield None
+
+    class FakeConnectCtx:
+        async def __aenter__(self):
+            return FakeLiveSession()
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    class FakeAioLive:
+        def connect(self, **kwargs):
+            captured.update(kwargs)
+            return FakeConnectCtx()
+
+    class FakeAio:
+        live = FakeAioLive()
+
+    class FakeGenaiClient:
+        def __init__(self, **kwargs):
+            self.aio = FakeAio()
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+    monkeypatch.delenv("CIPHER_VOICE_NAME", raising=False)
+    monkeypatch.delenv("CIPHER_SPEECH_LANGUAGE", raising=False)
+    monkeypatch.setattr(srv.genai, "Client", FakeGenaiClient)
+
+    client = TestClient(app)
+    with client.websocket_connect("/ws/voice") as ws:
+        assert ws.receive_json()["type"] == "state"
+        assert ws.receive_json()["type"] == "error"
+
+    cfg = captured["config"]
+    assert cfg.speech_config is not None
+    assert cfg.speech_config.language_code == "en-IN"
+    assert cfg.speech_config.voice_config.prebuilt_voice_config.voice_name == "Alnilam"
+
+    monkeypatch.setenv("CIPHER_VOICE_NAME", "Charon")
+    monkeypatch.setenv("CIPHER_SPEECH_LANGUAGE", "hi-IN")
+    override = build_speech_config()
+    assert override.language_code == "hi-IN"
+    assert override.voice_config.prebuilt_voice_config.voice_name == "Charon"
 
 

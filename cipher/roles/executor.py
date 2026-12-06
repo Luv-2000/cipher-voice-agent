@@ -32,7 +32,22 @@ _manual_seq = 0
 _live_user_turn_seq = 0
 _last_live_user_transcript = ""
 
-_NEGATIVE_WORDS = ("nahi", "no ", "cancel", "stop", "mat ", "change", "undo", "reject")
+_NEGATIVE_WORDS = (
+    "nahi",
+    "no ",
+    "cancel",
+    "stop",
+    "mat ",
+    "change",
+    "undo",
+    "reject",
+    "नहीं",
+    "नही",
+    "नाही",
+    "रद्द",
+    "रुको",
+    "बदलो",
+)
 
 
 def record_live_user_turn(transcript: str = "") -> int:

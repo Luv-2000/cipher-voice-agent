@@ -78,17 +78,6 @@
           <div class="agent-state-label" id="agent-state-label">Tap the mic to talk with Cipher</div>
         </div>
 
-        <!-- Ephemeral Active Alert Echo (Investigation Stage) -->
-        <div class="context-echo-bar hidden" id="context-card">
-          <div class="echo-left">
-            <span class="echo-card-id" id="echo-card">CARD-10001</span>
-            <span class="echo-sep">·</span>
-            <span class="echo-amt" id="echo-amount">₹0</span>
-            <span class="echo-conf hidden" id="echo-conf">CONF-0001</span>
-          </div>
-          <div class="echo-meta" id="context-meta"></div>
-        </div>
-
         <!-- Read-Back Card (Pending Plan) -->
         <div class="readback-card hidden" id="readback-card">
           <div class="rb-header">
@@ -112,16 +101,10 @@
         </div>
 
         <!-- Live Conversation Bubbles -->
-        <div class="conversation" id="transcript-feed">
-          <div class="msg system">
-            <div class="msg-body">
-              Tap the mic or click an alert on the left. Cipher investigates, reads back the exact Card ID &amp; INR amount, and acts only after you say <strong>"confirm"</strong>.
-            </div>
-          </div>
-        </div>
+        <div class="conversation" id="transcript-feed"></div>
 
-        <!-- Quiet Text Fallback Input -->
-        <form class="composer" id="text-form">
+        <!-- Quiet Text Fallback Input (shown only with ?debug=1) -->
+        <form class="composer hidden" id="text-form">
           <input
             id="text-input"
             type="text"
