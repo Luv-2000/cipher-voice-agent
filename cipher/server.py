@@ -19,6 +19,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.websockets import WebSocketState
+from websockets.exceptions import ConnectionClosed, ConnectionClosedOK
 from google import genai
 from google.adk.tools import FunctionTool
 from google.genai import types
@@ -170,12 +172,10 @@ async def api_state() -> dict[str, Any]:
 
 
 async def _timed_action(kind: str, result_key: str, fn: Any) -> dict[str, Any]:
-    t0 = time.perf_counter()
     res = fn()
     if isinstance(res, dict) and (res.get("error") or res.get("status") == "error"):
         code = 404 if "not found" in str(res.get("error", "")).lower() else 400
         raise HTTPException(status_code=code, detail=res.get("error", "Request failed."))
-    telemetry.record_latency((time.perf_counter() - t0) * 1000.0, kind=kind)
     await _broadcast_state()
     return {result_key: res, "state": build_state_snapshot()}
 
@@ -302,6 +302,15 @@ def _has_live_credentials() -> bool:
     return bool(vertex or (api_key and api_key != "PASTE_KEY_HERE"))
 
 
+def _is_normal_close(exc: BaseException) -> bool:
+    if isinstance(exc, (WebSocketDisconnect, asyncio.CancelledError, ConnectionClosedOK)):
+        return True
+    if isinstance(exc, ConnectionClosed) and getattr(exc, "code", None) in (1000, 1001):
+        return True
+    msg = str(exc).lower()
+    return "close message has been received" in msg or "websocket is not connected" in msg
+
+
 @app.websocket("/ws/voice")
 async def ws_voice(websocket: WebSocket) -> None:
     """Bidirectional live voice + state sync WebSocket powered by ADK run_live()."""
@@ -324,7 +333,13 @@ async def ws_voice(websocket: WebSocket) -> None:
                 )
             )
             while True:
-                await websocket.receive_text()
+                raw = await websocket.receive_text()
+                try:
+                    msg = json.loads(raw)
+                except Exception:
+                    continue
+                if isinstance(msg, dict) and msg.get("type") == "ping":
+                    await websocket.send_text(json.dumps({"type": "pong"}))
 
         agent = build_cipher_agent()
         tool_decls = [FunctionTool(fn)._get_declaration() for fn in agent.tools]
@@ -362,11 +377,7 @@ async def ws_voice(websocket: WebSocket) -> None:
         async def send_json(obj: dict[str, Any]) -> None:
             await websocket.send_text(json.dumps(obj))
 
-        async with client.aio.live.connect(
-            model=agent.model, config=live_config
-        ) as session:
-
-            async def forward_events() -> None:
+        async def forward_events(session: Any) -> None:
                 global _active_investigation
                 nonlocal turn_start_perf, recorded_turn_latency, user_turn_marked, user_turn_buffer
                 nonlocal model_responded_in_turn, awaiting_user_voice_reply
@@ -505,7 +516,7 @@ async def ws_voice(websocket: WebSocket) -> None:
                     if not received_any:
                         break
 
-            async def receive_client() -> None:
+        async def receive_client(session: Any) -> None:
                 nonlocal turn_start_perf, recorded_turn_latency, user_turn_marked, user_turn_buffer
                 nonlocal awaiting_user_voice_reply
                 while True:
@@ -548,23 +559,55 @@ async def ws_voice(websocket: WebSocket) -> None:
                     elif mtype == "ping":
                         await send_json({"type": "pong"})
 
-            tasks = [
-                asyncio.create_task(forward_events()),
-                asyncio.create_task(receive_client()),
-            ]
-            done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-            for task in pending:
-                task.cancel()
-            for task in done:
-                exc = task.exception()
-                if exc and not isinstance(exc, (WebSocketDisconnect, asyncio.CancelledError)):
-                    logger.exception("Live voice WebSocket error", exc_info=exc)
-                    try:
-                        await send_json({"type": "error", "message": str(exc)})
-                    except Exception:
-                        pass
-    except WebSocketDisconnect:
+        live_ended = False
+        client_disconnected = False
+
+        try:
+            async with client.aio.live.connect(
+                model=agent.model, config=live_config
+            ) as session:
+                forward_task = asyncio.create_task(forward_events(session))
+                receive_task = asyncio.create_task(receive_client(session))
+                tasks = [forward_task, receive_task]
+                done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                for task in pending:
+                    task.cancel()
+                if pending:
+                    await asyncio.gather(*pending, return_exceptions=True)
+
+                for task in done:
+                    if task.cancelled():
+                        continue
+                    exc = task.exception()
+                    if task is receive_task:
+                        client_disconnected = True
+                        if exc is not None and not _is_normal_close(exc):
+                            logger.exception("Live voice client receive error", exc_info=exc)
+                    elif task is forward_task:
+                        live_ended = True
+                        if exc is not None and not _is_normal_close(exc):
+                            logger.exception("Live voice session error", exc_info=exc)
+        except (WebSocketDisconnect, asyncio.CancelledError):
+            client_disconnected = True
+        except Exception as exc:
+            live_ended = True
+            if not _is_normal_close(exc):
+                logger.exception("Live voice WebSocket error", exc_info=exc)
+
+        if live_ended and not client_disconnected and websocket.client_state == WebSocketState.CONNECTED:
+            try:
+                await send_json({"type": "error", "message": "Live session ended"})
+            except Exception:
+                pass
+            try:
+                await websocket.close()
+            except Exception:
+                pass
+    except (WebSocketDisconnect, asyncio.CancelledError):
         pass
+    except Exception as exc:
+        if not _is_normal_close(exc):
+            logger.exception("Live voice WebSocket setup error", exc_info=exc)
     finally:
         _ws_clients.discard(websocket)
 

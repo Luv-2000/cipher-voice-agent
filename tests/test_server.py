@@ -66,8 +66,9 @@ def test_investigate_propose_change_confirm_undo_via_rest() -> None:
     undone = client.post("/api/undo", json={"confirmation_id": cid})
     assert undone.status_code == 200
     assert undone.json()["result"]["status"] == "undone"
-    assert undone.json()["state"]["latency"]["p50_ms"] is not None
-    assert undone.json()["state"]["latency"]["p95_ms"] is not None
+    assert undone.json()["state"]["latency"]["p50_ms"] is None
+    assert undone.json()["state"]["latency"]["p95_ms"] is None
+    assert undone.json()["state"]["latency"]["count"] == 0
 
 
 def test_sophia_approval_and_outage_toggle_endpoints() -> None:
@@ -158,4 +159,64 @@ def test_live_audio_rms_and_prior_negative_transcript_cleared() -> None:
     executor.record_live_user_turn("")
     res = executor.execute_plan(cid, transcript_snippet="confirm", tool_context=fake_ctx)
     assert res["status"] == "done"
+
+
+def test_ws_voice_closes_cleanly_on_live_session_end_preserving_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    from starlette.websockets import WebSocketDisconnect
+    import cipher.server as srv
+
+    client = TestClient(app)
+
+    # Create global state prior to live session disconnect
+    inv = client.post("/api/investigate/ALT-0001")
+    assert inv.status_code == 200
+    prop = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "stolen_card"})
+    assert prop.status_code == 200
+    cid = prop.json()["plan"]["confirmation_id"]
+    conf = client.post("/api/confirm", json={"confirmation_id": cid})
+    assert conf.status_code == 200
+    audit_count = len(conf.json()["state"]["audit_log"])
+    assert audit_count > 0
+
+    class FakeLiveSession:
+        async def receive(self):
+            if False:
+                yield None
+
+    class FakeConnectCtx:
+        async def __aenter__(self):
+            return FakeLiveSession()
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    class FakeAioLive:
+        def connect(self, **kwargs):
+            return FakeConnectCtx()
+
+    class FakeAio:
+        live = FakeAioLive()
+
+    class FakeGenaiClient:
+        def __init__(self, **kwargs):
+            self.aio = FakeAio()
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+    monkeypatch.setattr(srv.genai, "Client", FakeGenaiClient)
+
+    with client.websocket_connect("/ws/voice") as ws:
+        msg1 = ws.receive_json()
+        assert msg1["type"] == "state"
+        msg2 = ws.receive_json()
+        assert msg2 == {"type": "error", "message": "Live session ended"}
+        with pytest.raises(WebSocketDisconnect):
+            ws.receive_json()
+
+    # Global in-memory state survives the live session ending
+    after = client.get("/api/state").json()
+    assert after["investigated"]["alert"]["alert_id"] == "ALT-0001"
+    assert after["latest_plan"]["confirmation_id"] == cid
+    assert len(after["audit_log"]) == audit_count
+
 

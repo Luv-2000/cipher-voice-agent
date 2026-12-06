@@ -37,6 +37,10 @@
   let state = null;
   let ws = null;
   let wsPromise = null;
+  let pingTimer = null;
+  let reconnectTimer = null;
+  let reconnectAttempts = 0;
+  const MAX_RECONNECT_ATTEMPTS = 3;
   let micActive = false;
   let micStream = null;
   let captureCtx = null;
@@ -177,7 +181,7 @@
 
     const lat = next.latency || {};
     const p50Sec = lat.p50_ms != null ? `${(lat.p50_ms / 1000).toFixed(1)}s` : "--";
-    els.latencyBadge.textContent = `Response time ${p50Sec}`;
+    els.latencyBadge.textContent = `Voice response ${p50Sec}`;
     els.latencyBadge.title = `p50: ${lat.p50_ms ?? "--"} ms · p95: ${lat.p95_ms ?? "--"} ms`;
 
     const pending = next.pending_approvals || [];
@@ -343,6 +347,20 @@
   }
 
 
+  function clearPingTimer() {
+    if (pingTimer) {
+      clearInterval(pingTimer);
+      pingTimer = null;
+    }
+  }
+
+  function clearReconnectTimer() {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+  }
+
   function ensureSocket() {
     if (ws && ws.readyState === WebSocket.OPEN) {
       return Promise.resolve(ws);
@@ -350,16 +368,25 @@
     if (wsPromise) {
       return wsPromise;
     }
+    clearReconnectTimer();
     wsPromise = new Promise((resolve, reject) => {
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const socket = new WebSocket(`${proto}//${location.host}/ws/voice`);
       ws = socket;
       let settled = false;
-      setOrb("idle", "Connecting to Cipher...");
+      setOrb("idle", micActive && reconnectAttempts > 0 ? "Reconnecting..." : "Connecting to Cipher...");
 
       socket.onopen = () => {
         wsPromise = null;
         settled = true;
+        reconnectAttempts = 0;
+        clearReconnectTimer();
+        clearPingTimer();
+        pingTimer = setInterval(() => {
+          if (ws === socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ type: "ping" }));
+          }
+        }, 15000);
         setOrb(
           micActive ? "listening" : "idle",
           micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher"
@@ -368,7 +395,9 @@
       };
       socket.onerror = () => {
         wsPromise = null;
-        setOrb("idle", "Connection error — tap mic or Send to retry");
+        if (!micActive) {
+          setOrb("idle", "Connection error — tap mic or Send to retry");
+        }
         if (!settled) {
           settled = true;
           reject(new Error("WebSocket connection failed"));
@@ -376,9 +405,28 @@
       };
       socket.onclose = () => {
         wsPromise = null;
-        if (ws === socket) ws = null;
-        if (micActive) stopMic();
-        setOrb("idle", "Disconnected — tap mic to reconnect");
+        if (ws === socket) {
+          ws = null;
+          clearPingTimer();
+        }
+        if (micActive) {
+          if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+            reconnectAttempts += 1;
+            setOrb("idle", "Reconnecting...");
+            clearReconnectTimer();
+            reconnectTimer = setTimeout(() => {
+              reconnectTimer = null;
+              if (!micActive) return;
+              ensureSocket().catch(() => {});
+            }, 1000);
+          } else {
+            stopMic();
+            reconnectAttempts = 0;
+            setOrb("idle", "Disconnected - tap mic to reconnect");
+          }
+        } else {
+          setOrb("idle", "Disconnected - tap mic to reconnect");
+        }
         if (!settled) {
           settled = true;
           reject(new Error("WebSocket closed before opening"));
@@ -434,7 +482,6 @@
     silentGain.gain.value = 0;
     processorNode.onaudioprocess = (e) => {
       if (!micActive || !ws || ws.readyState !== WebSocket.OPEN) return;
-      if (performance.now() < playbackEndPerf) return;
       const pcm = floatTo16BitPCM(e.inputBuffer.getChannelData(0), captureCtx.sampleRate, 16000);
       ws.send(JSON.stringify({ type: "audio", data: int16ToBase64(pcm), mime_type: "audio/pcm;rate=16000" }));
     };
@@ -447,6 +494,8 @@
 
   function stopMic() {
     micActive = false;
+    clearReconnectTimer();
+    reconnectAttempts = 0;
     if (processorNode) { processorNode.disconnect(); processorNode = null; }
     if (captureCtx) { try { captureCtx.close(); } catch (_) {} captureCtx = null; }
     if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
