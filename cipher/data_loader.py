@@ -47,14 +47,14 @@ def get_initial_state() -> dict[str, Any]:
 
 
 def get_alert_queue(status: str | None = "open") -> list[dict[str, Any]]:
-    """Return alerts sorted strictly by rule count (desc), then amount (desc)."""
+    """Return alerts in mixed demo queue order (ALT-0001, ALT-0002, ...)."""
     _ensure_loaded()
     items = [
         copy.deepcopy(a)
         for a in _alerts_by_id.values()
         if status is None or a["status"] == status
     ]
-    items.sort(key=lambda a: (-len(a["rules_fired"]), -a["amount"], a["alert_id"]))
+    items.sort(key=lambda a: a["alert_id"])
     return items
 
 

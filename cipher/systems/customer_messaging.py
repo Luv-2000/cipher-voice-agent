@@ -1,4 +1,4 @@
-"""Simulated Customer Messaging System: send SMS and read customer reply evidence."""
+"""Simulated Customer Notification System: inform customers and read reply evidence."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def _ensure_init() -> None:
 
 
 def send_sms(card_id: str, message: str, alert_id: str | None = None) -> dict[str, Any]:
-    """Send an SMS to the cardholder. Reports unreachable if card delivery fails."""
+    """Notify the cardholder across available channels. Reports unreachable if delivery fails."""
     global _sms_seq
     check_system_up("customer_messaging")
     _ensure_init()
@@ -42,7 +42,7 @@ def send_sms(card_id: str, message: str, alert_id: str | None = None) -> dict[st
             "card_id": card_id,
             "alert_id": alert_id,
             "before": None,
-            "after": {"delivered": False, "reason": "Customer unreachable / SMS bounced"},
+            "after": {"delivered": False, "reason": "Customer unreachable / notification failed"},
             "note": f"Customer for {card_id} is unreachable; flag and escalate.",
         }
 

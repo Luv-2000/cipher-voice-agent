@@ -35,6 +35,7 @@
     stepStrip: document.getElementById("step-strip"),
     btnConfirm: document.getElementById("btn-confirm"),
     btnChangeToggle: document.getElementById("btn-change-toggle"),
+    btnCancel: document.getElementById("btn-cancel"),
     btnUndo: document.getElementById("btn-undo"),
     changeDrawer: document.getElementById("change-drawer"),
     changeVerdict: document.getElementById("change-verdict"),
@@ -50,13 +51,11 @@
     textInput: document.getElementById("text-input"),
     inspectorBackdrop: document.getElementById("inspector-backdrop"),
     btnInspectorClose: document.getElementById("btn-inspector-close"),
-    btnReset: document.getElementById("btn-reset"),
     drawerTabs: document.getElementById("drawer-tabs"),
     tabPendCount: document.getElementById("tab-pend-count"),
     tabAuditCount: document.getElementById("tab-audit-count"),
     paneApprovals: document.getElementById("pane-approvals"),
     paneAudit: document.getElementById("pane-audit"),
-    paneSystems: document.getElementById("pane-systems"),
   };
 
   let state = null;
@@ -83,9 +82,13 @@
   let lastProposedPlanCid = null;
   let lastUndoneCid = null;
   let lastTranscriptContextKey = null;
-  let planDismissedByPick = null;
+  let currentChatAlertId = null;
+  let pendingUserTurnEl = null;
+  let lastSyncedAlertId = null;
+  const chatByAlert = new Map();
   let lastModalPlanKey = null;
   let dismissedModalPlanKey = null;
+  let pendingAction = null;
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
   const MUTE_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
@@ -107,10 +110,63 @@
       return `₹${n.toLocaleString("en-IN", hasFraction ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
     });
   }
-  function closeConfirmModal() {
+  function closeConfirmModal(resetPending = false) {
     if (els.confirmModalBackdrop) els.confirmModalBackdrop.classList.add("hidden");
     if (els.readbackCard) els.readbackCard.classList.add("hidden");
     if (els.changeDrawer) els.changeDrawer.classList.add("hidden");
+    if (els.btnConfirm) els.btnConfirm.disabled = false;
+    if (els.btnCancel) els.btnCancel.disabled = false;
+    if (resetPending) {
+      pendingAction = null;
+      lastModalPlanKey = null;
+      dismissedModalPlanKey = null;
+      if (state && state.latest_plan && !state.latest_plan.executed) {
+        state.latest_plan = null;
+      }
+    }
+  }
+
+  function handleCancelled(msg = {}) {
+    const hadPending = Boolean(
+      pendingAction ||
+      (els.confirmModalBackdrop && !els.confirmModalBackdrop.classList.contains("hidden"))
+    );
+    closeConfirmModal(true);
+    if (els.btnConfirm) els.btnConfirm.classList.add("hidden");
+    if (els.btnChangeToggle) els.btnChangeToggle.classList.add("hidden");
+    if (els.btnCancel) els.btnCancel.classList.add("hidden");
+    setOrb(
+      micActive ? "listening" : "idle",
+      micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher"
+    );
+    if (!state?.latest_plan) {
+      renderTimeline(null, false);
+    }
+    if (hadPending) {
+      appendMessage("system", "Cancelled", msg.message || "Pending action cancelled.");
+    }
+  }
+
+  async function cancelPendingActionFromConsole(reason = "Cancelled via console") {
+    const cid = pendingAction?.confirmation_id || state?.latest_plan?.confirmation_id || null;
+    closeConfirmModal(true);
+    if (els.btnConfirm) els.btnConfirm.classList.add("hidden");
+    if (els.btnChangeToggle) els.btnChangeToggle.classList.add("hidden");
+    if (els.btnCancel) els.btnCancel.classList.add("hidden");
+    setOrb(
+      micActive ? "listening" : "idle",
+      micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher"
+    );
+    renderTimeline(null, false);
+    if (cid) {
+      appendMessage("system", "Cancelled", "Pending action cancelled.");
+    }
+    await apiPost("/api/cancel", { confirmation_id: cid, reason });
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      try {
+        ws.send(JSON.stringify({ type: "client_cancel", confirmation_id: cid, reason }));
+      } catch (_) {}
+    }
   }
 
   function setOrb(orbState, label) {
@@ -254,6 +310,72 @@
     return out;
   }
 
+  function syncSelectedAlert(alertId) {
+    if (!alertId || alertId === lastSyncedAlertId) return;
+    lastSyncedAlertId = alertId;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      try {
+        ws.send(JSON.stringify({ type: "select_alert", alert_id: alertId }));
+      } catch (_) {}
+    }
+  }
+
+  function updateConvEmptyVisibility() {
+    if (!els.convEmpty || !els.transcriptFeed) return;
+    const hasMessages = els.transcriptFeed.querySelector(".msg") !== null;
+    els.convEmpty.classList.toggle("hidden", hasMessages);
+  }
+
+  function switchChatToAlert(nextAlertId, { carryPendingUserTurn = false } = {}) {
+    if (!nextAlertId || nextAlertId === currentChatAlertId || !els.transcriptFeed) return;
+
+    const currentMsgs = Array.from(els.transcriptFeed.querySelectorAll(".msg"));
+    let carriedNode = null;
+    if (
+      carryPendingUserTurn &&
+      pendingUserTurnEl &&
+      pendingUserTurnEl.parentElement === els.transcriptFeed
+    ) {
+      carriedNode = pendingUserTurnEl;
+    }
+
+    if (currentChatAlertId) {
+      const savedNodes = currentMsgs.filter((el) => el !== carriedNode);
+      chatByAlert.set(currentChatAlertId, {
+        nodes: savedNodes,
+        lastContextKey: lastTranscriptContextKey,
+      });
+    }
+
+    currentMsgs.forEach((el) => el.remove());
+
+    const restored = chatByAlert.get(nextAlertId);
+    if (restored && restored.nodes.length) {
+      restored.nodes.forEach((el) => els.transcriptFeed.appendChild(el));
+    }
+    lastTranscriptContextKey = restored ? restored.lastContextKey : null;
+
+    if (carriedNode) {
+      els.transcriptFeed.appendChild(carriedNode);
+    }
+
+    currentChatAlertId = nextAlertId;
+    updateConvEmptyVisibility();
+    els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
+  }
+
+  function resetChatState() {
+    chatByAlert.clear();
+    currentChatAlertId = null;
+    pendingUserTurnEl = null;
+    lastTranscriptContextKey = null;
+    lastSyncedAlertId = null;
+    if (els.transcriptFeed) {
+      els.transcriptFeed.querySelectorAll(".msg").forEach((el) => el.remove());
+    }
+    updateConvEmptyVisibility();
+  }
+
   function appendMessage(role, author, text) {
     if (role === "tool") return null;
     if (els.convEmpty) els.convEmpty.classList.add("hidden");
@@ -266,6 +388,7 @@
       ? esc(display)
       : `<span class="msg-speaker">${esc(author)}:</span><span class="msg-body">${esc(display)}</span>`;
     els.transcriptFeed.appendChild(div);
+    if (role === "user") pendingUserTurnEl = div;
     els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
     return div;
   }
@@ -281,24 +404,41 @@
       } else {
         body.textContent = (body.textContent || "") + text;
       }
+      if (role === "user") pendingUserTurnEl = existingEl;
       els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
     }
     return finished ? null : existingEl;
   }
 
-  async function apiPost(url, body = {}) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      appendMessage("system", "Error", data.detail || res.statusText);
+  async function apiPost(url, body = {}, timeoutMs = 15000) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: controller ? controller.signal : undefined,
+      });
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (_) {
+        data = {};
+      }
+      if (!res.ok) {
+        appendMessage("system", "Error", data.detail || res.statusText || "Request failed");
+        return null;
+      }
+      if (data.state) renderState(data.state);
+      return data;
+    } catch (err) {
+      const msg = err?.name === "AbortError" ? "Request timed out." : (err?.message || String(err));
+      appendMessage("system", "Error", msg);
       return null;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
-    if (data.state) renderState(data.state);
-    return data;
   }
 
   async function refreshState() {
@@ -343,6 +483,8 @@
       pending_approval: "Waiting for Sophia's approval",
       partial_manual_queue: "Queued for manual follow-up",
       rejected: "Rejected by Sophia",
+      cancelled: "Cancelled",
+      replaced: "Replaced",
       undone: "Undone (alert reopened)",
     };
     const key = String(status || "").toLowerCase();
@@ -441,34 +583,55 @@
     els.heroActiveAlert.classList.remove("hidden");
   }
 
-  function renderAlertQueue(openAlerts, scrollMode = false) {
-    els.alertQueueList.innerHTML = openAlerts.map((a) => {
+  function processedAlertPill(alert, plan) {
+    if (plan && plan.alert_id === alert.alert_id && !plan.undone) {
+      const st = String(plan.status || "").toLowerCase();
+      if (st === "done") return { text: "Completed", cls: "done" };
+      if (st === "pending_approval") return { text: "Pending approval", cls: "pending" };
+      if (st === "partial_manual_queue") return { text: "Manual queue", cls: "warn" };
+      if (st === "rejected") return { text: "Rejected", cls: "warn" };
+    }
+    const statusMap = {
+      contained: { text: "Completed", cls: "done" },
+      closed: { text: "Completed", cls: "done" },
+      escalated: { text: "Escalated", cls: "pending" },
+    };
+    return statusMap[String(alert.status || "").toLowerCase()] || { text: "Processed", cls: "done" };
+  }
+
+  function renderAlertQueue(queueAlerts, scrollMode = false, activePlan = null) {
+    els.alertQueueList.innerHTML = queueAlerts.map((a) => {
       const sev = severityInfo(a);
       const rep = replyInfo(a.customer_reply);
       const isAct = a.alert_id === selectedAlertId;
+      const isProcessed = a.status !== "open";
       const rules = a.rules_fired || [];
       const usual = usualCountryFor(a);
       const badgeText = alertNumberBadge(a.alert_id);
+      const procPill = isProcessed ? processedAlertPill(a, activePlan) : null;
+      const rightPill = procPill
+        ? `<span class="status-pill ${procPill.cls}">${esc(procPill.text)}</span>`
+        : `<span class="sev-pill ${sev.cls}">${sev.label}</span>`;
 
       if (!isAct) {
-        return `<div class="alert-card" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
+        return `<div class="alert-card${isProcessed ? " processed" : ""}" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
           <div class="alert-top">
             <span class="alert-badge">${esc(badgeText)}</span>
-            <span class="sev-pill ${sev.cls}">${sev.label}</span>
+            ${rightPill}
           </div>
           <div class="alert-amt">${fmtInr(a.amount)}</div>
           <span class="reply-pill ${rep.cls}">${esc(rep.text)}</span>
         </div>`;
       }
 
-      const otherCount = otherOpenAlertsCount(a, openAlerts);
-      return `<div class="alert-card active" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
+      const otherCount = otherOpenAlertsCount(a, queueAlerts);
+      return `<div class="alert-card active${isProcessed ? " processed" : ""}" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
         <div class="alert-top">
           <div class="alert-badge-group">
             <span class="alert-badge">${esc(badgeText)}</span>
             <span class="alert-card-id">${esc(a.card_id)}</span>
           </div>
-          <span class="sev-pill ${sev.cls}">${sev.label}</span>
+          ${rightPill}
         </div>
         <div class="alert-amt">${fmtInr(a.amount)}</div>
         <div class="alert-desc">${esc(plainEnglishDesc(a))}</div>
@@ -503,10 +666,9 @@
         const id = card.dataset.alertId;
         if (!id || id === selectedAlertId) return;
         selectedAlertId = id;
-        const p = state?.latest_plan;
-        planDismissedByPick = p ? `${p.confirmation_id}:${p.status}:${p.undone ? 1 : 0}` : null;
-        updateHeroAlertLabel(openAlerts.find((a) => a.alert_id === selectedAlertId) || null, null);
-        renderAlertQueue(openAlerts, "nearest");
+        if (state) {
+          renderState(state, { keepSelection: true, scrollModeOverride: "nearest" });
+        }
       };
       card.addEventListener("click", selectCard);
       card.addEventListener("keydown", (e) => {
@@ -536,7 +698,8 @@
       issue_temporary_refund: "Refund issued",
       replacement_order: "Replacement ordered", order_replacement: "Replacement ordered",
       order_replacement_card: "Replacement ordered",
-      customer_sms: "Customer SMS", send_sms: "Customer SMS",
+      customer_sms: "Customer informed", send_sms: "Customer informed",
+      notify_customer: "Customer informed",
       case_open: "Case opened", open_case: "Case opened",
       assign_analyst: `Assign to ${assignee || "Sophia"}`,
       assign_case: `Assign to ${assignee || "Sophia"}`,
@@ -548,7 +711,7 @@
     const map = {
       card_system: "Card system",
       disputes_ledger: "Disputes",
-      customer_messaging: "Messaging",
+      customer_messaging: "Notifications",
       case_system: "Cases",
       audit_log: "Audit log",
       alerts: "Alerts",
@@ -603,11 +766,13 @@
     }).join("");
   }
 
-  function renderState(next) {
+  function renderState(next, options = {}) {
+    const { keepSelection = false, scrollModeOverride = null } = options;
     state = next;
     els.modelPill.textContent = next.model || "gemini-3.8-live";
 
-    const openAlerts = (next.alerts || []).filter((a) => a.status === "open");
+    const allAlerts = next.alerts || [];
+    const openAlerts = allAlerts.filter((a) => a.status === "open");
     const openIds = openAlerts.map((a) => a.alert_id);
     els.openCountPill.textContent = `${next.open_count ?? openAlerts.length} open`;
 
@@ -634,69 +799,92 @@
     const isPlanPending = Boolean(
       plan && !plan.executed && !plan.undone && (plan.status === "proposed" || plan.status === "updated")
     );
-    const newlyInvestigated = Boolean(inv?.alert?.alert_id && inv.alert.alert_id !== lastInvestigatedAlertId);
-    const newlyProposed = Boolean(isPlanPending && plan?.confirmation_id && plan.confirmation_id !== lastProposedPlanCid);
+    const newlyInvestigated = !keepSelection && Boolean(inv?.alert?.alert_id && inv.alert.alert_id !== lastInvestigatedAlertId);
+    const newlyProposed = !keepSelection && Boolean(isPlanPending && plan?.confirmation_id && plan.confirmation_id !== lastProposedPlanCid);
 
     if (inv?.alert?.alert_id) lastInvestigatedAlertId = inv.alert.alert_id;
     if (isPlanPending && plan?.confirmation_id) lastProposedPlanCid = plan.confirmation_id;
 
-    if (plan && plan.undone && plan.confirmation_id && plan.confirmation_id !== lastUndoneCid) {
-      lastUndoneCid = plan.confirmation_id;
-      if (openIds.includes(plan.alert_id)) {
+    if (!keepSelection) {
+      if (plan && plan.undone && plan.confirmation_id && plan.confirmation_id !== lastUndoneCid) {
+        lastUndoneCid = plan.confirmation_id;
+        if (openIds.includes(plan.alert_id)) {
+          selectedAlertId = plan.alert_id;
+        }
+      } else if (!inv && !plan && lastBackendActiveId) {
+        lastBackendActiveId = null;
+        lastInvestigatedAlertId = null;
+        lastProposedPlanCid = null;
+        lastUndoneCid = null;
+        lastTranscriptContextKey = null;
+        selectedAlertId = openIds[0] || null;
+      } else if (newlyProposed && openIds.includes(plan.alert_id)) {
+        lastBackendActiveId = plan.alert_id;
         selectedAlertId = plan.alert_id;
+      } else if (newlyInvestigated && openIds.includes(inv.alert.alert_id)) {
+        lastBackendActiveId = inv.alert.alert_id;
+        selectedAlertId = inv.alert.alert_id;
+      } else if (backendActiveId && backendActiveId !== lastBackendActiveId) {
+        lastBackendActiveId = backendActiveId;
+        if (openIds.includes(backendActiveId)) {
+          selectedAlertId = backendActiveId;
+        }
       }
-    } else if (!inv && !plan && lastBackendActiveId) {
-      lastBackendActiveId = null;
-      lastInvestigatedAlertId = null;
-      lastProposedPlanCid = null;
-      lastUndoneCid = null;
-      lastTranscriptContextKey = null;
-      selectedAlertId = openIds[0] || null;
-    } else if (newlyProposed && openIds.includes(plan.alert_id)) {
-      lastBackendActiveId = plan.alert_id;
-      selectedAlertId = plan.alert_id;
-    } else if (newlyInvestigated && openIds.includes(inv.alert.alert_id)) {
-      lastBackendActiveId = inv.alert.alert_id;
-      selectedAlertId = inv.alert.alert_id;
-    } else if (backendActiveId && backendActiveId !== lastBackendActiveId) {
-      lastBackendActiveId = backendActiveId;
-      if (openIds.includes(backendActiveId)) {
-        selectedAlertId = backendActiveId;
-      }
-    }
 
-    if (selectedAlertId && !openIds.includes(selectedAlertId)) {
-      const prevIdx = prevOpenIds.indexOf(selectedAlertId);
-      const nextAfter = prevIdx >= 0
-        ? prevOpenIds.slice(prevIdx + 1).find((id) => openIds.includes(id))
-        : null;
-      selectedAlertId = nextAfter || openIds[Math.min(Math.max(prevIdx, 0), openIds.length - 1)] || null;
-    }
-    if (!selectedAlertId && openIds.length > 0) {
-      selectedAlertId = openIds[0];
+      if (selectedAlertId && !openIds.includes(selectedAlertId)) {
+        const keepProcessedSelection = Boolean(
+          plan &&
+          plan.alert_id === selectedAlertId &&
+          !plan.undone &&
+          allAlerts.some((a) => a.alert_id === selectedAlertId)
+        );
+        if (!keepProcessedSelection) {
+          const prevIdx = prevOpenIds.indexOf(selectedAlertId);
+          const nextAfter = prevIdx >= 0
+            ? prevOpenIds.slice(prevIdx + 1).find((id) => openIds.includes(id))
+            : null;
+          selectedAlertId = nextAfter || openIds[Math.min(Math.max(prevIdx, 0), openIds.length - 1)] || null;
+        }
+      }
+      if (!selectedAlertId && openIds.length > 0) {
+        selectedAlertId = openIds[0];
+      }
     }
 
     const selectionChanged = selectedAlertId !== prevSelectedId;
     prevOpenIds = openIds;
 
-    const hasContext = Boolean((inv && inv.alert) || plan);
-    const canUndo = Boolean(plan && plan.executed && !plan.undone);
+    const queueAlerts = (selectedAlertId && !openIds.includes(selectedAlertId))
+      ? allAlerts.filter((a) => a.status === "open" || a.alert_id === selectedAlertId)
+      : openAlerts;
+    const activePlan = (plan && plan.alert_id === selectedAlertId) ? plan : null;
+    const activeInv = (inv?.alert?.alert_id === selectedAlertId) ? inv : null;
+
+    if (selectedAlertId) {
+      switchChatToAlert(selectedAlertId, {
+        carryPendingUserTurn: Boolean(selectionChanged && (newlyInvestigated || newlyProposed)),
+      });
+      syncSelectedAlert(selectedAlertId);
+    }
+
+    const hasContext = Boolean((activeInv && activeInv.alert) || activePlan);
+    const canUndo = Boolean(activePlan && activePlan.executed && !activePlan.undone);
 
     if (els.contextCard) {
       els.contextCard.classList.toggle("hidden", !hasContext);
       if (hasContext) {
-        if (els.echoCard) els.echoCard.textContent = next.echo_card_id || inv?.card_id || plan?.card_id || "—";
-        const echoAmtVal = plan?.amount ?? inv?.alert?.amount;
+        if (els.echoCard) els.echoCard.textContent = activeInv?.card_id || activePlan?.card_id || next.echo_card_id || "—";
+        const echoAmtVal = activePlan?.amount ?? activeInv?.alert?.amount;
         if (els.echoAmount) els.echoAmount.textContent = echoAmtVal != null ? fmtInr(echoAmtVal) : (next.echo_amount || "—");
         if (els.echoConf) {
-          els.echoConf.textContent = plan?.confirmation_id || "";
-          els.echoConf.classList.toggle("hidden", !plan?.confirmation_id);
+          els.echoConf.textContent = activePlan?.confirmation_id || "";
+          els.echoConf.classList.toggle("hidden", !activePlan?.confirmation_id);
         }
         if (els.contextMeta) {
-          if (plan) {
-            els.contextMeta.innerHTML = `<strong>${esc(plan.alert_id)}</strong> · ${esc(formatVerdict(plan.verdict))} · ${esc(formatPlanStatus(plan.status, plan.undone))}`;
-          } else if (inv?.alert) {
-            els.contextMeta.innerHTML = `<strong>${esc(inv.alert.alert_id)}</strong> (${esc(inv.card_status)}) · ${inv.history_24h_count} tx in 24h · Suggested: <strong>${esc(formatVerdict(inv.suggested_verdict))}</strong>`;
+          if (activePlan) {
+            els.contextMeta.innerHTML = `<strong>${esc(activePlan.alert_id)}</strong> · ${esc(formatVerdict(activePlan.verdict))} · ${esc(formatPlanStatus(activePlan.status, activePlan.undone))}`;
+          } else if (activeInv?.alert) {
+            els.contextMeta.innerHTML = `<strong>${esc(activeInv.alert.alert_id)}</strong> (${esc(activeInv.card_status)}) · ${activeInv.history_24h_count} tx in 24h · Suggested: <strong>${esc(formatVerdict(activeInv.suggested_verdict))}</strong>`;
           }
         }
       }
@@ -706,16 +894,18 @@
       ? `${plan.confirmation_id}:${plan.status}:${plan.executed ? 1 : 0}:${plan.undone ? 1 : 0}`
       : null;
     if (modalPlanKey !== lastModalPlanKey) {
-      closeConfirmModal();
+      closeConfirmModal(false);
       dismissedModalPlanKey = null;
       lastModalPlanKey = modalPlanKey;
     }
 
+    pendingAction = isPlanPending ? plan : null;
     const showConfirmModal = Boolean(isPlanPending && modalPlanKey !== dismissedModalPlanKey);
     if (els.confirmModalBackdrop) els.confirmModalBackdrop.classList.toggle("hidden", !showConfirmModal);
     els.readbackCard.classList.toggle("hidden", !showConfirmModal);
     els.btnConfirm.classList.toggle("hidden", !isPlanPending);
     els.btnChangeToggle.classList.toggle("hidden", !isPlanPending);
+    if (els.btnCancel) els.btnCancel.classList.toggle("hidden", !isPlanPending);
     els.btnUndo.classList.toggle("hidden", !canUndo);
 
     if (isPlanPending) {
@@ -749,7 +939,8 @@
       els.changeAssignee.value = plan.assignee || "Sophia";
       setOrb("confirm", 'Awaiting "confirm" (or say a change)');
     } else {
-      closeConfirmModal();
+      closeConfirmModal(false);
+      pendingAction = null;
       if (hasContext) {
         if (micActive) {
           setOrb("listening", "Listening — speak naturally");
@@ -761,29 +952,29 @@
       }
     }
 
-    if (plan) {
-      const ctxKey = `plan:${plan.confirmation_id}:${plan.verdict}:${plan.status}:${plan.undone ? 1 : 0}`;
+    if (activePlan) {
+      const ctxKey = `plan:${activePlan.confirmation_id}:${activePlan.verdict}:${activePlan.status}:${activePlan.undone ? 1 : 0}`;
       if (ctxKey !== lastTranscriptContextKey) {
         lastTranscriptContextKey = ctxKey;
         appendMessage(
           "system",
           "Status",
-          `${alertNumberBadge(plan.alert_id)}: verdict is ${formatVerdict(plan.verdict)} — ${formatPlanStatus(plan.status, plan.undone)}.`
+          `${alertNumberBadge(activePlan.alert_id)}: verdict is ${formatVerdict(activePlan.verdict)} — ${formatPlanStatus(activePlan.status, activePlan.undone)}.`
         );
       }
-    } else if (inv?.alert) {
-      const ctxKey = `inv:${inv.alert.alert_id}:${inv.suggested_verdict}:${inv.customer_reply}`;
+    } else if (activeInv?.alert) {
+      const ctxKey = `inv:${activeInv.alert.alert_id}:${activeInv.suggested_verdict}:${activeInv.customer_reply}`;
       if (ctxKey !== lastTranscriptContextKey) {
         lastTranscriptContextKey = ctxKey;
         appendMessage(
           "system",
           "Status",
-          `Investigating ${alertNumberBadge(inv.alert.alert_id)}: my suggestion: ${formatVerdict(inv.suggested_verdict)} — ${replyShortLabel(inv.customer_reply)}.`
+          `Investigating ${alertNumberBadge(activeInv.alert.alert_id)}: my suggestion: ${formatVerdict(activeInv.suggested_verdict)} — ${replyShortLabel(activeInv.customer_reply)}.`
         );
       }
     }
 
-    renderTimeline(plan, canUndo);
+    renderTimeline(activePlan, canUndo);
 
     const activePending = (plan?.status === "pending_approval" && pending.find((p) => p.confirmation_id === plan.confirmation_id))
       || pending[0] || null;
@@ -796,14 +987,12 @@
         </span>`;
     }
 
-    const planKey = plan ? `${plan.confirmation_id}:${plan.status}:${plan.undone ? 1 : 0}` : null;
-    if (!plan) planDismissedByPick = null;
     updateHeroAlertLabel(
-      openAlerts.find((a) => a.alert_id === selectedAlertId) || null,
-      plan && planKey !== planDismissedByPick ? plan : null
+      queueAlerts.find((a) => a.alert_id === selectedAlertId) || null,
+      activePlan
     );
-    const scrollMode = (newlyInvestigated || newlyProposed) ? "start" : (selectionChanged ? "nearest" : false);
-    renderAlertQueue(openAlerts, scrollMode);
+    const scrollMode = scrollModeOverride || ((newlyInvestigated || newlyProposed) ? "start" : (selectionChanged ? "nearest" : false));
+    renderAlertQueue(queueAlerts, scrollMode, activePlan);
 
     // Modal Tabs
 
@@ -831,15 +1020,6 @@
           <div class="drawer-meta">${esc(e.card_id)} (${esc(e.alert_id)}) · ${esc(e.why)}${e.transcript_snippet ? ` · "${esc(e.transcript_snippet)}"` : ""}</div>
         </div>`).join("")
       : `<div class="drawer-meta">No audit entries yet.</div>`;
-
-    els.paneSystems.innerHTML = Object.entries(next.system_health || {})
-      .map(([name, isUp]) => `<div class="drawer-card sys-toggle-row">
-        <span><strong>${esc(name)}</strong> · ${isUp ? "UP" : "DOWN"}</span>
-        <button class="btn-outline-dark sys-toggle" data-sys="${esc(name)}" data-down="${isUp ? "true" : "false"}" type="button">${isUp ? "Simulate Outage" : "Restore"}</button>
-      </div>`).join("");
-    els.paneSystems.querySelectorAll(".sys-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => apiPost(`/api/systems/${btn.dataset.sys}/toggle`, { down: btn.dataset.down === "true" }));
-    });
   }
 
   // --- Audio Helpers (16kHz PCM capture, 24kHz PCM playback with barge-in) ---
@@ -945,10 +1125,17 @@
           micActive ? "listening" : "idle",
           micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher"
         );
+        if (selectedAlertId) {
+          lastSyncedAlertId = null;
+          syncSelectedAlert(selectedAlertId);
+        }
         resolve(socket);
       };
       socket.onerror = () => {
         wsPromise = null;
+        if (wasOpen && els.confirmModalBackdrop && !els.confirmModalBackdrop.classList.contains("hidden")) {
+          closeConfirmModal(true);
+        }
         if (!micActive && wasOpen) {
           setOrb("idle", "Connection error — tap mic or Send to retry");
         }
@@ -962,6 +1149,9 @@
         if (ws === socket) {
           ws = null;
           clearPingTimer();
+        }
+        if (wasOpen && els.confirmModalBackdrop && !els.confirmModalBackdrop.classList.contains("hidden")) {
+          closeConfirmModal(true);
         }
         if (micActive) {
           if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
@@ -996,6 +1186,7 @@
         } else if (msg.type === "input_transcript") {
           activeUserMsgEl = updateStreamingMessage(activeUserMsgEl, "user", "Analyst", msg.text, msg.finished);
         } else if (msg.type === "output_transcript") {
+          pendingUserTurnEl = null;
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
           const detail = msg.detail ? ` (${msg.detail})` : "";
@@ -1004,13 +1195,21 @@
           clearPlaybackQueue();
           activeAgentMsgEl = null;
           setOrb(micActive ? "listening" : "idle", micActive ? "Listening (barge-in)" : "Interrupted");
+        } else if (msg.type === "cancelled") {
+          handleCancelled(msg);
         } else if (msg.type === "turn_complete") {
           activeAgentMsgEl = null;
           activeUserMsgEl = null;
+          pendingUserTurnEl = null;
           const awaiting = state?.latest_plan && !state.latest_plan.executed && ["proposed", "updated"].includes(state.latest_plan.status);
           if (awaiting) setOrb("confirm", 'Awaiting "confirm" (or say a change)');
           else setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher");
         } else if (msg.type === "error") {
+          const isNoKeyNotice = typeof msg.message === "string" && msg.message.includes("GOOGLE_API_KEY is not set");
+          if (!isNoKeyNotice && (pendingAction || (els.confirmModalBackdrop && !els.confirmModalBackdrop.classList.contains("hidden")))) {
+            closeConfirmModal(true);
+            setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher");
+          }
           if (msg.message && msg.message !== "Live session ended") {
             appendMessage("system", "Live Voice", msg.message);
           }
@@ -1068,7 +1267,11 @@
       if (!socket || socket.readyState !== WebSocket.OPEN) {
         throw new Error("Voice WebSocket is not open yet.");
       }
-      socket.send(JSON.stringify({ type: "text", text: clean }));
+      socket.send(JSON.stringify({
+        type: "text",
+        text: clean,
+        selected_alert_id: selectedAlertId,
+      }));
     } catch (err) {
       appendMessage("system", "Socket Error", err.message || String(err));
     }
@@ -1108,22 +1311,54 @@
     });
   }
 
-  els.btnConfirm.addEventListener("click", () => {
-    const cid = state?.latest_plan?.confirmation_id;
-    if (cid) apiPost("/api/confirm", { confirmation_id: cid, transcript_snippet: "Confirmed via console button" });
+  els.btnConfirm.addEventListener("click", async () => {
+    const cid = pendingAction?.confirmation_id || state?.latest_plan?.confirmation_id;
+    if (!cid) {
+      closeConfirmModal(true);
+      return;
+    }
+    els.btnConfirm.disabled = true;
+    if (els.btnCancel) els.btnCancel.disabled = true;
+    try {
+      const res = await apiPost("/api/confirm", {
+        confirmation_id: cid,
+        transcript_snippet: "Confirmed via console button",
+      });
+      closeConfirmModal(true);
+      if (!res) {
+        setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher");
+        refreshState().catch(() => {});
+      }
+    } finally {
+      els.btnConfirm.disabled = false;
+      if (els.btnCancel) els.btnCancel.disabled = false;
+    }
   });
 
+  if (els.btnCancel) {
+    els.btnCancel.addEventListener("click", () => {
+      cancelPendingActionFromConsole("Cancelled via Cancel button");
+    });
+  }
+
   els.btnChangeToggle.addEventListener("click", () => els.changeDrawer.classList.toggle("hidden"));
-  els.btnChangeApply.addEventListener("click", () => {
-    const cid = state?.latest_plan?.confirmation_id;
-    if (!cid) return;
-    apiPost("/api/change", {
+  els.btnChangeApply.addEventListener("click", async () => {
+    const cid = pendingAction?.confirmation_id || state?.latest_plan?.confirmation_id;
+    if (!cid) {
+      closeConfirmModal(true);
+      return;
+    }
+    const res = await apiPost("/api/change", {
       confirmation_id: cid,
       verdict: els.changeVerdict.value,
       assignee: els.changeAssignee.value.trim() || "Sophia",
       reason: els.changeReason.value.trim(),
     });
     els.changeDrawer.classList.add("hidden");
+    if (!res) {
+      closeConfirmModal(true);
+      refreshState().catch(() => {});
+    }
   });
 
   const handleUndo = () => {
@@ -1139,30 +1374,23 @@
   if (els.confirmModalBackdrop) {
     els.confirmModalBackdrop.addEventListener("click", (e) => {
       if (e.target === els.confirmModalBackdrop) {
-        dismissedModalPlanKey = lastModalPlanKey;
-        closeConfirmModal();
+        cancelPendingActionFromConsole("Cancelled via backdrop click");
       }
     });
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && els.confirmModalBackdrop && !els.confirmModalBackdrop.classList.contains("hidden")) {
-      dismissedModalPlanKey = lastModalPlanKey;
-      closeConfirmModal();
+      cancelPendingActionFromConsole("Cancelled via Escape key");
     }
   });
   els.drawerTabs.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       els.drawerTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
-      ["audit", "approvals", "systems"].forEach((name) => {
-        document.getElementById(`pane-${name}`).classList.toggle("hidden", name !== tab.dataset.tab);
+      ["audit", "approvals", "queue"].forEach((name) => {
+        document.getElementById(`pane-${name}`)?.classList.toggle("hidden", name !== tab.dataset.tab);
       });
     });
-  });
-
-  els.btnReset.addEventListener("click", async () => {
-    await apiPost("/api/reset");
-    appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
   if (els.headerDate) {

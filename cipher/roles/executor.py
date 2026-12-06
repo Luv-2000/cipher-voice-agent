@@ -101,7 +101,7 @@ def _build_steps(verdict: str, alert: dict[str, Any], assignee: str, reason: str
             {"step": "file_dispute", "system": "disputes_ledger", "label": f"File dispute for INR {amount:,.2f}"},
             {"step": "issue_temporary_refund", "system": "disputes_ledger", "label": f"Temporary refund INR {amount:,.2f}"},
             {"step": "order_replacement_card", "system": "card_system", "label": f"Order replacement for {card_id}"},
-            {"step": "send_sms", "system": "customer_messaging", "label": f"SMS customer on {card_id}"},
+            {"step": "send_sms", "system": "customer_messaging", "label": f"Inform customer on {card_id}"},
             {"step": "open_case", "system": "case_system", "label": f"Open/link case for {assignee} with summary"},
             {"step": "close_alert", "system": "alerts", "label": f"Mark {alert_id} contained"},
         ]
@@ -139,7 +139,7 @@ def _step_spoken_phrase(step_name: str, assignee: str) -> str:
         "file_dispute": "file a dispute",
         "issue_temporary_refund": "give a temporary refund",
         "order_replacement_card": "order a replacement",
-        "send_sms": "text the customer",
+        "send_sms": "inform the customer",
         "open_case": f"open a case for {assignee}",
         "add_to_watchlist": "add the card to the watchlist",
         "add_case_note": "add a note",
@@ -223,6 +223,20 @@ def propose_plan(
     amount = float(alert["amount"])
     proposed_session = getattr(tool_context, "session", None) if tool_context else None
 
+    # Replace any existing unconfirmed pending plan rather than stacking pending actions.
+    for existing_cid in _plan_order:
+        existing = _plans.get(existing_cid)
+        if (
+            existing
+            and not existing["executed"]
+            and not existing.get("cancelled")
+            and existing["status"] in ("proposed", "updated")
+        ):
+            existing["cancelled"] = True
+            existing["confirmed"] = False
+            existing["status"] = "replaced"
+            existing["cancelled_reason"] = f"Replaced by {conf_id}"
+
     plan: dict[str, Any] = {
         "confirmation_id": conf_id,
         "idempotency_key": f"IDEM-{conf_id}",
@@ -242,6 +256,8 @@ def propose_plan(
         "confirmed_by": None,
         "executed": False,
         "undone": False,
+        "cancelled": False,
+        "cancelled_reason": "",
         "status": "proposed",
         "proposed_invocation_id": getattr(tool_context, "invocation_id", None) if tool_context else None,
         "proposed_event_count": len(getattr(proposed_session, "events", None) or []),
@@ -254,7 +270,69 @@ def propose_plan(
     _apply_policy_and_steps(plan, alert, updated=False)
     _plans[conf_id] = plan
     _plan_order.append(conf_id)
+
+    ctx_state = getattr(tool_context, "state", None) if tool_context else None
+    if isinstance(ctx_state, dict):
+        ctx_state["pending_confirmation_id"] = conf_id
+        ctx_state["pending_action"] = {
+            "confirmation_id": conf_id,
+            "alert_id": alert_id,
+            "card_id": alert["card_id"],
+            "verdict": verdict,
+        }
+
     return _plan_summary_response(plan, "proposed")
+
+
+def cancel_pending_action(
+    reason: str = "",
+    tool_context: Any = None,
+) -> dict[str, Any]:
+    """Clear any pending unconfirmed plan from session state without writing to backend systems."""
+    clean_reason = (reason or "").strip() or "Cancelled by analyst"
+    cancelled_ids: list[str] = []
+    last_cancelled: dict[str, Any] | None = None
+
+    for cid in _plan_order:
+        plan = _plans.get(cid)
+        if (
+            plan
+            and not plan["executed"]
+            and not plan.get("cancelled")
+            and plan["status"] in ("proposed", "updated")
+        ):
+            plan["cancelled"] = True
+            plan["confirmed"] = False
+            plan["status"] = "cancelled"
+            plan["cancelled_reason"] = clean_reason
+            cancelled_ids.append(cid)
+            last_cancelled = plan
+
+    ctx_state = getattr(tool_context, "state", None) if tool_context else None
+    if isinstance(ctx_state, dict):
+        ctx_state.pop("pending_confirmation_id", None)
+        ctx_state.pop("pending_action", None)
+
+    if last_cancelled is not None:
+        return {
+            "status": "cancelled",
+            "cancelled": True,
+            "confirmation_id": last_cancelled["confirmation_id"],
+            "cancelled_ids": cancelled_ids,
+            "alert_id": last_cancelled["alert_id"],
+            "card_id": last_cancelled["card_id"],
+            "reason": clean_reason,
+            "message": "Pending action cancelled. No changes were written.",
+        }
+
+    return {
+        "status": "cancelled",
+        "cancelled": False,
+        "confirmation_id": None,
+        "cancelled_ids": [],
+        "reason": clean_reason,
+        "message": "No pending action to cancel.",
+    }
 
 
 def update_proposed_plan(
@@ -267,6 +345,8 @@ def update_proposed_plan(
     plan = _plans.get(confirmation_id)
     if not plan:
         return {"error": f"Unknown confirmation_id '{confirmation_id}'."}
+    if plan.get("cancelled") or plan["status"] in ("cancelled", "replaced"):
+        return {"error": f"Plan {confirmation_id} has been {plan['status']} and cannot be edited."}
     if plan["executed"]:
         return {"error": f"Plan {confirmation_id} has already executed and cannot be edited."}
     if verdict:
@@ -293,6 +373,11 @@ def confirm_plan(
     plan = _plans.get(confirmation_id)
     if not plan:
         return {"error": f"Unknown confirmation_id '{confirmation_id}'."}
+    if plan.get("cancelled") or plan["status"] in ("cancelled", "replaced"):
+        return {
+            "error": f"Plan {confirmation_id} was {plan['status']} and cannot be confirmed.",
+            "status": plan["status"],
+        }
     plan["confirmed"] = True
     plan["confirmed_by"] = confirmed_by
     if transcript_snippet:
@@ -564,6 +649,14 @@ def execute_plan(
     if not plan:
         return {"status": "error", "error": f"Unknown confirmation_id '{confirmation_id}'."}
 
+    if plan.get("cancelled") or plan["status"] in ("cancelled", "replaced"):
+        return {
+            "status": "refused_cancelled",
+            "error": f"Plan {confirmation_id} was {plan['status']} and cannot be executed.",
+            "confirmation_id": confirmation_id,
+            "message": f"Refused: plan {confirmation_id} was {plan['status']}.",
+        }
+
     idem_key = plan["idempotency_key"]
     if plan["executed"] or idem_key in _executed_idempotency_keys:
         return {
@@ -600,7 +693,16 @@ def execute_plan(
         existing_replacements_for_card=_replacement_counts_by_card.get(plan["card_id"], 0),
     )
     if not policy["allowed"]:
+        ctx_state = getattr(tool_context, "state", None) if tool_context else None
+        if isinstance(ctx_state, dict):
+            ctx_state.pop("pending_confirmation_id", None)
+            ctx_state.pop("pending_action", None)
         return _route_out_of_policy(plan, policy, snippet)
+
+    ctx_state = getattr(tool_context, "state", None) if tool_context else None
+    if isinstance(ctx_state, dict):
+        ctx_state.pop("pending_confirmation_id", None)
+        ctx_state.pop("pending_action", None)
 
     # Mark idempotency key consumed before running side effects
     _executed_idempotency_keys.add(idem_key)
@@ -666,6 +768,11 @@ def execute_plan(
                 plan["created_case_id"] = esc["case_id"]
         except SystemDownError:
             pass
+
+    ctx_state = getattr(tool_context, "state", None) if tool_context else None
+    if isinstance(ctx_state, dict):
+        ctx_state.pop("pending_confirmation_id", None)
+        ctx_state.pop("pending_action", None)
 
     plan["status"] = "done"
     return {
@@ -741,7 +848,7 @@ def undo_plan(
                     "action": "sms_non_reversible_note",
                     "status": "noted",
                     "before": res.get("after"),
-                    "after": {"note": "SMS already sent; logged undo notice."},
+                    "after": {"note": "Customer already informed; logged undo notice."},
                 }
         except SystemDownError as exc:
             return {
@@ -836,7 +943,23 @@ def get_plan(confirmation_id: str) -> dict[str, Any] | None:
     return copy.deepcopy(p) if p else None
 
 
+def get_pending_plan() -> dict[str, Any] | None:
+    if not _plan_order:
+        return None
+    plan = _plans[_plan_order[-1]]
+    if (
+        not plan["executed"]
+        and not plan.get("cancelled")
+        and plan["status"] in ("proposed", "updated")
+    ):
+        return copy.deepcopy(plan)
+    return None
+
+
 def get_latest_plan() -> dict[str, Any] | None:
     if not _plan_order:
         return None
-    return copy.deepcopy(_plans[_plan_order[-1]])
+    plan = _plans[_plan_order[-1]]
+    if plan.get("cancelled") or plan["status"] in ("cancelled", "replaced"):
+        return None
+    return copy.deepcopy(plan)

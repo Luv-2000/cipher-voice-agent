@@ -29,7 +29,7 @@ _VERDICT_WORDS = {
 
 
 def get_top_alerts(limit: int = 5) -> dict[str, Any]:
-    """Read-only: return top open alerts in fixed priority queue order."""
+    """Read-only: return top open alerts in mixed demo queue order."""
     queue = get_alert_queue(status="open")
     capped = queue[: max(1, min(limit, 100))]
     return {

@@ -372,6 +372,16 @@ button { font-family: inherit; cursor: pointer; }
 .sev-pill.medium { background: var(--warn-soft); color: var(--warn-text); }
 .sev-pill.low { background: var(--surface-muted); color: var(--muted); }
 
+.status-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+.status-pill.done { background: var(--ok-soft); color: var(--ok-text); border: 1px solid var(--ok-border); }
+.status-pill.pending { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+.status-pill.warn { background: var(--warn-soft); color: var(--warn-text); border: 1px solid var(--warn-border-soft); }
+
 .alert-amt {
   font-size: 17px;
   font-weight: 700;
@@ -820,6 +830,11 @@ button { font-family: inherit; cursor: pointer; }
   padding: 8px 14px;
   font-size: 13px;
 }
+.rb-actions .btn-cancel {
+  margin-left: auto;
+  padding: 8px 14px;
+  font-size: 13px;
+}
 .rb-footer {
   display: flex;
   align-items: center;
@@ -929,6 +944,11 @@ button { font-family: inherit; cursor: pointer; }
   border-radius: 6px; padding: 6px 14px; font-size: 12.5px; font-weight: 600;
 }
 .btn-change:hover, .btn-undo-main:hover { background: var(--active-card); }
+.btn-cancel {
+  background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger-text);
+  border-radius: 6px; padding: 6px 14px; font-size: 12.5px; font-weight: 600;
+}
+.btn-cancel:hover { filter: brightness(0.96); }
 
 .change-row {
   display: flex; gap: 8px; flex-wrap: wrap; padding: 8px;

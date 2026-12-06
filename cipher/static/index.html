@@ -190,6 +190,7 @@
       <div class="rb-actions">
         <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
         <button class="btn-change hidden" id="btn-change-toggle" type="button">Change</button>
+        <button class="btn-cancel hidden" id="btn-cancel" type="button">Cancel</button>
       </div>
       <div class="change-row hidden" id="change-drawer">
         <select id="change-verdict">
@@ -202,7 +203,7 @@
         <button class="btn-navy-sm" id="btn-change-apply" type="button">Update</button>
       </div>
       <div class="rb-footer">
-        <span class="rb-prompt">Or say 'confirm' / tell me what to change.</span>
+        <span class="rb-prompt">Or say 'confirm', 'cancel', or tell me what to change.</span>
       </div>
     </div>
   </aside>
@@ -216,7 +217,6 @@
           <p class="modal-sub">Audit entries, Sophia approvals, manual queue, system outages &amp; demo reset</p>
         </div>
         <div class="modal-head-actions">
-          <button class="btn-outline-light" id="btn-reset" type="button">Reset Demo</button>
           <button class="btn-outline-light" id="btn-inspector-close" type="button">Close</button>
         </div>
       </div>
@@ -224,13 +224,11 @@
       <div class="modal-tabs" id="drawer-tabs">
         <button class="tab active" data-tab="audit" type="button">Audit Log <span id="tab-audit-count">0</span></button>
         <button class="tab" data-tab="approvals" type="button">Sophia Approvals &amp; Manual <span id="tab-pend-count">0</span></button>
-        <button class="tab" data-tab="systems" type="button">Outage Toggles</button>
       </div>
 
       <div class="modal-body">
         <div class="tab-pane" id="pane-audit"></div>
         <div class="tab-pane hidden" id="pane-approvals"></div>
-        <div class="tab-pane hidden" id="pane-systems"></div>
       </div>
     </div>
   </aside>

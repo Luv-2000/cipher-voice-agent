@@ -84,6 +84,102 @@ def _evaluate_rules(tx: dict, card_history: list[dict]) -> tuple[list[str], dict
     return rules, reasons
 
 
+def _alert_severity(alert: dict) -> str:
+    rules_count = len(alert["rules_fired"])
+    amt = float(alert["amount"])
+    if rules_count >= 3 or amt >= 100000:
+        return "High"
+    if rules_count == 2 or amt >= 25000:
+        return "Medium"
+    return "Low"
+
+
+def _alert_verdict(alert: dict) -> str:
+    reply = alert["customer_reply"]
+    rules = set(alert["rules_fired"])
+    if reply == "confirmed":
+        if len(rules) >= 3 or ("HIGH_RISK_MERCHANT" in rules and "COUNTRY_CHANGE" in rules):
+            return "risky_but_genuine"
+        return "false_alarm"
+    if reply == "denied":
+        return "stolen_card"
+    if len(rules) >= 3 or ("HIGH_AMOUNT" in rules and "HIGH_RISK_MERCHANT" in rules) or "VELOCITY" in rules:
+        return "stolen_card"
+    return "risky_but_genuine"
+
+
+def _order_demo_alerts(flagged_alerts: list[dict], rng: random.Random) -> list[dict]:
+    """Order alerts into a randomized, interleaved demo queue.
+
+    - Keeps CARD-10001 hero (240k, High, stolen_card) at position 0 (ALT-0001).
+    - Places risky_but_genuine (Medium) at position 1 (ALT-0002) and false_alarm (Low) at position 2 (ALT-0003).
+    - Mixes remaining alerts so consecutive items do not share the same verdict type (and vary severity),
+      while keeping special demo cards (CARD-10002..CARD-10006) inside the first 25 items.
+    """
+    hero_idx = next(
+        i for i, a in enumerate(flagged_alerts)
+        if a["card_id"] == "CARD-10001" and a["amount"] == 240000.0
+    )
+    pool = list(flagged_alerts)
+    hero = pool.pop(hero_idx)
+    rng.shuffle(pool)
+
+    ordered: list[dict] = [hero]
+    special_cards = {"CARD-10001", "CARD-10002", "CARD-10003", "CARD-10004", "CARD-10005", "CARD-10006", "CARD-10007"}
+    priority_cards = {"CARD-10002", "CARD-10003", "CARD-10004", "CARD-10005", "CARD-10006"}
+
+    def pop_best(score_fn) -> dict:
+        best_i = min(range(len(pool)), key=lambda idx: (score_fn(pool[idx]), idx))
+        return pool.pop(best_i)
+
+    # ALT-0002: risky_but_genuine (prefer Medium on a standard card)
+    ordered.append(
+        pop_best(
+            lambda a: (
+                0 if _alert_verdict(a) == "risky_but_genuine" else 10,
+                0 if _alert_severity(a) == "Medium" else (1 if _alert_severity(a) == "Low" else 2),
+                0 if a["card_id"] not in special_cards else 1,
+            )
+        )
+    )
+
+    # ALT-0003: false_alarm (prefer Low on a standard card)
+    ordered.append(
+        pop_best(
+            lambda a: (
+                0 if _alert_verdict(a) == "false_alarm" else 10,
+                0 if _alert_severity(a) == "Low" else (1 if _alert_severity(a) == "Medium" else 2),
+                0 if a["card_id"] not in special_cards else 1,
+            )
+        )
+    )
+
+    verdict_cycle = ("stolen_card", "risky_but_genuine", "false_alarm")
+    sev_cycle = ("High", "Medium", "Low")
+
+    while pool:
+        pos = len(ordered)
+        prev_v = _alert_verdict(ordered[-1])
+        prev_s = _alert_severity(ordered[-1])
+        target_v = verdict_cycle[pos % 3]
+        target_s = sev_cycle[pos % 3]
+        need_priority = 8 <= pos < 25
+
+        ordered.append(
+            pop_best(
+                lambda a, pv=prev_v, ps=prev_s, tv=target_v, ts=target_s, np=need_priority: (
+                    0 if _alert_verdict(a) != pv else 5,
+                    0 if _alert_verdict(a) == tv else 1,
+                    0 if (np and a["card_id"] in priority_cards) else 1,
+                    0 if _alert_severity(a) != ps else 3,
+                    0 if _alert_severity(a) == ts else 1,
+                )
+            )
+        )
+
+    return ordered
+
+
 def generate_dataset(output_dir: Path | None = None) -> dict[str, int]:
     """Generate ~100 flagged transactions plus 24h card histories into data/."""
     if output_dir is None:
@@ -118,7 +214,7 @@ def generate_dataset(output_dir: Path | None = None) -> dict[str, int]:
         if rules:
             reply = reply_override or rng.choices(
                 ["no_reply", "denied", "confirmed", "pending"],
-                weights=[0.35, 0.30, 0.20, 0.15],
+                weights=[0.30, 0.24, 0.32, 0.14],
                 k=1,
             )[0]
             flagged_alerts.append(
@@ -198,28 +294,35 @@ def generate_dataset(output_dir: Path | None = None) -> dict[str, int]:
         cursor_offset_min += rng.randint(2, 9)
 
         pattern = rng.choices(
-            ["high_amount", "risky_cat", "country_combo", "multi_high"],
-            weights=[0.35, 0.25, 0.25, 0.15],
+            ["low_risky_cat", "low_country", "med_high_amount", "med_country_combo", "high_amount_big", "multi_high"],
+            weights=[0.18, 0.16, 0.20, 0.20, 0.12, 0.14],
             k=1,
         )[0]
 
-        if pattern == "high_amount":
-            amt = round(rng.uniform(55000.0, 320000.0), 2)
-            cat = rng.choice(NORMAL_CATEGORIES)
-            ctry = "IN"
-            add_tx(card_id, amt, cat, ctry, tx_time)
-        elif pattern == "risky_cat":
-            amt = round(rng.uniform(1500.0, 48000.0), 2)
+        if pattern == "low_risky_cat":
+            amt = round(rng.uniform(1500.0, 24000.0), 2)
             cat = rng.choice(list(HIGH_RISK_CATEGORIES))
-            ctry = "IN"
-            add_tx(card_id, amt, cat, ctry, tx_time)
-        elif pattern == "country_combo":
-            # Ensure a prior IN tx within 30 minutes so COUNTRY_CHANGE fires
+            add_tx(card_id, amt, cat, "IN", tx_time)
+        elif pattern == "low_country":
             add_tx(card_id, round(rng.uniform(300.0, 2500.0), 2), "GROCERY", "IN", tx_time - timedelta(minutes=8))
-            amt = round(rng.uniform(12000.0, 180000.0), 2)
+            amt = round(rng.uniform(3500.0, 24000.0), 2)
+            cat = rng.choice(NORMAL_CATEGORIES)
+            ctry = rng.choice(FOREIGN_COUNTRIES)
+            add_tx(card_id, amt, cat, ctry, tx_time)
+        elif pattern == "med_high_amount":
+            amt = round(rng.uniform(52000.0, 98000.0), 2)
+            cat = rng.choice(NORMAL_CATEGORIES)
+            add_tx(card_id, amt, cat, "IN", tx_time)
+        elif pattern == "med_country_combo":
+            add_tx(card_id, round(rng.uniform(300.0, 2500.0), 2), "GROCERY", "IN", tx_time - timedelta(minutes=8))
+            amt = round(rng.uniform(26000.0, 95000.0), 2)
             cat = rng.choice(NORMAL_CATEGORIES + list(HIGH_RISK_CATEGORIES))
             ctry = rng.choice(FOREIGN_COUNTRIES)
             add_tx(card_id, amt, cat, ctry, tx_time)
+        elif pattern == "high_amount_big":
+            amt = round(rng.uniform(105000.0, 245000.0), 2)
+            cat = rng.choice(NORMAL_CATEGORIES)
+            add_tx(card_id, amt, cat, "IN", tx_time)
         else:
             add_tx(card_id, round(rng.uniform(400.0, 1500.0), 2), "FUEL", "IN", tx_time - timedelta(minutes=5))
             amt = round(rng.uniform(110000.0, 235000.0), 2)
@@ -230,10 +333,9 @@ def generate_dataset(output_dir: Path | None = None) -> dict[str, int]:
     # Trim if a multi-rule burst overshot 100
     flagged_alerts = flagged_alerts[:100]
 
-    # Queue order: number of rules fired (desc), then amount (desc)
-    flagged_alerts.sort(
-        key=lambda a: (-len(a["rules_fired"]), -a["amount"], a["timestamp"])
-    )
+    # Mixed demo queue order: preserve hero ALT-0001, then interleave verdict types
+    # and severities so no two consecutive alerts share the same verdict type.
+    flagged_alerts = _order_demo_alerts(flagged_alerts, rng)
     for idx, alert in enumerate(flagged_alerts, start=1):
         alert["alert_id"] = f"ALT-{idx:04d}"
 

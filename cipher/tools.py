@@ -8,18 +8,70 @@ from google.adk.tools import ToolContext
 
 from cipher.data_loader import get_alert
 from cipher.roles import executor, investigator, policy_guard
+from cipher.speech import spoken_card
+from cipher.systems import audit_log
 
 
 # --- Investigator (read-only) ---
 
-def tool_get_top_alerts(limit: int = 5) -> dict[str, Any]:
-    """Get the top open alerts in fixed priority queue order (rule count desc, amount desc)."""
-    return investigator.get_top_alerts(limit=limit)
+def tool_get_top_alerts(
+    limit: int = 5,
+    tool_context: ToolContext | None = None,
+) -> dict[str, Any]:
+    """Get the top open alerts in the active demo queue order."""
+    res = investigator.get_top_alerts(limit=limit)
+    ctx_state = getattr(tool_context, "state", None) if tool_context else None
+    if isinstance(ctx_state, dict):
+        ui_id = ctx_state.get("ui_selected_alert_id")
+        if ui_id:
+            alert = get_alert(ui_id)
+            if alert and alert.get("status") == "open":
+                res["selected_alert_id_in_ui"] = ui_id
+    return res
 
 
 def tool_investigate_alert(alert_id: str) -> dict[str, Any]:
     """Investigate an alert (read-only): returns alert, 24h card history, other open alerts, customer reply, and suggested verdict."""
     return investigator.investigate_alert(alert_id=alert_id)
+
+
+def tool_get_audit_log(limit: int = 5, card_id: str = "") -> dict[str, Any]:
+    """Read-only: return the last N audit log entries (optionally filtered by card_id) plus a short spoken summary."""
+    n = max(1, min(int(limit), 50))
+    all_entries = audit_log.get_entries(card_id=card_id or None)
+    recent = all_entries[-n:]
+    entries = [
+        {
+            "entry_id": e["entry_id"],
+            "when": e["when"],
+            "who": e["who"],
+            "approver": e["approver"],
+            "system": e["system"],
+            "action": e["action"],
+            "card_id": e["card_id"],
+            "why": e["why"],
+        }
+        for e in recent
+    ]
+    if not entries:
+        spoken_summary = (
+            f"No actions have been recorded yet for {spoken_card(card_id)}."
+            if card_id
+            else "No actions have been recorded in the audit log yet."
+        )
+    else:
+        parts = []
+        for e in entries:
+            action_words = str(e["action"]).replace("_", " ")
+            card_part = f" on {spoken_card(e['card_id'])}" if e["card_id"] else ""
+            parts.append(f"{e['who']} did {action_words}{card_part}")
+        spoken_summary = f"Last {len(entries)} actions: " + "; ".join(parts) + "."
+    return {
+        "total_count": len(all_entries),
+        "count": len(entries),
+        "entries": entries,
+        "spoken_summary": spoken_summary,
+    }
 
 
 # --- Policy Guard (read-only check) ---
@@ -66,6 +118,17 @@ def tool_update_proposed_plan(
     )
 
 
+def cancel_pending_action(
+    reason: str = "",
+    tool_context: ToolContext | None = None,
+) -> dict[str, Any]:
+    """Call this when the analyst declines, changes their mind, says wait, or asks to investigate or do something else instead of confirming a proposed change."""
+    return executor.cancel_pending_action(
+        reason=reason,
+        tool_context=tool_context,
+    )
+
+
 def tool_execute_plan(
     confirmation_id: str,
     tool_context: ToolContext,
@@ -104,11 +167,12 @@ def tool_get_manual_queue() -> dict[str, Any]:
     return {"count": len(items), "manual_queue": items}
 
 
-INVESTIGATOR_TOOLS = [tool_get_top_alerts, tool_investigate_alert]
+INVESTIGATOR_TOOLS = [tool_get_top_alerts, tool_investigate_alert, tool_get_audit_log]
 POLICY_GUARD_TOOLS = [tool_check_policy_for_alert]
 EXECUTOR_TOOLS = [
     tool_propose_plan,
     tool_update_proposed_plan,
+    cancel_pending_action,
     tool_execute_plan,
     tool_undo_last_action,
     tool_list_pending_approvals,

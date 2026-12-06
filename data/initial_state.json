@@ -10,7 +10,7 @@
       "case_id": "CASE-0001",
       "card_id": "CARD-10004",
       "linked_alerts": [
-        "ALT-0030"
+        "ALT-0019"
       ],
       "summary": "Prior suspicious foreign activity under review for CARD-10004.",
       "assigned_to": "Sophia",

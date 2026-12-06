@@ -43,16 +43,30 @@ def test_generated_dataset_shape_and_determinism(tmp_path: Path) -> None:
 
 
 def test_queue_sort_order_and_card_history() -> None:
+    from cipher.roles.investigator import _suggest_verdict
+
     reload_data()
     queue = get_alert_queue()
     assert len(queue) == 100
 
-    # Strict sort: rule count descending, then amount descending
-    for prev, curr in zip(queue, queue[1:]):
-        assert (len(prev["rules_fired"]), prev["amount"]) >= (
-            len(curr["rules_fired"]),
-            curr["amount"],
-        )
+    def _sev(a: dict) -> str:
+        r = len(a["rules_fired"])
+        amt = float(a["amount"])
+        if r >= 3 or amt >= 100000:
+            return "High"
+        if r == 2 or amt >= 25000:
+            return "Medium"
+        return "Low"
+
+    # Mixed demo queue: first 3 alerts cover all 3 verdict cases and all 3 severities
+    top_35 = queue[:35]
+    top3_verdicts = [_suggest_verdict(a, 0)[0] for a in queue[:3]]
+    assert set(top3_verdicts) == {"stolen_card", "risky_but_genuine", "false_alarm"}
+    assert {_sev(a) for a in top_35} == {"High", "Medium", "Low"}
+
+    # No two consecutive alerts in the demo queue slice share the same suggested verdict type
+    for prev, curr in zip(top_35, top_35[1:]):
+        assert _suggest_verdict(prev, 0)[0] != _suggest_verdict(curr, 0)[0]
 
     # Top hero alert CARD-10001 has 24h history and other open alerts
     top = queue[0]

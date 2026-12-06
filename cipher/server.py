@@ -82,6 +82,11 @@ class ChangeRequest(BaseModel):
     reason: str | None = None
 
 
+class CancelRequest(BaseModel):
+    confirmation_id: str | None = None
+    reason: str = "Cancelled via console"
+
+
 class UndoRequest(BaseModel):
     confirmation_id: str | None = None
     transcript_snippet: str = "Undo via console button"
@@ -137,10 +142,10 @@ def build_state_snapshot() -> dict[str, Any]:
     }
 
 
-async def _broadcast_state() -> None:
+async def _broadcast_event(event: dict[str, Any]) -> None:
     if not _ws_clients:
         return
-    payload = json.dumps({"type": "state", "state": build_state_snapshot()})
+    payload = json.dumps(event)
     stale: list[WebSocket] = []
     for ws in list(_ws_clients):
         try:
@@ -149,6 +154,10 @@ async def _broadcast_state() -> None:
             stale.append(ws)
     for ws in stale:
         _ws_clients.discard(ws)
+
+
+async def _broadcast_state() -> None:
+    await _broadcast_event({"type": "state", "state": build_state_snapshot()})
 
 
 
@@ -221,7 +230,8 @@ async def api_confirm(req: ConfirmRequest) -> dict[str, Any]:
             confirmed_by="John",
         )
         if "error" in conf:
-            raise HTTPException(status_code=404, detail=conf["error"])
+            code = 404 if "unknown" in str(conf["error"]).lower() else 400
+            raise HTTPException(status_code=code, detail=conf["error"])
         return executor.execute_plan(
             confirmation_id=req.confirmation_id,
             transcript_snippet=req.transcript_snippet,
@@ -229,6 +239,21 @@ async def api_confirm(req: ConfirmRequest) -> dict[str, Any]:
         )
 
     return await _timed_action("execute", "result", _confirm_and_run)
+
+
+@app.post("/api/cancel")
+async def api_cancel(req: CancelRequest) -> dict[str, Any]:
+    res = executor.cancel_pending_action(reason=req.reason)
+    await _broadcast_event(
+        {
+            "type": "cancelled",
+            "confirmation_id": res.get("confirmation_id") or req.confirmation_id,
+            "reason": res.get("reason", req.reason),
+            "message": res.get("message", "Pending action cancelled."),
+        }
+    )
+    await _broadcast_state()
+    return {"result": res, "state": build_state_snapshot()}
 
 
 @app.post("/api/change")
@@ -353,7 +378,7 @@ async def ws_voice(websocket: WebSocket) -> None:
         tool_decls = [FunctionTool(fn)._get_declaration() for fn in agent.tools]
         tool_map = {fn.__name__: fn for fn in agent.tools}
         session_id = f"live-{uuid.uuid4().hex[:10]}"
-        live_ctx = SimpleNamespace(invocation_id=session_id, session=None)
+        live_ctx = SimpleNamespace(invocation_id=session_id, session=None, state={})
 
         vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE").strip().upper() == "TRUE"
         if vertex:
@@ -415,10 +440,28 @@ async def ws_voice(websocket: WebSocket) -> None:
                                 if fc.name == "tool_investigate_alert" and isinstance(res, dict):
                                     if "error" not in res:
                                         _active_investigation = copy.deepcopy(res)
-                                if fc.name in ("tool_propose_plan", "tool_update_proposed_plan") and isinstance(res, dict):
+                                if fc.name == "tool_propose_plan" and isinstance(res, dict):
+                                    cid = res.get("confirmation_id")
+                                    pending_readback_cids.clear()
+                                    if cid:
+                                        pending_readback_cids.append(cid)
+                                elif fc.name == "tool_update_proposed_plan" and isinstance(res, dict):
                                     cid = res.get("confirmation_id")
                                     if cid and cid not in pending_readback_cids:
                                         pending_readback_cids.append(cid)
+                                elif fc.name == "cancel_pending_action" and isinstance(res, dict):
+                                    pending_readback_cids.clear()
+                                    await send_json(
+                                        {
+                                            "type": "cancelled",
+                                            "confirmation_id": res.get("confirmation_id"),
+                                            "reason": res.get("reason", ""),
+                                            "message": res.get("message", "Pending action cancelled."),
+                                        }
+                                    )
+                                elif fc.name == "tool_execute_plan" and isinstance(res, dict):
+                                    if res.get("status") in ("done", "pending_approval", "partial_manual_queue"):
+                                        pending_readback_cids.clear()
                                 responses.append(
                                     types.FunctionResponse(
                                         id=fc.id,
@@ -549,7 +592,14 @@ async def ws_voice(websocket: WebSocket) -> None:
                         turn_start_perf = time.perf_counter()
                         recorded_turn_latency = False
                         await session.send_realtime_input(audio_stream_end=True)
+                    elif mtype == "select_alert":
+                        selected_id = (msg.get("alert_id") or "").strip()
+                        if selected_id:
+                            live_ctx.state["ui_selected_alert_id"] = selected_id
                     elif mtype == "text":
+                        selected_id = (msg.get("selected_alert_id") or "").strip()
+                        if selected_id:
+                            live_ctx.state["ui_selected_alert_id"] = selected_id
                         text = (msg.get("text") or "").strip()
                         if text:
                             executor.record_live_user_turn(text)
@@ -565,6 +615,45 @@ async def ws_voice(websocket: WebSocket) -> None:
                                 ),
                                 turn_complete=True,
                             )
+                    elif mtype == "cancel":
+                        reason = (msg.get("reason") or "Cancelled via console").strip()
+                        res = executor.cancel_pending_action(reason=reason, tool_context=live_ctx)
+                        pending_readback_cids.clear()
+                        await send_json(
+                            {
+                                "type": "cancelled",
+                                "confirmation_id": res.get("confirmation_id") or msg.get("confirmation_id"),
+                                "reason": reason,
+                                "message": res.get("message", "Pending action cancelled."),
+                            }
+                        )
+                        await send_json({"type": "state", "state": build_state_snapshot()})
+                        await session.send_client_content(
+                            turns=types.Content(
+                                role="user",
+                                parts=[
+                                    types.Part.from_text(
+                                        text="[System notice: The analyst cancelled the pending confirmation via the console UI. Do not execute it. Acknowledge briefly and ask what they would like to do next.]"
+                                    )
+                                ],
+                            ),
+                            turn_complete=True,
+                        )
+                    elif mtype == "client_cancel":
+                        reason = (msg.get("reason") or "Cancelled via console").strip()
+                        executor.cancel_pending_action(reason=reason, tool_context=live_ctx)
+                        pending_readback_cids.clear()
+                        await session.send_client_content(
+                            turns=types.Content(
+                                role="user",
+                                parts=[
+                                    types.Part.from_text(
+                                        text="[System notice: The analyst cancelled the pending confirmation via the console UI. Do not execute it. Acknowledge briefly and ask what they would like to do next.]"
+                                    )
+                                ],
+                            ),
+                            turn_complete=True,
+                        )
                     elif mtype == "ping":
                         await send_json({"type": "pong"})
 

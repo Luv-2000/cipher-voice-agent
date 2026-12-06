@@ -25,15 +25,16 @@ def test_console_serves_html_and_health() -> None:
     assert "Cipher" in res_html.text
     assert "John, Analyst" in res_html.text
     assert "All data is synthetic. Systems are simulated." in res_html.text
-    assert "/static/styles.css?v=4" in res_html.text
-    assert "/static/app.js?v=4" in res_html.text
+    assert 'id="btn-cancel"' in res_html.text
+    assert "/static/styles.css?v=5" in res_html.text
+    assert "/static/app.js?v=5" in res_html.text
     assert "no-store" in res_html.headers.get("cache-control", "").lower()
 
-    res_js = client.get("/static/app.js?v=4")
+    res_js = client.get("/static/app.js?v=5")
     assert res_js.status_code == 200
     assert "no-store" in res_js.headers.get("cache-control", "").lower()
 
-    res_css = client.get("/static/styles.css?v=4")
+    res_css = client.get("/static/styles.css?v=5")
     assert res_css.status_code == 200
     assert "no-store" in res_css.headers.get("cache-control", "").lower()
 
@@ -278,5 +279,217 @@ def test_ws_voice_passes_female_indian_speech_config(monkeypatch: pytest.MonkeyP
     override = build_speech_config()
     assert override.language_code == "hi-IN"
     assert override.voice_config.prebuilt_voice_config.voice_name == "Aoede"
+
+
+def test_cancel_endpoint_and_reject_confirm_after_cancel_or_replace() -> None:
+    client = TestClient(app)
+
+    # 1. Propose action A, then cancel via /api/cancel
+    prop_a = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "stolen_card"})
+    assert prop_a.status_code == 200
+    cid_a = prop_a.json()["plan"]["confirmation_id"]
+
+    cancelled = client.post("/api/cancel", json={"confirmation_id": cid_a, "reason": "Cancelled via Cancel button"})
+    assert cancelled.status_code == 200
+    body = cancelled.json()
+    assert body["result"]["status"] == "cancelled"
+    assert body["result"]["cancelled"] is True
+    assert body["state"]["latest_plan"] is None
+    assert body["state"]["audit_log"] == []
+
+    # Confirming cancelled action A must fail with 400 and write nothing
+    stale_confirm = client.post("/api/confirm", json={"confirmation_id": cid_a})
+    assert stale_confirm.status_code == 400
+    assert client.get("/api/state").json()["audit_log"] == []
+
+    # 2. Propose action B, then propose action C without confirming B -> B is replaced
+    cid_b = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "stolen_card"}).json()["plan"]["confirmation_id"]
+    cid_c = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "false_alarm"}).json()["plan"]["confirmation_id"]
+    assert client.post("/api/confirm", json={"confirmation_id": cid_b}).status_code == 400
+
+    ok_c = client.post("/api/confirm", json={"confirmation_id": cid_c})
+    assert ok_c.status_code == 200
+    assert ok_c.json()["result"]["status"] == "done"
+    assert ok_c.json()["result"]["verdict"] == "false_alarm"
+
+
+def test_ws_voice_cancel_tool_emits_cancelled_event_and_client_cancel_notifies_session(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+    from types import SimpleNamespace
+    import cipher.server as srv
+
+    client = TestClient(app)
+    sent_client_contents: list = []
+
+    # First: test agent calling cancel_pending_action emits `cancelled` event on WS
+    prop = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "stolen_card"}).json()
+    cid = prop["plan"]["confirmation_id"]
+
+    class FakeToolSession:
+        def __init__(self, messages):
+            self._messages = list(messages)
+
+        async def receive(self):
+            for m in self._messages:
+                yield m
+            await asyncio.sleep(0.05)
+
+        async def send_tool_response(self, function_responses):
+            return None
+
+        async def send_client_content(self, **kwargs):
+            sent_client_contents.append(kwargs)
+
+    tool_call_msg = SimpleNamespace(
+        tool_call=SimpleNamespace(
+            function_calls=[
+                SimpleNamespace(id="fc-1", name="cancel_pending_action", args={"reason": "no, let me investigate again"})
+            ]
+        ),
+        server_content=None,
+    )
+
+    class FakeConnectCtx:
+        def __init__(self, session):
+            self._session = session
+
+        async def __aenter__(self):
+            return self._session
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    fake_session = FakeToolSession([tool_call_msg])
+
+    class FakeGenaiClient:
+        def __init__(self, **kwargs):
+            self.aio = SimpleNamespace(live=SimpleNamespace(connect=lambda **kw: FakeConnectCtx(fake_session)))
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+    monkeypatch.setattr(srv.genai, "Client", FakeGenaiClient)
+
+    with client.websocket_connect("/ws/voice") as ws:
+        assert ws.receive_json()["type"] == "state"
+        assert ws.receive_json()["type"] == "tool_event"  # call
+        ev_cancelled = ws.receive_json()
+        assert ev_cancelled["type"] == "cancelled"
+        assert ev_cancelled["confirmation_id"] == cid
+        assert ws.receive_json()["type"] == "tool_event"  # response
+        ev_state = ws.receive_json()
+        assert ev_state["type"] == "state"
+        assert ev_state["state"]["latest_plan"] is None
+
+    # Confirming cancelled cid afterwards fails
+    assert client.post("/api/confirm", json={"confirmation_id": cid}).status_code == 400
+
+    # Second: test client_cancel over WS notifies the live session
+    prop2 = client.post("/api/propose", json={"alert_id": "ALT-0001", "verdict": "stolen_card"}).json()
+    cid2 = prop2["plan"]["confirmation_id"]
+
+    class IdleSession:
+        async def receive(self):
+            await asyncio.sleep(0.2)
+            if False:
+                yield None
+
+        async def send_client_content(self, **kwargs):
+            sent_client_contents.append(kwargs)
+
+    idle_session = IdleSession()
+
+    class FakeGenaiClient2:
+        def __init__(self, **kwargs):
+            self.aio = SimpleNamespace(live=SimpleNamespace(connect=lambda **kw: FakeConnectCtx(idle_session)))
+
+    monkeypatch.setattr(srv.genai, "Client", FakeGenaiClient2)
+    with client.websocket_connect("/ws/voice") as ws:
+        assert ws.receive_json()["type"] == "state"
+        ws.send_json({"type": "client_cancel", "confirmation_id": cid2, "reason": "Esc key"})
+        import time as _t
+        for _ in range(20):
+            if sent_client_contents:
+                break
+            _t.sleep(0.02)
+
+    assert len(sent_client_contents) == 1
+    assert "cancelled" in sent_client_contents[0]["turns"].parts[0].text.lower()
+    assert executor.get_pending_plan() is None
+
+
+def test_tool_get_top_alerts_respects_open_ui_selected_alert_only() -> None:
+    from types import SimpleNamespace
+    from cipher.data_loader import set_alert_status
+    from cipher.tools import tool_get_top_alerts
+
+    ctx = SimpleNamespace(state={"ui_selected_alert_id": "ALT-0003"})
+    top = tool_get_top_alerts(limit=5, tool_context=ctx)
+    assert top["selected_alert_id_in_ui"] == "ALT-0003"
+
+    # Once ALT-0003 is no longer open, it must not be suggested as selected_alert_id_in_ui
+    set_alert_status("ALT-0003", "contained", "done")
+    top_after = tool_get_top_alerts(limit=5, tool_context=ctx)
+    assert "selected_alert_id_in_ui" not in top_after
+
+
+def test_ws_voice_select_alert_updates_live_context_for_top_alerts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+    from types import SimpleNamespace
+    import cipher.server as srv
+
+    tool_results: list[dict] = []
+
+    class FakeSelectSession:
+        def __init__(self):
+            self._step = 0
+
+        async def receive(self):
+            await asyncio.sleep(0.05)
+            yield SimpleNamespace(
+                tool_call=SimpleNamespace(
+                    function_calls=[
+                        SimpleNamespace(id="fc-top", name="tool_get_top_alerts", args={"limit": 3})
+                    ]
+                ),
+                server_content=None,
+            )
+            await asyncio.sleep(0.05)
+
+        async def send_tool_response(self, function_responses):
+            for fr in function_responses:
+                tool_results.append(fr.response)
+
+    fake_session = FakeSelectSession()
+
+    class FakeConnectCtx:
+        async def __aenter__(self):
+            return fake_session
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+    class FakeGenaiClient:
+        def __init__(self, **kwargs):
+            self.aio = SimpleNamespace(live=SimpleNamespace(connect=lambda **kw: FakeConnectCtx()))
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-key")
+    monkeypatch.setenv("GOOGLE_GENAI_USE_VERTEXAI", "FALSE")
+    monkeypatch.setattr(srv.genai, "Client", FakeGenaiClient)
+
+    client = TestClient(app)
+    with client.websocket_connect("/ws/voice") as ws:
+        assert ws.receive_json()["type"] == "state"
+        ws.send_json({"type": "select_alert", "alert_id": "ALT-0002"})
+        assert ws.receive_json()["type"] == "tool_event"  # call
+        assert ws.receive_json()["type"] == "tool_event"  # response
+        assert ws.receive_json()["type"] == "state"
+
+    assert len(tool_results) == 1
+    assert tool_results[0].get("selected_alert_id_in_ui") == "ALT-0002"
+
 
 

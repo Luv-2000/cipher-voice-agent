@@ -215,10 +215,98 @@ def test_case_summary_template_fallback_and_adk_agent_loads() -> None:
     meta = write_case_summary_with_meta("ALT-0001")
     assert "CARD-10001" in meta["summary"]
     assert root_agent.name == "cipher_agent"
-    assert len(root_agent.tools) == 9
+    assert len(root_agent.tools) == 11
+    tool_names = [t.__name__ for t in root_agent.tools]
+    assert "cancel_pending_action" in tool_names
+    assert "tool_get_audit_log" in tool_names
     sc = root_agent.generate_content_config.speech_config
     assert sc.language_code == "en-IN"
     assert sc.voice_config.prebuilt_voice_config.voice_name == "Zephyr"
     assert "female voice" in root_agent.instruction
     assert "Indian accent" in root_agent.instruction
     assert "NEVER switch or mix languages mid-reply" in root_agent.instruction
+    assert "cancel_pending_action" in root_agent.instruction
+
+
+def test_cancel_pending_action_clears_state_and_rejects_stale_confirm() -> None:
+    from cipher.tools import cancel_pending_action
+
+    fake_ctx = SimpleNamespace(invocation_id="inv-cancel", session=None, state={})
+    plan = executor.propose_plan("ALT-0001", "stolen_card", tool_context=fake_ctx)
+    cid = plan["confirmation_id"]
+    assert fake_ctx.state["pending_confirmation_id"] == cid
+    assert executor.get_pending_plan()["confirmation_id"] == cid
+
+    cancelled = cancel_pending_action(reason="no, let me investigate again", tool_context=fake_ctx)
+    assert cancelled["status"] == "cancelled"
+    assert cancelled["cancelled"] is True
+    assert cancelled["confirmation_id"] == cid
+    assert "pending_confirmation_id" not in fake_ctx.state
+    assert "pending_action" not in fake_ctx.state
+    assert executor.get_pending_plan() is None
+    assert executor.get_latest_plan() is None
+    assert audit_log.get_entries() == []
+    assert card_system.get_card_status("CARD-10001")["status"] == "active"
+
+    # Re-investigating works with zero writes
+    inv = investigator.investigate_alert("ALT-0001")
+    assert inv["alert"]["alert_id"] == "ALT-0001"
+    assert audit_log.get_entries() == []
+
+    # Trying to confirm or execute the cancelled plan does nothing
+    conf_res = executor.confirm_plan(cid)
+    assert "error" in conf_res
+    exec_res = executor.execute_plan(cid, tool_context=fake_ctx)
+    assert exec_res["status"] == "refused_cancelled"
+    assert audit_log.get_entries() == []
+    assert card_system.get_card_status("CARD-10001")["status"] == "active"
+
+
+def test_new_proposal_replaces_stale_pending_action() -> None:
+    fake_ctx = SimpleNamespace(invocation_id="inv-replace", session=None, state={})
+    plan_a = executor.propose_plan("ALT-0001", "stolen_card", tool_context=fake_ctx)
+    cid_a = plan_a["confirmation_id"]
+
+    plan_b = executor.propose_plan("ALT-0001", "false_alarm", reason="Customer verified", tool_context=fake_ctx)
+    cid_b = plan_b["confirmation_id"]
+    assert cid_b != cid_a
+
+    stored_a = executor.get_plan(cid_a)
+    assert stored_a is not None
+    assert stored_a["cancelled"] is True
+    assert stored_a["status"] == "replaced"
+
+    assert executor.get_pending_plan()["confirmation_id"] == cid_b
+    assert fake_ctx.state["pending_confirmation_id"] == cid_b
+
+    # Confirming/executing stale action A is rejected
+    assert "error" in executor.confirm_plan(cid_a)
+    assert executor.execute_plan(cid_a)["status"] == "refused_cancelled"
+
+    # Confirming action B executes only B
+    executor.confirm_plan(cid_b, transcript_snippet="confirm")
+    res_b = executor.execute_plan(cid_b)
+    assert res_b["status"] == "done"
+    assert res_b["verdict"] == "false_alarm"
+
+
+def test_tool_get_audit_log_returns_last_n_entries_and_summary() -> None:
+    from cipher.tools import tool_get_audit_log
+
+    empty = tool_get_audit_log(limit=5)
+    assert empty["count"] == 0
+    assert empty["entries"] == []
+    assert "No actions" in empty["spoken_summary"]
+
+    plan = executor.propose_plan("ALT-0001", "stolen_card", reason="Confirmed fraud")
+    executor.confirm_plan(plan["confirmation_id"], transcript_snippet="confirm")
+    assert executor.execute_plan(plan["confirmation_id"])["status"] == "done"
+
+    res = tool_get_audit_log(limit=3, card_id="CARD-10001")
+    assert res["count"] == 3
+    assert res["total_count"] == 7
+    assert "spoken_summary" in res and res["spoken_summary"]
+    expected_keys = {"entry_id", "when", "who", "approver", "system", "action", "card_id", "why"}
+    for entry in res["entries"]:
+        assert set(entry.keys()) == expected_keys
+        assert entry["card_id"] == "CARD-10001"
