@@ -65,7 +65,7 @@
               <div class="orb-ring"></div>
               <button class="orb-core" id="btn-mic" type="button" title="Tap to start or mute voice">
                 <span class="orb-icon" id="orb-icon">
-                  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+                  <svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor">
                     <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/>
                   </svg>
                 </span>
@@ -78,7 +78,19 @@
           <div class="agent-state-label" id="agent-state-label">Tap the mic to talk with Cipher</div>
         </div>
 
-        <!-- Ephemeral Active Alert & Read-Back Echo -->
+        <!-- Live Captions -->
+        <div class="live-captions" id="live-captions" aria-live="polite">
+          <div class="caption-line caption-you">
+            <span class="caption-speaker">You:</span>
+            <span class="caption-text" id="caption-you"></span>
+          </div>
+          <div class="caption-line caption-cipher">
+            <span class="caption-speaker">Cipher:</span>
+            <span class="caption-text" id="caption-cipher"></span>
+          </div>
+        </div>
+
+        <!-- Ephemeral Active Alert Echo (Investigation Stage) -->
         <div class="context-echo-bar hidden" id="context-card">
           <div class="echo-left">
             <span class="echo-card-id" id="echo-card">CARD-10001</span>
@@ -89,19 +101,34 @@
           <div class="echo-meta" id="context-meta"></div>
         </div>
 
-        <!-- Live Conversation Bubbles -->
+        <!-- Read-Back Card (Pending Plan) -->
+        <div class="readback-card hidden" id="readback-card">
+          <div class="rb-header">
+            <div class="rb-card-amt">
+              <span class="rb-card-id" id="rb-card-id">CARD-10001</span>
+              <span class="rb-sep">·</span>
+              <span class="rb-amount" id="rb-amount">₹0</span>
+            </div>
+            <div class="rb-meta">
+              <span>Verdict: <strong id="rb-verdict"></strong></span>
+              <span class="rb-meta-sep">·</span>
+              <span>Assigned to: <strong id="rb-assignee"></strong></span>
+            </div>
+          </div>
+          <ol class="rb-steps" id="rb-steps"></ol>
+          <div class="rb-sophia-warn hidden" id="rb-sophia-warn"></div>
+          <div class="rb-footer">
+            <span class="rb-prompt">Say 'confirm' or correct me</span>
+            <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
+          </div>
+        </div>
+
+        <!-- Conversation History Feed -->
         <div class="conversation" id="transcript-feed">
           <div class="msg system">
             <div class="msg-body">
               Tap the mic or click an alert on the left. Cipher investigates, reads back the exact Card ID &amp; INR amount, and acts only after you say <strong>"confirm"</strong>.
             </div>
-          </div>
-        </div>
-
-        <!-- Confirm Fallback -->
-        <div class="hero-controls">
-          <div class="action-row">
-            <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
           </div>
         </div>
 

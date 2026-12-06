@@ -11,11 +11,20 @@
     btnMic: document.getElementById("btn-mic"),
     orbIcon: document.getElementById("orb-icon"),
     agentStateLabel: document.getElementById("agent-state-label"),
+    captionYou: document.getElementById("caption-you"),
+    captionCipher: document.getElementById("caption-cipher"),
     contextCard: document.getElementById("context-card"),
     echoCard: document.getElementById("echo-card"),
     echoAmount: document.getElementById("echo-amount"),
     echoConf: document.getElementById("echo-conf"),
     contextMeta: document.getElementById("context-meta"),
+    readbackCard: document.getElementById("readback-card"),
+    rbCardId: document.getElementById("rb-card-id"),
+    rbAmount: document.getElementById("rb-amount"),
+    rbVerdict: document.getElementById("rb-verdict"),
+    rbAssignee: document.getElementById("rb-assignee"),
+    rbSteps: document.getElementById("rb-steps"),
+    rbSophiaWarn: document.getElementById("rb-sophia-warn"),
     stepStrip: document.getElementById("step-strip"),
     btnConfirm: document.getElementById("btn-confirm"),
     btnTimelineUndo: document.getElementById("btn-timeline-undo"),
@@ -50,12 +59,32 @@
   let playbackEndPerf = 0;
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
+  let captionTurnDone = false;
+  let cipherSpokeInTurn = false;
 
-  const MIC_SVG = `<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
-  const MUTE_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
+  const MIC_SVG = `<svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
+  const MUTE_SVG = `<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
 
   const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const fmtInr = (amt) => `₹${Number(amt || 0).toLocaleString("en-IN")}`;
+
+  function clearCaptions() {
+    els.captionYou.textContent = "";
+    els.captionCipher.textContent = "";
+    cipherSpokeInTurn = false;
+    captionTurnDone = false;
+  }
+
+  function updateCaption(who, text) {
+    if (who === "you") {
+      if (captionTurnDone || cipherSpokeInTurn) clearCaptions();
+      els.captionYou.textContent = (els.captionYou.textContent || "") + text;
+    } else if (who === "cipher") {
+      if (captionTurnDone) clearCaptions();
+      cipherSpokeInTurn = true;
+      els.captionCipher.textContent = (els.captionCipher.textContent || "") + text;
+    }
+  }
 
   function setOrb(orbState, label) {
     els.orbWrap.dataset.state = orbState;
@@ -197,10 +226,38 @@
     const plan = next.latest_plan;
     const activeId = inv?.alert?.alert_id || plan?.alert_id;
     const hasContext = Boolean((inv && inv.alert) || plan);
-    els.contextCard.classList.toggle("hidden", !hasContext);
+    const isPlanPending = Boolean(
+      plan && !plan.executed && !plan.undone && (plan.status === "proposed" || plan.status === "updated")
+    );
+
+    els.readbackCard.classList.toggle("hidden", !isPlanPending);
+    els.contextCard.classList.toggle("hidden", !hasContext || isPlanPending);
+    els.btnConfirm.classList.toggle("hidden", !isPlanPending);
 
     const canUndo = Boolean(plan && plan.executed && !plan.undone);
-    if (hasContext) {
+    if (isPlanPending) {
+      els.rbCardId.textContent = plan.card_id || next.echo_card_id || "—";
+      els.rbAmount.textContent = plan.amount != null
+        ? `${fmtInr(plan.amount)} (INR)`
+        : (plan.echo_amount || next.echo_amount || "—");
+      els.rbVerdict.textContent = plan.verdict || "—";
+      els.rbAssignee.textContent = plan.assignee || "Sophia";
+      const rbSteps = plan.steps || [];
+      els.rbSteps.innerHTML = rbSteps
+        .map((s) => `<li>${esc(s.label || stepLabel(s.step, plan.assignee))}</li>`)
+        .join("");
+
+      const needsSophia = Boolean(plan.requires_sophia_approval);
+      const reasons = (plan.policy && plan.policy.reasons) || plan.policy_reasons || [];
+      els.rbSophiaWarn.classList.toggle("hidden", !needsSophia);
+      if (needsSophia) {
+        const reasonText = reasons.length ? ` — ${reasons.join("; ")}` : "";
+        els.rbSophiaWarn.innerHTML = `<strong>Needs Sophia's approval</strong>${esc(reasonText)}`;
+      } else {
+        els.rbSophiaWarn.innerHTML = "";
+      }
+      setOrb("confirm", 'Awaiting "confirm" (or say a change)');
+    } else if (hasContext) {
       els.echoCard.textContent = next.echo_card_id || "—";
       els.echoAmount.textContent = inv?.alert?.amount != null ? fmtInr(inv.alert.amount) : (next.echo_amount || "—");
       els.echoConf.textContent = plan?.confirmation_id || "";
@@ -212,15 +269,13 @@
         els.contextMeta.innerHTML = `<strong>${esc(inv.alert.alert_id)}</strong> (${esc(inv.card_status)} card) · ${inv.history_24h_count} tx in 24h · Reply: <strong>${esc(inv.customer_reply)}</strong> · Suggested: <strong>${esc(inv.suggested_verdict)}</strong>`;
       }
 
-      const canConfirm = Boolean(plan && !plan.executed && (plan.status === "proposed" || plan.status === "updated"));
-      els.btnConfirm.classList.toggle("hidden", !canConfirm);
-      if (canConfirm) {
-        setOrb("confirm", 'Awaiting "confirm" (or say a change)');
-      } else if (micActive) {
+      if (micActive) {
         setOrb("listening", "Listening — speak naturally");
+      } else if (els.orbWrap.dataset.state === "confirm") {
+        setOrb("idle", "Tap the mic to talk with Cipher");
       }
-    } else {
-      els.btnConfirm.classList.add("hidden");
+    } else if (!micActive && els.orbWrap.dataset.state === "confirm") {
+      setOrb("idle", "Tap the mic to talk with Cipher");
     }
 
     renderTimeline(plan, canUndo);
@@ -440,8 +495,10 @@
           setOrb("speaking", "Cipher is speaking...");
           playPcm24k(msg.data, msg.mime_type);
         } else if (msg.type === "input_transcript") {
+          updateCaption("you", msg.text || "");
           activeUserMsgEl = updateStreamingMessage(activeUserMsgEl, "user", "Analyst", msg.text, msg.finished);
         } else if (msg.type === "output_transcript") {
+          updateCaption("cipher", msg.text || "");
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
           const detail = msg.detail ? ` (${msg.detail})` : "";
@@ -453,6 +510,7 @@
         } else if (msg.type === "turn_complete") {
           activeAgentMsgEl = null;
           activeUserMsgEl = null;
+          captionTurnDone = true;
           const awaiting = state?.latest_plan && !state.latest_plan.executed && ["proposed", "updated"].includes(state.latest_plan.status);
           if (awaiting) setOrb("confirm", 'Awaiting "confirm" (or say a change)');
           else setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher");
@@ -506,6 +564,8 @@
   async function sendTextTurn(text) {
     const clean = (text || "").trim();
     if (!clean) return;
+    clearCaptions();
+    updateCaption("you", clean);
     appendMessage("user", "Analyst", clean);
     try {
       const socket = await ensureSocket();
@@ -561,6 +621,7 @@
 
   els.btnReset.addEventListener("click", async () => {
     await apiPost("/api/reset");
+    clearCaptions();
     appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
