@@ -193,6 +193,7 @@ button { font-family: inherit; cursor: pointer; }
 .alert-card {
   width: 100%;
   text-align: left;
+  cursor: default;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -201,10 +202,6 @@ button { font-family: inherit; cursor: pointer; }
   flex-direction: column;
   gap: 4px;
   transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-}
-.alert-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: 0 2px 8px rgba(19, 34, 62, 0.06);
 }
 .alert-card.active {
   background: var(--active-tint);
@@ -432,51 +429,19 @@ button { font-family: inherit; cursor: pointer; }
   background: var(--surface-muted); border-style: dashed; color: var(--muted);
   font-size: 12px; text-align: center;
 }
-.msg.tool {
-  align-self: flex-start; padding: 3px 9px; border-radius: 999px;
-  background: var(--ok-soft); border-color: #bbf7d0; font-family: var(--mono);
-  font-size: 11px; color: #166534;
-}
 .msg-speaker { font-weight: 700; color: var(--navy); margin-right: 4px; }
 
-.starter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.starter-chip {
-  font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface-muted); color: var(--navy);
-}
-.starter-chip:hover { background: #e2e8f0; }
-
 .hero-controls {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
 }
-.lang-row { display: flex; gap: 6px; }
-.lang-chip {
-  font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-}
-.lang-chip.active { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
 
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-confirm {
-  background: var(--navy); border: 1px solid var(--navy); color: #ffffff;
-  border-radius: 8px; padding: 8px 20px; font-size: 13px; font-weight: 600;
+  background: var(--surface-muted); border: 1px solid var(--border-strong); color: var(--muted);
+  border-radius: 7px; padding: 4px 11px; font-size: 11.5px; font-weight: 600;
 }
-.btn-confirm:hover { background: var(--navy-hover); }
-.btn-change, .btn-undo-main {
-  background: #ffffff; border: 1px solid var(--border-strong); color: var(--navy);
-  border-radius: 8px; padding: 8px 18px; font-size: 13px; font-weight: 600;
-}
-.btn-change:hover, .btn-undo-main:hover { background: var(--surface-muted); }
-
-.change-row {
-  display: flex; gap: 8px; flex-wrap: wrap; padding: 8px;
-  background: var(--surface-muted); border-radius: 9px;
-}
-.change-row select, .change-row input {
-  background: #ffffff; color: var(--navy); border: 1px solid var(--border-strong);
-  border-radius: 7px; padding: 6px 8px; font-size: 12px;
-}
-.btn-navy-sm, .btn-send {
+.btn-confirm:hover { background: #e2e8f0; color: var(--navy); }
+.btn-send {
   background: var(--navy); border: 1px solid var(--navy); color: #ffffff;
   border-radius: 7px; padding: 6px 14px; font-size: 12.5px; font-weight: 600;
 }
@@ -537,10 +502,6 @@ button { font-family: inherit; cursor: pointer; }
   display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
   font-size: 11.5px; font-weight: 600; color: var(--ok); white-space: nowrap;
 }
-.tl-undo-inline {
-  background: transparent; border: none; padding: 0; font-size: 11px;
-  font-weight: 600; color: var(--navy); text-decoration: underline;
-}
 
 .footer {
   padding: 7px 18px; border-top: 1px solid var(--border);
@@ -583,8 +544,6 @@ button { font-family: inherit; cursor: pointer; }
   border: 1px solid var(--border); background: var(--surface-ivory);
   border-radius: 10px; padding: 10px 12px; font-size: 12px; text-align: left; color: var(--navy);
 }
-.drawer-card.clickable { cursor: pointer; }
-.drawer-card.clickable:hover { border-color: var(--navy); }
 .drawer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
 .drawer-meta { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
 .sys-toggle-row { display: flex; justify-content: space-between; align-items: center; }

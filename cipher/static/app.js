@@ -11,8 +11,6 @@
     btnMic: document.getElementById("btn-mic"),
     orbIcon: document.getElementById("orb-icon"),
     agentStateLabel: document.getElementById("agent-state-label"),
-    langChips: document.getElementById("lang-chips"),
-    starterChips: document.getElementById("starter-chips"),
     contextCard: document.getElementById("context-card"),
     echoCard: document.getElementById("echo-card"),
     echoAmount: document.getElementById("echo-amount"),
@@ -20,14 +18,7 @@
     contextMeta: document.getElementById("context-meta"),
     stepStrip: document.getElementById("step-strip"),
     btnConfirm: document.getElementById("btn-confirm"),
-    btnChangeToggle: document.getElementById("btn-change-toggle"),
-    btnUndo: document.getElementById("btn-undo"),
     btnTimelineUndo: document.getElementById("btn-timeline-undo"),
-    changeDrawer: document.getElementById("change-drawer"),
-    changeVerdict: document.getElementById("change-verdict"),
-    changeAssignee: document.getElementById("change-assignee"),
-    changeReason: document.getElementById("change-reason"),
-    btnChangeApply: document.getElementById("btn-change-apply"),
     sophiaInline: document.getElementById("sophia-inline"),
     transcriptFeed: document.getElementById("transcript-feed"),
     textForm: document.getElementById("text-form"),
@@ -38,7 +29,6 @@
     drawerTabs: document.getElementById("drawer-tabs"),
     tabPendCount: document.getElementById("tab-pend-count"),
     tabAuditCount: document.getElementById("tab-audit-count"),
-    paneQueue: document.getElementById("pane-queue"),
     paneApprovals: document.getElementById("pane-approvals"),
     paneAudit: document.getElementById("pane-audit"),
     paneSystems: document.getElementById("pane-systems"),
@@ -56,7 +46,6 @@
   let playbackEndPerf = 0;
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
-  let selectedLang = "Hinglish";
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
   const MUTE_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
@@ -85,7 +74,7 @@
   function appendMessage(role, author, text) {
     const div = document.createElement("div");
     div.className = `msg ${role}`;
-    div.innerHTML = (role === "tool" || role === "system")
+    div.innerHTML = (role === "system")
       ? esc(text)
       : `<span class="msg-speaker">${esc(author)}:</span><span class="msg-body">${esc(text)}</span>`;
     els.transcriptFeed.appendChild(div);
@@ -160,15 +149,12 @@
       return;
     }
     const steps = plan.steps || [];
-    els.stepStrip.innerHTML = steps.map((s, idx) => {
+    els.stepStrip.innerHTML = steps.map((s) => {
       const st = String(s.status || "pending");
       const cls = st === "unreachable" ? "retrying" : st;
       const dotText = st === "done" ? "✓" : "";
       const subRight = st === "done"
         ? `<span>${s.duration_ms != null ? `${(s.duration_ms / 1000).toFixed(1)}s` : "Done"} ✓</span>`
-        : "";
-      const undoLink = (canUndo && st === "done" && idx === 0)
-        ? `<button class="tl-undo-inline" type="button">Undo</button>`
         : "";
       const subStatus = st === "unreachable" ? "retrying" : st;
       return `<div class="tl-item ${esc(cls)}">
@@ -178,13 +164,10 @@
             <div class="tl-title">${esc(stepLabel(s.step, plan.assignee))}</div>
             <div class="tl-sub">${esc(s.system)} · ${esc(subStatus)}</div>
           </div>
-          <div class="tl-right">${subRight}${undoLink}</div>
+          <div class="tl-right">${subRight}</div>
         </div>
       </div>`;
     }).join("");
-    els.stepStrip.querySelectorAll(".tl-undo-inline").forEach((b) => {
-      b.addEventListener("click", () => els.btnUndo.click());
-    });
   }
 
   function renderState(next) {
@@ -200,10 +183,10 @@
     const pending = next.pending_approvals || [];
     const manual = next.manual_queue || [];
     const entries = next.audit_log || [];
-    const alertBadgeCount = pending.length + manual.length;
-    els.inspectorBadge.textContent = String(alertBadgeCount);
-    els.inspectorBadge.classList.toggle("hidden", alertBadgeCount === 0);
-    els.tabPendCount.textContent = String(alertBadgeCount);
+    const pendBadgeCount = pending.length + manual.length;
+    els.inspectorBadge.textContent = String(entries.length);
+    els.inspectorBadge.classList.toggle("hidden", entries.length === 0);
+    els.tabPendCount.textContent = String(pendBadgeCount);
     els.tabAuditCount.textContent = String(entries.length);
 
     const inv = next.investigated;
@@ -227,20 +210,13 @@
 
       const canConfirm = Boolean(plan && !plan.executed && (plan.status === "proposed" || plan.status === "updated"));
       els.btnConfirm.classList.toggle("hidden", !canConfirm);
-      els.btnChangeToggle.classList.toggle("hidden", !canConfirm);
       if (canConfirm) {
-        els.changeVerdict.value = plan.verdict;
-        els.changeAssignee.value = plan.assignee || "Sophia";
         setOrb("confirm", 'Awaiting "confirm" (or say a change)');
-      } else {
-        els.changeDrawer.classList.add("hidden");
-        if (micActive) setOrb("listening", "Listening — speak naturally");
+      } else if (micActive) {
+        setOrb("listening", "Listening — speak naturally");
       }
-      els.btnUndo.classList.toggle("hidden", !canUndo);
     } else {
       els.btnConfirm.classList.add("hidden");
-      els.btnChangeToggle.classList.add("hidden");
-      els.btnUndo.classList.add("hidden");
     }
 
     renderTimeline(plan, canUndo);
@@ -256,13 +232,13 @@
         </span>`;
     }
 
-    // Left Rail Alert Queue
+    // Left Rail Alert Queue (display-only)
     const alerts = next.alerts || [];
     els.alertQueueList.innerHTML = alerts.slice(0, 20).map((a) => {
       const sev = severityInfo(a);
       const rep = replyInfo(a.customer_reply);
       const isAct = a.alert_id === activeId;
-      return `<button class="alert-card${isAct ? " active" : ""}" data-alert="${esc(a.alert_id)}" type="button">
+      return `<div class="alert-card${isAct ? " active" : ""}">
         <div class="alert-top">
           <span class="alert-card-id">${esc(a.card_id)}</span>
           <span class="sev-pill ${sev.cls}">${sev.label}</span>
@@ -270,26 +246,10 @@
         <div class="alert-amt">${fmtInr(a.amount)}</div>
         <div class="alert-sub">${esc(a.merchant_category)}, ${esc(a.country)}, ${(a.rules_fired || []).length} rules fired</div>
         <span class="reply-pill ${rep.cls}">${esc(rep.text)}</span>
-      </button>`;
+      </div>`;
     }).join("");
-    els.alertQueueList.querySelectorAll("[data-alert]").forEach((el) => {
-      el.addEventListener("click", () => apiPost(`/api/investigate/${el.dataset.alert}`));
-    });
 
     // Modal Tabs
-    els.paneQueue.innerHTML = alerts.map((a) => `<button class="drawer-card clickable" data-modal-alert="${esc(a.alert_id)}" type="button" style="${a.alert_id === activeId ? "border-color:var(--navy);" : ""}">
-      <div class="drawer-row">
-        <span>${esc(a.alert_id)} · ${esc(a.card_id)}</span>
-        <span>${fmtInr(a.amount)}</span>
-      </div>
-      <div class="drawer-meta">${esc(a.merchant_category)} · ${esc(a.country)} · ${(a.rules_fired || []).join(", ")} · reply: ${esc(a.customer_reply)} · <strong>${esc(a.status)}</strong></div>
-    </button>`).join("");
-    els.paneQueue.querySelectorAll("[data-modal-alert]").forEach((el) => {
-      el.addEventListener("click", async () => {
-        await apiPost(`/api/investigate/${el.dataset.modalAlert}`);
-        els.inspectorBackdrop.classList.add("hidden");
-      });
-    });
 
     const pendHtml = pending.map((p) => `<div class="drawer-card">
       <div class="drawer-row"><span>${esc(p.case_id)} · ${esc(p.card_id)}</span><span>${fmtInr(p.amount)}</span></div>
@@ -437,7 +397,7 @@
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
           const detail = msg.detail ? ` (${msg.detail})` : "";
-          if (msg.kind === "response") appendMessage("tool", "Tool", `${msg.name}${detail}`);
+          console.log(`[Cipher tool:${msg.kind || "event"}] ${msg.name}${detail}`, msg);
         } else if (msg.type === "interrupted") {
           clearPlaybackQueue();
           activeAgentMsgEl = null;
@@ -525,40 +485,14 @@
     await sendTextTurn(text);
   });
 
-  els.starterChips.querySelectorAll(".starter-chip").forEach((chip) => {
-    chip.addEventListener("click", () => sendTextTurn(chip.dataset.prompt));
-  });
-
-  els.langChips.querySelectorAll(".lang-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      els.langChips.querySelectorAll(".lang-chip").forEach((c) => c.classList.remove("active"));
-      chip.classList.add("active");
-      selectedLang = chip.dataset.lang;
-    });
-  });
-
   els.btnConfirm.addEventListener("click", () => {
     const cid = state?.latest_plan?.confirmation_id;
     if (cid) apiPost("/api/confirm", { confirmation_id: cid, transcript_snippet: "Confirmed via console button" });
   });
 
-  els.btnChangeToggle.addEventListener("click", () => els.changeDrawer.classList.toggle("hidden"));
-  els.btnChangeApply.addEventListener("click", () => {
-    const cid = state?.latest_plan?.confirmation_id;
-    if (!cid) return;
-    apiPost("/api/change", {
-      confirmation_id: cid,
-      verdict: els.changeVerdict.value,
-      assignee: els.changeAssignee.value.trim() || "Sophia",
-      reason: els.changeReason.value.trim(),
-    });
-    els.changeDrawer.classList.add("hidden");
-  });
-
   const handleUndo = () => {
     apiPost("/api/undo", { confirmation_id: state?.latest_plan?.confirmation_id, transcript_snippet: "Undo via console button" });
   };
-  els.btnUndo.addEventListener("click", handleUndo);
   els.btnTimelineUndo.addEventListener("click", handleUndo);
 
   els.btnInspector.addEventListener("click", () => els.inspectorBackdrop.classList.remove("hidden"));
@@ -570,7 +504,7 @@
     tab.addEventListener("click", () => {
       els.drawerTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
-      ["audit", "approvals", "systems", "queue"].forEach((name) => {
+      ["audit", "approvals", "systems"].forEach((name) => {
         document.getElementById(`pane-${name}`).classList.toggle("hidden", name !== tab.dataset.tab);
       });
     });

@@ -98,38 +98,11 @@
           </div>
         </div>
 
-        <!-- Optional 1-Tap Demo Starter Chips -->
-        <div class="starter-chips" id="starter-chips">
-          <button class="starter-chip" data-prompt="Is alert ka kya scene hai?" type="button">"Is alert ka kya scene hai?"</button>
-          <button class="starter-chip" data-prompt="Theek hai, stolen card" type="button">"Theek hai, stolen card"</button>
-          <button class="starter-chip" data-prompt="confirm" type="button">"confirm"</button>
-        </div>
-
-        <!-- Language Chips + Confirm / Change / Undo Controls -->
+        <!-- Confirm Fallback -->
         <div class="hero-controls">
-          <div class="lang-row" id="lang-chips">
-            <button class="lang-chip active" data-lang="Hinglish" type="button">Hinglish</button>
-            <button class="lang-chip" data-lang="English" type="button">English</button>
-            <button class="lang-chip" data-lang="Marathi" type="button">Marathi</button>
-          </div>
-
           <div class="action-row">
             <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
-            <button class="btn-change hidden" id="btn-change-toggle" type="button">Change</button>
-            <button class="btn-undo-main hidden" id="btn-undo" type="button">Undo</button>
           </div>
-        </div>
-
-        <!-- Quiet Change Drawer -->
-        <div class="change-row hidden" id="change-drawer">
-          <select id="change-verdict">
-            <option value="stolen_card">stolen_card</option>
-            <option value="risky_but_genuine">risky_but_genuine</option>
-            <option value="false_alarm">false_alarm</option>
-          </select>
-          <input id="change-assignee" type="text" placeholder="Assignee" value="Sophia" />
-          <input id="change-reason" type="text" placeholder="Reason" />
-          <button class="btn-navy-sm" id="btn-change-apply" type="button">Update</button>
         </div>
 
         <!-- Quiet Text Fallback Input -->
@@ -179,14 +152,12 @@
         <button class="tab active" data-tab="audit" type="button">Audit Log <span id="tab-audit-count">0</span></button>
         <button class="tab" data-tab="approvals" type="button">Sophia Approvals &amp; Manual <span id="tab-pend-count">0</span></button>
         <button class="tab" data-tab="systems" type="button">Outage Toggles</button>
-        <button class="tab" data-tab="queue" type="button">Full Queue</button>
       </div>
 
       <div class="modal-body">
         <div class="tab-pane" id="pane-audit"></div>
         <div class="tab-pane hidden" id="pane-approvals"></div>
         <div class="tab-pane hidden" id="pane-systems"></div>
-        <div class="tab-pane hidden" id="pane-queue"></div>
       </div>
     </div>
   </aside>
