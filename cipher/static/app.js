@@ -473,10 +473,12 @@
     const openIds = openAlerts.map((a) => a.alert_id);
     els.openCountPill.textContent = `${next.open_count ?? openAlerts.length} open`;
 
-    const lat = next.latency || {};
-    const p50Sec = lat.p50_ms != null ? `${(lat.p50_ms / 1000).toFixed(1)}s` : "--";
-    els.latencyBadge.textContent = `Response time ${p50Sec}`;
-    els.latencyBadge.title = `p50: ${lat.p50_ms ?? "--"} ms · p95: ${lat.p95_ms ?? "--"} ms`;
+    if (els.latencyBadge) {
+      const lat = next.latency || {};
+      const p50Sec = lat.p50_ms != null ? `${(lat.p50_ms / 1000).toFixed(1)}s` : "--";
+      els.latencyBadge.textContent = `Response time ${p50Sec}`;
+      els.latencyBadge.title = `p50: ${lat.p50_ms ?? "--"} ms · p95: ${lat.p95_ms ?? "--"} ms`;
+    }
 
     const pending = next.pending_approvals || [];
     const manual = next.manual_queue || [];
@@ -769,11 +771,13 @@
       const socket = new WebSocket(`${proto}//${location.host}/ws/voice`);
       ws = socket;
       let settled = false;
-      setOrb("idle", micActive && reconnectAttempts > 0 ? "Reconnecting..." : "Connecting to Cipher...");
+      let wasOpen = false;
+      setOrb("idle", micActive && reconnectAttempts > 0 ? "Reconnecting..." : "Tap the mic to talk with Cipher");
 
       socket.onopen = () => {
         wsPromise = null;
         settled = true;
+        wasOpen = true;
         reconnectAttempts = 0;
         clearReconnectTimer();
         clearPingTimer();
@@ -790,7 +794,7 @@
       };
       socket.onerror = () => {
         wsPromise = null;
-        if (!micActive) {
+        if (!micActive && wasOpen) {
           setOrb("idle", "Connection error — tap mic or Send to retry");
         }
         if (!settled) {
@@ -817,10 +821,10 @@
           } else {
             stopMic();
             reconnectAttempts = 0;
-            setOrb("idle", "Disconnected - tap mic to reconnect");
+            setOrb("idle", wasOpen ? "Disconnected - tap mic to reconnect" : "Tap the mic to talk with Cipher");
           }
         } else {
-          setOrb("idle", "Disconnected - tap mic to reconnect");
+          setOrb("idle", wasOpen ? "Disconnected - tap mic to reconnect" : "Tap the mic to talk with Cipher");
         }
         if (!settled) {
           settled = true;
