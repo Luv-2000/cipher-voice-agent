@@ -10,8 +10,22 @@ from cipher.data_loader import (
     get_card_history_24h,
     get_other_open_alerts,
 )
+from cipher.speech import spoken_card, spoken_country, spoken_inr
 from cipher.systems import card_system, case_system, customer_messaging
 from cipher.systems.base import SystemDownError
+
+_RULE_WORDS = {
+    "HIGH_AMOUNT": "High amount",
+    "COUNTRY_CHANGE": "Country change",
+    "HIGH_RISK_MERCHANT": "High-risk merchant",
+    "VELOCITY": "Velocity",
+}
+
+_VERDICT_WORDS = {
+    "stolen_card": "stolen card",
+    "risky_but_genuine": "risky but genuine",
+    "false_alarm": "false alarm",
+}
 
 
 def get_top_alerts(limit: int = 5) -> dict[str, Any]:
@@ -88,21 +102,32 @@ def investigate_alert(alert_id: str) -> dict[str, Any]:
     existing_case = case_system.find_open_case_for_card(card_id)
     suggested_verdict, suggestion_reason = _suggest_verdict(alert, len(other_open))
 
+    s_card = spoken_card(card_id)
+    s_amount = spoken_inr(alert["amount"])
+    s_country = spoken_country(alert["country"])
+    alert_num = alert["alert_id"].split("-")[-1].lstrip("0") or "0"
+    rules_words = ", ".join(_RULE_WORDS.get(r, r.replace("_", " ").capitalize()) for r in alert["rules_fired"])
+    countries_words = ", ".join(spoken_country(c) for c in countries_24h)
+    verdict_words = _VERDICT_WORDS.get(suggested_verdict, suggested_verdict.replace("_", " "))
+
     spoken_summary = (
-        f"Alert {alert['alert_id']} on {card_id} for INR {alert['amount']:,.2f} at "
-        f"{alert['merchant_category']} in {alert['country']}. "
-        f"Rules: {', '.join(alert['rules_fired'])}. "
-        f"Last 24h: {len(history_24h)} payments across {', '.join(countries_24h)}, "
+        f"Alert {alert_num} on {s_card} for {s_amount} at "
+        f"{alert['merchant_category']} in {s_country}. "
+        f"Rules: {rules_words}. "
+        f"Last 24h: {len(history_24h)} payments across {countries_words}, "
         f"{len(other_open)} other open alert(s). "
         f"Customer reply (evidence only): {customer_reply}"
-        f"{' (customer unreachable)' if customer_unreachable else ''}. "
-        f"Suggested verdict: {suggested_verdict}."
+        f"{' (customer unreachable)' if customer_unreachable else ''}, "
+        f"my suggestion is {verdict_words}."
     )
 
     return {
         "alert": alert,
         "card_id": card_id,
         "amount": alert["amount"],
+        "spoken_card": s_card,
+        "spoken_amount": s_amount,
+        "spoken_country": s_country,
         "card_status": card_status,
         "existing_open_case_id": existing_case["case_id"] if existing_case else None,
         "history_24h_count": len(history_24h),

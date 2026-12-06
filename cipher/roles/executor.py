@@ -9,6 +9,7 @@ from typing import Any
 from cipher.data_loader import close_alert, get_alert, reopen_alert
 from cipher.roles.case_summary import write_case_summary
 from cipher.roles.policy_guard import check_policy
+from cipher.speech import spoken_card, spoken_inr
 from cipher.systems import (
     audit_log,
     card_system,
@@ -132,6 +133,36 @@ def _format_read_back(plan: dict[str, Any], updated: bool = False) -> str:
     return msg + f"Say 'confirm' to proceed (confirmation ID {plan['confirmation_id']})."
 
 
+def _step_spoken_phrase(step_name: str, assignee: str) -> str:
+    phrases = {
+        "block_card": "block the card",
+        "file_dispute": "file a dispute",
+        "issue_temporary_refund": "give a temporary refund",
+        "order_replacement_card": "order a replacement",
+        "send_sms": "text the customer",
+        "open_case": f"open a case for {assignee}",
+        "add_to_watchlist": "add the card to the watchlist",
+        "add_case_note": "add a note",
+        "close_alert": "close the alert",
+        "unblock_card": "unblock the card",
+    }
+    return phrases.get(step_name, step_name.replace("_", " "))
+
+
+def _format_spoken_read_back(plan: dict[str, Any]) -> str:
+    s_card = plan["spoken_card"]
+    s_amount = plan["spoken_amount"]
+    step_phrases = [_step_spoken_phrase(s["step"], plan["assignee"]) for s in plan["steps"]]
+    if len(step_phrases) > 1:
+        actions = ", ".join(step_phrases[:-1]) + " and " + step_phrases[-1]
+    elif step_phrases:
+        actions = step_phrases[0]
+    else:
+        actions = "take no action"
+    notice = ", which requires Sophia's approval" if plan["requires_sophia_approval"] else ""
+    return f"For {s_card}, {s_amount}, I'll {actions}{notice}. Shall I go ahead?"
+
+
 def _apply_policy_and_steps(plan: dict[str, Any], alert: dict[str, Any], updated: bool = False) -> None:
     policy = check_policy(
         alert=alert,
@@ -143,7 +174,10 @@ def _apply_policy_and_steps(plan: dict[str, Any], alert: dict[str, Any], updated
     plan["policy"] = policy
     plan["requires_sophia_approval"] = policy["requires_sophia_approval"]
     plan["steps"] = [{**s, "status": "pending", "duration_ms": 0.0, "detail": "", "result": None} for s in steps]
+    plan["spoken_card"] = spoken_card(plan["card_id"])
+    plan["spoken_amount"] = spoken_inr(plan["amount"])
     plan["read_back_text"] = _format_read_back(plan, updated=updated)
+    plan["spoken_read_back"] = _format_spoken_read_back(plan)
 
 
 def _plan_summary_response(plan: dict[str, Any], status: str) -> dict[str, Any]:
@@ -155,12 +189,15 @@ def _plan_summary_response(plan: dict[str, Any], status: str) -> dict[str, Any]:
         "amount": plan["amount"],
         "echo_card_id": plan["echo_card_id"],
         "echo_amount": plan["echo_amount"],
+        "spoken_card": plan["spoken_card"],
+        "spoken_amount": plan["spoken_amount"],
         "verdict": plan["verdict"],
         "assignee": plan["assignee"],
         "steps": copy.deepcopy(plan["steps"]),
         "requires_sophia_approval": plan["requires_sophia_approval"],
         "policy_reasons": plan["policy"]["reasons"],
         "read_back_text": plan["read_back_text"],
+        "spoken_read_back": plan["spoken_read_back"],
         "status": status,
     }
 
