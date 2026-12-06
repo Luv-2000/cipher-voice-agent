@@ -31,7 +31,6 @@
     btnConfirm: document.getElementById("btn-confirm"),
     btnChangeToggle: document.getElementById("btn-change-toggle"),
     btnUndo: document.getElementById("btn-undo"),
-    btnTimelineUndo: document.getElementById("btn-timeline-undo"),
     changeDrawer: document.getElementById("change-drawer"),
     changeVerdict: document.getElementById("change-verdict"),
     changeAssignee: document.getElementById("change-assignee"),
@@ -79,6 +78,7 @@
   let lastProposedPlanCid = null;
   let lastUndoneCid = null;
   let lastTranscriptContextKey = null;
+  let planDismissedByPick = null;
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
   const MUTE_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
@@ -201,7 +201,7 @@
   }
 
   function formatCategory(cat) {
-    return String(cat || "—").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+    return String(cat || "—").replaceAll("_", " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
   }
 
   function alertNumberBadge(alertId) {
@@ -275,8 +275,13 @@
     return openAlerts.filter((o) => o.card_id === alert.card_id && o.alert_id !== alert.alert_id).length;
   }
 
-  function updateHeroAlertLabel(alertObj) {
+  function updateHeroAlertLabel(alertObj, planObj = null) {
     if (!els.heroActiveAlert) return;
+    if (planObj) {
+      els.heroActiveAlert.textContent = `${alertNumberBadge(planObj.alert_id)} · ${formatPlanStatus(planObj.status, planObj.undone)}`;
+      els.heroActiveAlert.classList.remove("hidden");
+      return;
+    }
     if (!alertObj) {
       els.heroActiveAlert.textContent = "";
       els.heroActiveAlert.classList.add("hidden");
@@ -348,7 +353,9 @@
         const id = card.dataset.alertId;
         if (!id || id === selectedAlertId) return;
         selectedAlertId = id;
-        updateHeroAlertLabel(openAlerts.find((a) => a.alert_id === selectedAlertId) || null);
+        const p = state?.latest_plan;
+        planDismissedByPick = p ? `${p.confirmation_id}:${p.status}:${p.undone ? 1 : 0}` : null;
+        updateHeroAlertLabel(openAlerts.find((a) => a.alert_id === selectedAlertId) || null, null);
         renderAlertQueue(openAlerts, "nearest");
       };
       card.addEventListener("click", selectCard);
@@ -376,13 +383,15 @@
       card_block: "Card blocked", block_card: "Card blocked",
       dispute_file: "Dispute filed", file_dispute: "Dispute filed",
       temp_refund: "Temporary refund", provisional_refund: "Temporary refund",
+      issue_temporary_refund: "Refund issued",
       replacement_order: "Replacement ordered", order_replacement: "Replacement ordered",
+      order_replacement_card: "Replacement ordered",
       customer_sms: "Customer SMS", send_sms: "Customer SMS",
       case_open: "Case opened", open_case: "Case opened",
       assign_analyst: `Assign to ${assignee || "Sophia"}`,
       assign_case: `Assign to ${assignee || "Sophia"}`,
     };
-    return map[stepName] || String(stepName || "").replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    return map[stepName] || String(stepName || "").replaceAll("_", " ").replace(/^\w/, (c) => c.toUpperCase());
   }
 
   function systemLabel(sys) {
@@ -428,7 +437,6 @@
   </div>`;
 
   function renderTimeline(plan, canUndo) {
-    els.btnTimelineUndo.classList.toggle("hidden", !canUndo);
     const hasSteps = Boolean(plan && (plan.steps || []).length);
     if (els.timelineSubtitle) els.timelineSubtitle.classList.toggle("hidden", hasSteps);
     if (!hasSteps) {
@@ -441,7 +449,7 @@
       const cls = st === "unreachable" ? "unreachable" : st;
       const dotText = st === "done" ? "✓" : "";
       const subRight = st === "done"
-        ? `<span>${s.duration_ms != null ? `${(s.duration_ms / 1000).toFixed(1)}s` : "Done"} ✓</span>`
+        ? `<span>${s.duration_ms != null ? `${(s.duration_ms / 1000).toFixed(1)}s` : "Done"}</span>`
         : "";
       const subStatus = st === "unreachable" ? "customer unreachable" : st;
       return `<div class="tl-item ${esc(cls)}">
@@ -463,7 +471,7 @@
 
     const openAlerts = (next.alerts || []).filter((a) => a.status === "open");
     const openIds = openAlerts.map((a) => a.alert_id);
-    els.openCountPill.textContent = `${openAlerts.length} open`;
+    els.openCountPill.textContent = `${next.open_count ?? openAlerts.length} open`;
 
     const lat = next.latency || {};
     const p50Sec = lat.p50_ms != null ? `${(lat.p50_ms / 1000).toFixed(1)}s` : "--";
@@ -600,11 +608,10 @@
       const ctxKey = `plan:${plan.confirmation_id}:${plan.verdict}:${plan.status}:${plan.undone ? 1 : 0}`;
       if (ctxKey !== lastTranscriptContextKey) {
         lastTranscriptContextKey = ctxKey;
-        const cardLabel = plan.card_id || next.echo_card_id || "card";
         appendMessage(
           "system",
           "Status",
-          `${plan.alert_id} (${cardLabel}): verdict is ${formatVerdict(plan.verdict)} — ${formatPlanStatus(plan.status, plan.undone)}.`
+          `${alertNumberBadge(plan.alert_id)}: verdict is ${formatVerdict(plan.verdict)} — ${formatPlanStatus(plan.status, plan.undone)}.`
         );
       }
     } else if (inv?.alert) {
@@ -614,7 +621,7 @@
         appendMessage(
           "system",
           "Status",
-          `Investigating ${inv.alert.alert_id} (${inv.card_id}): suggested verdict is ${formatVerdict(inv.suggested_verdict)} — ${replyShortLabel(inv.customer_reply)}.`
+          `Investigating ${alertNumberBadge(inv.alert.alert_id)}: suggested verdict is ${formatVerdict(inv.suggested_verdict)} — ${replyShortLabel(inv.customer_reply)}.`
         );
       }
     }
@@ -632,7 +639,12 @@
         </span>`;
     }
 
-    updateHeroAlertLabel(openAlerts.find((a) => a.alert_id === selectedAlertId) || null);
+    const planKey = plan ? `${plan.confirmation_id}:${plan.status}:${plan.undone ? 1 : 0}` : null;
+    if (!plan) planDismissedByPick = null;
+    updateHeroAlertLabel(
+      openAlerts.find((a) => a.alert_id === selectedAlertId) || null,
+      plan && planKey !== planDismissedByPick ? plan : null
+    );
     const scrollMode = (newlyInvestigated || newlyProposed) ? "start" : (selectionChanged ? "nearest" : false);
     renderAlertQueue(openAlerts, scrollMode);
 
@@ -840,7 +852,9 @@
           if (awaiting) setOrb("confirm", 'Awaiting "confirm" (or say a change)');
           else setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher");
         } else if (msg.type === "error") {
-          appendMessage("system", "Live Voice", msg.message);
+          if (msg.message && msg.message !== "Live session ended") {
+            appendMessage("system", "Live Voice", msg.message);
+          }
         }
       };
     });
@@ -957,7 +971,6 @@
     apiPost("/api/undo", { confirmation_id: state?.latest_plan?.confirmation_id, transcript_snippet: "Undo via console button" });
   };
   els.btnUndo.addEventListener("click", handleUndo);
-  els.btnTimelineUndo.addEventListener("click", handleUndo);
 
   els.btnInspector.addEventListener("click", () => els.inspectorBackdrop.classList.remove("hidden"));
   els.btnInspectorClose.addEventListener("click", () => els.inspectorBackdrop.classList.add("hidden"));
