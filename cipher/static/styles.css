@@ -400,23 +400,6 @@ button { font-family: inherit; cursor: pointer; }
 }
 .agent-state-label { font-size: 13px; font-weight: 600; color: var(--navy); }
 
-/* Live Captions */
-.live-captions {
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 8px 12px; border-radius: 10px;
-  background: var(--surface-muted); border: 1px solid var(--border);
-}
-.caption-line {
-  font-size: 15.5px; line-height: 1.38; color: var(--navy);
-  min-height: 22px; word-break: break-word;
-}
-.caption-speaker { font-weight: 700; margin-right: 6px; }
-.caption-you .caption-speaker { color: var(--navy); }
-.caption-cipher .caption-speaker { color: #1d4ed8; }
-.caption-text:empty::after {
-  content: "—"; color: var(--muted); font-weight: 400;
-}
-
 /* Ephemeral Context Echo Bar */
 .context-echo-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -474,20 +457,20 @@ button { font-family: inherit; cursor: pointer; }
 }
 .rb-prompt { font-size: 13px; font-weight: 700; color: var(--navy); }
 
-/* Conversation History Stream (smaller) */
+/* Conversation Stream */
 .conversation {
-  flex: 1; min-height: 64px; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 6px; padding: 4px 2px;
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px; padding: 4px 2px;
 }
 .msg {
-  padding: 6px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.4;
+  padding: 9px 13px; border-radius: 10px; font-size: 13px; line-height: 1.48;
   border: 1px solid var(--border); background: var(--surface-ivory); color: var(--text-body);
 }
 .msg.user { background: #ffffff; border-color: #dbe3ee; }
 .msg.agent { background: #f8fafc; border-color: var(--border); }
 .msg.system {
   background: var(--surface-muted); border-style: dashed; color: var(--muted);
-  font-size: 11px; text-align: center;
+  font-size: 12px; text-align: center;
 }
 .msg-speaker { font-weight: 700; color: var(--navy); margin-right: 4px; }
 

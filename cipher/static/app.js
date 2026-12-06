@@ -11,8 +11,6 @@
     btnMic: document.getElementById("btn-mic"),
     orbIcon: document.getElementById("orb-icon"),
     agentStateLabel: document.getElementById("agent-state-label"),
-    captionYou: document.getElementById("caption-you"),
-    captionCipher: document.getElementById("caption-cipher"),
     contextCard: document.getElementById("context-card"),
     echoCard: document.getElementById("echo-card"),
     echoAmount: document.getElementById("echo-amount"),
@@ -59,32 +57,12 @@
   let playbackEndPerf = 0;
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
-  let captionTurnDone = false;
-  let cipherSpokeInTurn = false;
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
   const MUTE_SVG = `<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
 
   const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const fmtInr = (amt) => `₹${Number(amt || 0).toLocaleString("en-IN")}`;
-
-  function clearCaptions() {
-    els.captionYou.textContent = "";
-    els.captionCipher.textContent = "";
-    cipherSpokeInTurn = false;
-    captionTurnDone = false;
-  }
-
-  function updateCaption(who, text) {
-    if (who === "you") {
-      if (captionTurnDone || cipherSpokeInTurn) clearCaptions();
-      els.captionYou.textContent = (els.captionYou.textContent || "") + text;
-    } else if (who === "cipher") {
-      if (captionTurnDone) clearCaptions();
-      cipherSpokeInTurn = true;
-      els.captionCipher.textContent = (els.captionCipher.textContent || "") + text;
-    }
-  }
 
   function setOrb(orbState, label) {
     els.orbWrap.dataset.state = orbState;
@@ -495,10 +473,8 @@
           setOrb("speaking", "Cipher is speaking...");
           playPcm24k(msg.data, msg.mime_type);
         } else if (msg.type === "input_transcript") {
-          updateCaption("you", msg.text || "");
           activeUserMsgEl = updateStreamingMessage(activeUserMsgEl, "user", "Analyst", msg.text, msg.finished);
         } else if (msg.type === "output_transcript") {
-          updateCaption("cipher", msg.text || "");
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
           const detail = msg.detail ? ` (${msg.detail})` : "";
@@ -510,7 +486,6 @@
         } else if (msg.type === "turn_complete") {
           activeAgentMsgEl = null;
           activeUserMsgEl = null;
-          captionTurnDone = true;
           const awaiting = state?.latest_plan && !state.latest_plan.executed && ["proposed", "updated"].includes(state.latest_plan.status);
           if (awaiting) setOrb("confirm", 'Awaiting "confirm" (or say a change)');
           else setOrb(micActive ? "listening" : "idle", micActive ? "Listening — speak naturally" : "Tap the mic to talk with Cipher");
@@ -564,8 +539,6 @@
   async function sendTextTurn(text) {
     const clean = (text || "").trim();
     if (!clean) return;
-    clearCaptions();
-    updateCaption("you", clean);
     appendMessage("user", "Analyst", clean);
     try {
       const socket = await ensureSocket();
@@ -621,7 +594,6 @@
 
   els.btnReset.addEventListener("click", async () => {
     await apiPost("/api/reset");
-    clearCaptions();
     appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
