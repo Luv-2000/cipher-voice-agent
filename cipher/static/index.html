@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cipher — Voice Fraud Operations Agent</title>
-  <link rel="stylesheet" href="/static/styles.css?v=4" />
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
 </head>
 <body>
   <!-- Deep Navy Header -->
@@ -16,17 +16,25 @@
           <path d="M12 8v8" opacity="0.7"/>
         </svg>
       </div>
-      <span class="brand-name">Cipher</span>
+      <div class="brand-text">
+        <span class="brand-name">Cipher</span>
+        <span class="brand-sub">Fraud Operations · Card Risk</span>
+      </div>
     </div>
 
     <div class="topbar-right">
-      <button class="btn-header" id="btn-inspector" type="button">
-        Audit log <span class="badge-dot hidden" id="inspector-badge">0</span>
-      </button>
+      <span class="header-date" id="header-date"></span>
+      <span class="session-pill">
+        <span class="session-dot" aria-hidden="true"></span>
+        <span>Secure session</span>
+      </span>
       <div class="user-profile">
         <span class="user-avatar" aria-hidden="true">J</span>
         <span class="user-name">John, Analyst</span>
       </div>
+      <button class="btn-header" id="btn-inspector" type="button">
+        Audit log <span class="badge-dot hidden" id="inspector-badge">0</span>
+      </button>
     </div>
   </header>
 
@@ -99,27 +107,6 @@
           <div class="mic-lang-hint">Speak in Hinglish, English or Marathi.</div>
         </div>
 
-        <!-- Read-Back Card (Pending Plan) -->
-        <div class="readback-card hidden" id="readback-card">
-          <div class="rb-header">
-            <div class="rb-card-amt">
-              <span class="rb-card-id" id="rb-card-id">CARD-10001</span>
-              <span class="rb-sep">·</span>
-              <span class="rb-amount" id="rb-amount">₹0</span>
-            </div>
-            <div class="rb-meta">
-              <span>Verdict: <strong id="rb-verdict"></strong></span>
-              <span class="rb-meta-sep">·</span>
-              <span>Assigned to: <strong id="rb-assignee"></strong></span>
-            </div>
-          </div>
-          <ol class="rb-steps" id="rb-steps"></ol>
-          <div class="rb-sophia-warn hidden" id="rb-sophia-warn"></div>
-          <div class="rb-footer">
-            <span class="rb-prompt">Say 'confirm' or correct me</span>
-          </div>
-        </div>
-
         <!-- Bordered Conversation Box -->
         <div class="conversation" id="transcript-feed">
           <div class="conv-empty" id="conv-empty">
@@ -132,25 +119,11 @@
           </div>
         </div>
 
-        <!-- Confirm / Change / Undo Controls -->
+        <!-- Undo Control -->
         <div class="hero-controls">
           <div class="action-row">
-            <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
-            <button class="btn-change hidden" id="btn-change-toggle" type="button">Change</button>
             <button class="btn-undo-main hidden" id="btn-undo" type="button">Undo</button>
           </div>
-        </div>
-
-        <!-- Quiet Change Drawer -->
-        <div class="change-row hidden" id="change-drawer">
-          <select id="change-verdict">
-            <option value="stolen_card">stolen_card</option>
-            <option value="risky_but_genuine">risky_but_genuine</option>
-            <option value="false_alarm">false_alarm</option>
-          </select>
-          <input id="change-assignee" type="text" placeholder="Assignee" value="Sophia" />
-          <input id="change-reason" type="text" placeholder="Reason" />
-          <button class="btn-navy-sm" id="btn-change-apply" type="button">Update</button>
         </div>
       </div>
     </section>
@@ -165,32 +138,26 @@
       </div>
       <div class="timeline-list" id="step-strip">
         <div class="timeline-ghost" aria-hidden="true">
-          <div class="tl-item ghost">
-            <div class="tl-dot"></div>
-            <div class="tl-card">
-              <div>
-                <div class="tl-title">Card blocked</div>
-                <div class="tl-sub">Card system · pending</div>
-              </div>
+          <div class="tl-row ghost">
+            <div class="tl-left">
+              <div class="tl-title">Card blocked</div>
+              <div class="tl-sub">Card system</div>
             </div>
+            <span class="tl-status-chip pending">pending</span>
           </div>
-          <div class="tl-item ghost">
-            <div class="tl-dot"></div>
-            <div class="tl-card">
-              <div>
-                <div class="tl-title">Dispute filed</div>
-                <div class="tl-sub">Disputes · pending</div>
-              </div>
+          <div class="tl-row ghost">
+            <div class="tl-left">
+              <div class="tl-title">Dispute filed</div>
+              <div class="tl-sub">Disputes</div>
             </div>
+            <span class="tl-status-chip pending">pending</span>
           </div>
-          <div class="tl-item ghost">
-            <div class="tl-dot"></div>
-            <div class="tl-card">
-              <div>
-                <div class="tl-title">Case opened</div>
-                <div class="tl-sub">Cases · pending</div>
-              </div>
+          <div class="tl-row ghost">
+            <div class="tl-left">
+              <div class="tl-title">Case opened</div>
+              <div class="tl-sub">Cases</div>
             </div>
+            <span class="tl-status-chip pending">pending</span>
           </div>
         </div>
       </div>
@@ -201,6 +168,44 @@
     <span>All data is synthetic. Systems are simulated.</span>
     <span class="model-tag" id="model-pill">gemini-3.8-live</span>
   </footer>
+
+  <!-- Confirm Action Modal -->
+  <aside class="confirm-modal-backdrop hidden" id="confirm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rb-modal-title">
+    <div class="readback-card hidden" id="readback-card">
+      <div class="rb-modal-top">
+        <h2 class="rb-title" id="rb-modal-title">Confirm action</h2>
+        <span class="rb-alert-id mono" id="rb-alert-id">Alert 1</span>
+      </div>
+      <div class="rb-hero-row">
+        <span class="rb-card-id mono" id="rb-card-id">CARD-10001</span>
+        <span class="rb-amount" id="rb-amount">₹0</span>
+      </div>
+      <div class="rb-meta">
+        <span>Verdict: <span class="rb-verdict-val" id="rb-verdict"></span></span>
+        <span class="rb-meta-sep hidden" id="rb-assignee-sep">·</span>
+        <span class="hidden" id="rb-assignee-wrap">Case goes to: <strong id="rb-assignee"></strong></span>
+      </div>
+      <ol class="rb-steps" id="rb-steps"></ol>
+      <div class="rb-sophia-warn hidden" id="rb-sophia-warn"></div>
+      <div class="rb-actions">
+        <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
+        <button class="btn-change hidden" id="btn-change-toggle" type="button">Change</button>
+      </div>
+      <div class="change-row hidden" id="change-drawer">
+        <select id="change-verdict">
+          <option value="stolen_card">stolen_card</option>
+          <option value="risky_but_genuine">risky_but_genuine</option>
+          <option value="false_alarm">false_alarm</option>
+        </select>
+        <input id="change-assignee" type="text" placeholder="Assignee" value="Sophia" />
+        <input id="change-reason" type="text" placeholder="Reason" />
+        <button class="btn-navy-sm" id="btn-change-apply" type="button">Update</button>
+      </div>
+      <div class="rb-footer">
+        <span class="rb-prompt">Or say 'confirm' / tell me what to change.</span>
+      </div>
+    </div>
+  </aside>
 
   <!-- Audit Log & Operations Inspector Modal -->
   <aside class="modal-backdrop hidden" id="inspector-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -230,6 +235,6 @@
     </div>
   </aside>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

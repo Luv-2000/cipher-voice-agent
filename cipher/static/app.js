@@ -1,6 +1,7 @@
 (() => {
   const els = {
     modelPill: document.getElementById("model-pill"),
+    headerDate: document.getElementById("header-date"),
     openCountPill: document.getElementById("open-count-pill"),
     latencyBadge: document.getElementById("latency-badge"),
     btnInspector: document.getElementById("btn-inspector"),
@@ -19,10 +20,14 @@
     echoAmount: document.getElementById("echo-amount"),
     echoConf: document.getElementById("echo-conf"),
     contextMeta: document.getElementById("context-meta"),
+    confirmModalBackdrop: document.getElementById("confirm-modal-backdrop"),
     readbackCard: document.getElementById("readback-card"),
+    rbAlertId: document.getElementById("rb-alert-id"),
     rbCardId: document.getElementById("rb-card-id"),
     rbAmount: document.getElementById("rb-amount"),
     rbVerdict: document.getElementById("rb-verdict"),
+    rbAssigneeSep: document.getElementById("rb-assignee-sep"),
+    rbAssigneeWrap: document.getElementById("rb-assignee-wrap"),
     rbAssignee: document.getElementById("rb-assignee"),
     rbSteps: document.getElementById("rb-steps"),
     rbSophiaWarn: document.getElementById("rb-sophia-warn"),
@@ -79,6 +84,8 @@
   let lastUndoneCid = null;
   let lastTranscriptContextKey = null;
   let planDismissedByPick = null;
+  let lastModalPlanKey = null;
+  let dismissedModalPlanKey = null;
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
   const MUTE_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
@@ -92,6 +99,19 @@
 
   const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const fmtInr = (amt) => `₹${Number(amt || 0).toLocaleString("en-IN")}`;
+  function formatStepText(text) {
+    return String(text || "").replace(/\bINR\s+([\d,]+(?:\.\d+)?)/gi, (_, numStr) => {
+      const n = Number(numStr.replaceAll(",", ""));
+      if (Number.isNaN(n)) return `INR ${numStr}`;
+      const hasFraction = Math.abs(n - Math.round(n)) > 1e-6;
+      return `₹${n.toLocaleString("en-IN", hasFraction ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
+    });
+  }
+  function closeConfirmModal() {
+    if (els.confirmModalBackdrop) els.confirmModalBackdrop.classList.add("hidden");
+    if (els.readbackCard) els.readbackCard.classList.add("hidden");
+    if (els.changeDrawer) els.changeDrawer.classList.add("hidden");
+  }
 
   function setOrb(orbState, label) {
     els.orbWrap.dataset.state = orbState;
@@ -407,32 +427,26 @@
   }
 
   const TIMELINE_GHOST_HTML = `<div class="timeline-ghost" aria-hidden="true">
-    <div class="tl-item ghost">
-      <div class="tl-dot"></div>
-      <div class="tl-card">
-        <div>
-          <div class="tl-title">Card blocked</div>
-          <div class="tl-sub">Card system · pending</div>
-        </div>
+    <div class="tl-row ghost">
+      <div class="tl-left">
+        <div class="tl-title">Card blocked</div>
+        <div class="tl-sub">Card system</div>
       </div>
+      <span class="tl-status-chip pending">pending</span>
     </div>
-    <div class="tl-item ghost">
-      <div class="tl-dot"></div>
-      <div class="tl-card">
-        <div>
-          <div class="tl-title">Dispute filed</div>
-          <div class="tl-sub">Disputes · pending</div>
-        </div>
+    <div class="tl-row ghost">
+      <div class="tl-left">
+        <div class="tl-title">Dispute filed</div>
+        <div class="tl-sub">Disputes</div>
       </div>
+      <span class="tl-status-chip pending">pending</span>
     </div>
-    <div class="tl-item ghost">
-      <div class="tl-dot"></div>
-      <div class="tl-card">
-        <div>
-          <div class="tl-title">Case opened</div>
-          <div class="tl-sub">Cases · pending</div>
-        </div>
+    <div class="tl-row ghost">
+      <div class="tl-left">
+        <div class="tl-title">Case opened</div>
+        <div class="tl-sub">Cases</div>
       </div>
+      <span class="tl-status-chip pending">pending</span>
     </div>
   </div>`;
 
@@ -447,20 +461,14 @@
     els.stepStrip.innerHTML = steps.map((s) => {
       const st = String(s.status || "pending");
       const cls = st === "unreachable" ? "unreachable" : st;
-      const dotText = st === "done" ? "✓" : "";
-      const subRight = st === "done"
-        ? `<span>${s.duration_ms != null ? `${(s.duration_ms / 1000).toFixed(1)}s` : "Done"}</span>`
-        : "";
-      const subStatus = st === "unreachable" ? "customer unreachable" : st;
-      return `<div class="tl-item ${esc(cls)}">
-        <div class="tl-dot">${dotText}</div>
-        <div class="tl-card">
-          <div>
-            <div class="tl-title">${esc(stepLabel(s.step, plan.assignee))}</div>
-            <div class="tl-sub">${esc(systemLabel(s.system))} · ${esc(subStatus)}</div>
-          </div>
-          <div class="tl-right">${subRight}</div>
+      const dur = st === "done" && s.duration_ms != null ? ` · ${(s.duration_ms / 1000).toFixed(1)}s` : "";
+      const chipText = st === "unreachable" ? "customer unreachable" : (st === "done" ? "done" : st.replaceAll("_", " "));
+      return `<div class="tl-row ${esc(cls)}">
+        <div class="tl-left">
+          <div class="tl-title">${esc(stepLabel(s.step, plan.assignee))}</div>
+          <div class="tl-sub">${esc(systemLabel(s.system))}${esc(dur)}</div>
         </div>
+        <span class="tl-status-chip ${esc(cls)}">${esc(chipText)}</span>
       </div>`;
     }).join("");
   }
@@ -564,21 +572,38 @@
       }
     }
 
-    els.readbackCard.classList.toggle("hidden", !isPlanPending);
+    const modalPlanKey = plan
+      ? `${plan.confirmation_id}:${plan.status}:${plan.executed ? 1 : 0}:${plan.undone ? 1 : 0}`
+      : null;
+    if (modalPlanKey !== lastModalPlanKey) {
+      closeConfirmModal();
+      dismissedModalPlanKey = null;
+      lastModalPlanKey = modalPlanKey;
+    }
+
+    const showConfirmModal = Boolean(isPlanPending && modalPlanKey !== dismissedModalPlanKey);
+    if (els.confirmModalBackdrop) els.confirmModalBackdrop.classList.toggle("hidden", !showConfirmModal);
+    els.readbackCard.classList.toggle("hidden", !showConfirmModal);
     els.btnConfirm.classList.toggle("hidden", !isPlanPending);
     els.btnChangeToggle.classList.toggle("hidden", !isPlanPending);
     els.btnUndo.classList.toggle("hidden", !canUndo);
 
     if (isPlanPending) {
+      if (els.rbAlertId) els.rbAlertId.textContent = alertNumberBadge(plan.alert_id);
       els.rbCardId.textContent = plan.card_id || next.echo_card_id || "—";
       els.rbAmount.textContent = plan.amount != null
-        ? `${fmtInr(plan.amount)} (INR)`
-        : (plan.echo_amount || next.echo_amount || "—");
+        ? fmtInr(plan.amount)
+        : (plan.echo_amount ? formatStepText(plan.echo_amount) : (next.echo_amount ? formatStepText(next.echo_amount) : "—"));
       els.rbVerdict.textContent = formatVerdict(plan.verdict);
-      els.rbAssignee.textContent = plan.assignee || "Sophia";
+
       const rbSteps = plan.steps || [];
+      const hasOpenCase = rbSteps.some((s) => s.step === "open_case" || s.step === "case_open");
+      if (els.rbAssigneeSep) els.rbAssigneeSep.classList.toggle("hidden", !hasOpenCase);
+      if (els.rbAssigneeWrap) els.rbAssigneeWrap.classList.toggle("hidden", !hasOpenCase);
+      if (hasOpenCase && els.rbAssignee) els.rbAssignee.textContent = plan.assignee || "Sophia";
+
       els.rbSteps.innerHTML = rbSteps
-        .map((s) => `<li>${esc(s.label || stepLabel(s.step, plan.assignee))}</li>`)
+        .map((s) => `<li>${esc(formatStepText(s.label || stepLabel(s.step, plan.assignee)))}</li>`)
         .join("");
 
       const needsSophia = Boolean(plan.requires_sophia_approval);
@@ -594,7 +619,7 @@
       els.changeAssignee.value = plan.assignee || "Sophia";
       setOrb("confirm", 'Awaiting "confirm" (or say a change)');
     } else {
-      els.changeDrawer.classList.add("hidden");
+      closeConfirmModal();
       if (hasContext) {
         if (micActive) {
           setOrb("listening", "Listening — speak naturally");
@@ -981,6 +1006,20 @@
   els.inspectorBackdrop.addEventListener("click", (e) => {
     if (e.target === els.inspectorBackdrop) els.inspectorBackdrop.classList.add("hidden");
   });
+  if (els.confirmModalBackdrop) {
+    els.confirmModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.confirmModalBackdrop) {
+        dismissedModalPlanKey = lastModalPlanKey;
+        closeConfirmModal();
+      }
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.confirmModalBackdrop && !els.confirmModalBackdrop.classList.contains("hidden")) {
+      dismissedModalPlanKey = lastModalPlanKey;
+      closeConfirmModal();
+    }
+  });
   els.drawerTabs.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       els.drawerTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
@@ -996,6 +1035,13 @@
     appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
+  if (els.headerDate) {
+    els.headerDate.textContent = new Date().toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
   checkMediaSupport();
   refreshState();
   ensureSocket().catch(() => {});
