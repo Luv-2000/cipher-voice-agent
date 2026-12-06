@@ -218,6 +218,7 @@ def test_case_summary_template_fallback_and_adk_agent_loads() -> None:
     assert len(root_agent.tools) == 9
     sc = root_agent.generate_content_config.speech_config
     assert sc.language_code == "en-IN"
-    assert sc.voice_config.prebuilt_voice_config.voice_name == "Alnilam"
+    assert sc.voice_config.prebuilt_voice_config.voice_name == "Zephyr"
+    assert "female voice" in root_agent.instruction
     assert "Indian accent" in root_agent.instruction
     assert "NEVER switch or mix languages mid-reply" in root_agent.instruction

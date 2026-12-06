@@ -133,14 +133,138 @@
     return supported;
   }
 
+  const SPOKEN_DIGITS = {
+    zero: "0", one: "1", two: "2", three: "3", four: "4",
+    five: "5", six: "6", seven: "7", eight: "8", nine: "9",
+  };
+  const SPOKEN_SCALES = {
+    crore: 10000000, crores: 10000000,
+    lakh: 100000, lakhs: 100000,
+    thousand: 1000, thousands: 1000,
+    hundred: 100, hundreds: 100,
+  };
+  const ENG_NUMBER_VALUES = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4,
+    five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
+    fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+    twenty: 20, thirty: 30, forty: 40, fifty: 50,
+    sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+  };
+  const HINGLISH_NUMBERS = {
+    ek: 1, do: 2, teen: 3, char: 4, paanch: 5, chhe: 6,
+    saat: 7, aath: 8, nau: 9, das: 10, pandrah: 15, bees: 20, chaubees: 24,
+  };
+  const ENG_UNIT_1_9 = "(?:one|two|three|four|five|six|seven|eight|nine)";
+  const ENG_TEEN = "(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)";
+  const ENG_TEN = "(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)";
+  const ENG_SUB_100 = `(?:${ENG_TEN}(?:(?:\\s+|-)${ENG_UNIT_1_9})?|${ENG_TEEN}|${ENG_UNIT_1_9})`;
+  const ENG_SUB_1000 = `${ENG_SUB_100}(?:\\s+hundreds?(?:\\s+(?:and\\s+)?${ENG_SUB_100})?)?`;
+  const ENG_SCALED_MULTI = `(?:` +
+    `${ENG_SUB_100}\\s+crores?(?:(?:\\s+and\\s+|\\s+)${ENG_SUB_100}\\s+lakhs?)?(?:(?:\\s+and\\s+|\\s+)${ENG_SUB_1000}\\s+thousands?)?(?:(?:\\s+and\\s+|\\s+)${ENG_SUB_1000})?` +
+    `|${ENG_SUB_100}\\s+lakhs?(?:(?:\\s+and\\s+|\\s+)${ENG_SUB_1000}\\s+thousands?)?(?:(?:\\s+and\\s+|\\s+)${ENG_SUB_1000})?` +
+    `|${ENG_SUB_1000}\\s+thousands?(?:(?:\\s+and\\s+|\\s+)${ENG_SUB_1000})?` +
+    `|${ENG_SUB_100}\\s+hundreds?(?:\\s+(?:and\\s+)?${ENG_SUB_100})?` +
+    `|${ENG_TEN}(?:\\s+|-)${ENG_UNIT_1_9}` +
+    `)`;
+  const ENG_SINGLE = `(?:zero|${ENG_UNIT_1_9}|${ENG_TEEN}|${ENG_TEN})`;
+  const HINGLISH_NUM_ALT = "(?:ek|do|teen|char|paanch|chhe|saat|aath|nau|das|pandrah|bees|chaubees)";
+  const UNIT_NOUN_ALT = "(?:ghante|ghanta|hours?|hrs?|minutes?|mins?|seconds|days?|din|weeks?|months?|years?|payments?|transactions?|alerts?|open|countries|country|rules?|cases?|steps?|cards?)";
+  const UNIT_FOLLOW_RE = new RegExp(`^\\s+(?:(?:other|more)\\s+)?${UNIT_NOUN_ALT}(?![-\\w])`, "i");
+  const ONE_BAD_PREV_RE = /\b(?:this|that|no|any|some|every|which|another|each)\s+$/i;
+  const ONE_BAD_NEXT_RE = /^\s+of(?![-\w])/i;
+  const DO_BAD_PREV_RE = /\b(?:to|can|could|will|would|shall|should|may|might|must|let's|lets|i|we|you|they|please|just|also|not|don't|didn't|doesn't)\s+$/i;
+  const SPOKEN_NUMBER_RE = new RegExp(
+    `(CARD-[A-Za-z0-9-]+|₹[\\d,.]+(?:\\s+(?:crores?|lakhs?|thousands?|hundreds?))?)|` +
+    `(?<![-\\w])(?:(${ENG_SCALED_MULTI})|(${ENG_SINGLE})|(${HINGLISH_NUM_ALT}))(?![-\\w])`,
+    "gi"
+  );
+
+  function parseEnglishNumber(phrase) {
+    const tokens = phrase.toLowerCase().split(/[\s-]+/).filter((t) => t && t !== "and");
+    let total = 0;
+    let current = 0;
+    for (const tok of tokens) {
+      if (tok in ENG_NUMBER_VALUES) {
+        current += ENG_NUMBER_VALUES[tok];
+      } else if (tok === "hundred" || tok === "hundreds") {
+        current = (current || 1) * 100;
+      } else if (tok in SPOKEN_SCALES) {
+        total += (current || 1) * SPOKEN_SCALES[tok];
+        current = 0;
+      } else {
+        return null;
+      }
+    }
+    return (total + current).toLocaleString("en-IN");
+  }
+
+  function formatSpokenInr(expr) {
+    let total = 0;
+    const tokenRe = /(\d+(?:,\d+)*(?:\.\d+)?)(?:\s+(crores?|lakhs?|thousands?|hundreds?))?/gi;
+    let m;
+    while ((m = tokenRe.exec(expr)) !== null) {
+      const n = Number(m[1].replaceAll(",", ""));
+      if (Number.isNaN(n)) return null;
+      const scale = m[2] ? SPOKEN_SCALES[m[2].toLowerCase()] : 1;
+      total += n * scale;
+    }
+    total = Math.round(total * 100) / 100;
+    const hasFraction = Math.abs(total - Math.round(total)) > 1e-6;
+    return `₹${total.toLocaleString("en-IN", hasFraction ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
+  }
+
+  function normaliseSpoken(text) {
+    if (text == null) return "";
+    let out = String(text);
+    out = out.replace(
+      /(?<!-)\b(?:card\s+)?((?:zero|one|two|three|four|five|six|seven|eight|nine)(?:\s+(?:zero|one|two|three|four|five|six|seven|eight|nine)){4,})\b(?!-)/gi,
+      (match, digitsPart) => {
+        const words = digitsPart.trim().toLowerCase().split(/\s+/);
+        if (words.length !== 5) return match;
+        return `CARD-${words.map((w) => SPOKEN_DIGITS[w]).join("")}`;
+      }
+    );
+    const num = "\\d+(?:,\\d+)*(?:\\.\\d+)?";
+    const scaled = `${num}\\s+(?:crores?|lakhs?|thousands?|hundreds?)`;
+    const sep = "(?:\\s+and\\s+|,\\s*(?:and\\s+)?|\\s+)";
+    const inrRe = new RegExp(`\\bINR\\s+(${scaled}(?:${sep}${scaled})*(?:${sep}${num})?|${num})(?:\\s+rupees?)?\\b`, "gi");
+    const rupeesRe = new RegExp(`\\b(${scaled}(?:${sep}${scaled})*(?:${sep}${num})?)\\s+rupees?\\b`, "gi");
+    out = out.replace(inrRe, (match, expr) => formatSpokenInr(expr) ?? match);
+    out = out.replace(rupeesRe, (match, expr) => formatSpokenInr(expr) ?? match);
+    out = out.replace(SPOKEN_NUMBER_RE, (match, protectedVal, multiEng, singleEng, hinglish, offset, fullStr) => {
+      if (protectedVal) return match;
+      if (multiEng) return parseEnglishNumber(multiEng) ?? match;
+      const after = fullStr.slice(offset + match.length);
+      if (!UNIT_FOLLOW_RE.test(after)) return match;
+      const before = fullStr.slice(0, offset);
+      if (singleEng) {
+        if (singleEng.toLowerCase() === "one" && (ONE_BAD_PREV_RE.test(before) || ONE_BAD_NEXT_RE.test(after))) {
+          return match;
+        }
+        return parseEnglishNumber(singleEng) ?? match;
+      }
+      if (hinglish) {
+        const key = hinglish.toLowerCase();
+        if (key === "do" && DO_BAD_PREV_RE.test(before)) return match;
+        return String(HINGLISH_NUMBERS[key]);
+      }
+      return match;
+    });
+    return out;
+  }
+
   function appendMessage(role, author, text) {
     if (role === "tool") return null;
     if (els.convEmpty) els.convEmpty.classList.add("hidden");
     const div = document.createElement("div");
     div.className = `msg ${role}`;
+    const raw = String(text ?? "");
+    const display = role === "agent" ? normaliseSpoken(raw) : raw;
+    if (role === "agent") div.dataset.raw = raw;
     div.innerHTML = (role === "tool" || role === "system")
-      ? esc(text)
-      : `<span class="msg-speaker">${esc(author)}:</span><span class="msg-body">${esc(text)}</span>`;
+      ? esc(display)
+      : `<span class="msg-speaker">${esc(author)}:</span><span class="msg-body">${esc(display)}</span>`;
     els.transcriptFeed.appendChild(div);
     els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
     return div;
@@ -150,7 +274,13 @@
     if (!existingEl) existingEl = appendMessage(role, author, text);
     else {
       const body = existingEl.querySelector(".msg-body");
-      body.textContent = (body.textContent || "") + text;
+      if (role === "agent") {
+        const raw = (existingEl.dataset.raw || "") + String(text ?? "");
+        existingEl.dataset.raw = raw;
+        body.textContent = normaliseSpoken(raw);
+      } else {
+        body.textContent = (body.textContent || "") + text;
+      }
       els.transcriptFeed.scrollTop = els.transcriptFeed.scrollHeight;
     }
     return finished ? null : existingEl;
@@ -648,7 +778,7 @@
         appendMessage(
           "system",
           "Status",
-          `Investigating ${alertNumberBadge(inv.alert.alert_id)}: suggested verdict is ${formatVerdict(inv.suggested_verdict)} — ${replyShortLabel(inv.customer_reply)}.`
+          `Investigating ${alertNumberBadge(inv.alert.alert_id)}: my suggestion: ${formatVerdict(inv.suggested_verdict)} — ${replyShortLabel(inv.customer_reply)}.`
         );
       }
     }

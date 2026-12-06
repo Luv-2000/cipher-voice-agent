@@ -40,7 +40,7 @@ def test_console_serves_html_and_health() -> None:
     health = client.get("/api/health").json()
     assert health["ok"] is True
     assert health["model"] == "gemini-3.8-live"
-    assert health["voice_name"] == "Alnilam"
+    assert health["voice_name"] == "Zephyr"
     assert health["speech_language"] == "en-IN"
 
 
@@ -227,7 +227,7 @@ def test_ws_voice_closes_cleanly_on_live_session_end_preserving_state(monkeypatc
     assert len(after["audit_log"]) == audit_count
 
 
-def test_ws_voice_passes_male_indian_speech_config(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ws_voice_passes_female_indian_speech_config(monkeypatch: pytest.MonkeyPatch) -> None:
     import cipher.server as srv
     from cipher.agent import build_speech_config
 
@@ -271,12 +271,12 @@ def test_ws_voice_passes_male_indian_speech_config(monkeypatch: pytest.MonkeyPat
     cfg = captured["config"]
     assert cfg.speech_config is not None
     assert cfg.speech_config.language_code == "en-IN"
-    assert cfg.speech_config.voice_config.prebuilt_voice_config.voice_name == "Alnilam"
+    assert cfg.speech_config.voice_config.prebuilt_voice_config.voice_name == "Zephyr"
 
-    monkeypatch.setenv("CIPHER_VOICE_NAME", "Charon")
+    monkeypatch.setenv("CIPHER_VOICE_NAME", "Aoede")
     monkeypatch.setenv("CIPHER_SPEECH_LANGUAGE", "hi-IN")
     override = build_speech_config()
     assert override.language_code == "hi-IN"
-    assert override.voice_config.prebuilt_voice_config.voice_name == "Charon"
+    assert override.voice_config.prebuilt_voice_config.voice_name == "Aoede"
 
 
