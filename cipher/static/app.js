@@ -7,10 +7,18 @@
     inspectorBadge: document.getElementById("inspector-badge"),
     alertQueueList: document.getElementById("alert-queue-list"),
     originWarning: document.getElementById("origin-warning"),
+    heroStatusPill: document.getElementById("hero-status-pill"),
+    heroStatusText: document.getElementById("hero-status-text"),
+    heroActiveAlert: document.getElementById("hero-active-alert"),
     orbWrap: document.getElementById("orb-wrap"),
     btnMic: document.getElementById("btn-mic"),
     orbIcon: document.getElementById("orb-icon"),
     agentStateLabel: document.getElementById("agent-state-label"),
+    contextCard: document.getElementById("context-card"),
+    echoCard: document.getElementById("echo-card"),
+    echoAmount: document.getElementById("echo-amount"),
+    echoConf: document.getElementById("echo-conf"),
+    contextMeta: document.getElementById("context-meta"),
     readbackCard: document.getElementById("readback-card"),
     rbCardId: document.getElementById("rb-card-id"),
     rbAmount: document.getElementById("rb-amount"),
@@ -18,11 +26,22 @@
     rbAssignee: document.getElementById("rb-assignee"),
     rbSteps: document.getElementById("rb-steps"),
     rbSophiaWarn: document.getElementById("rb-sophia-warn"),
+    timelineSubtitle: document.getElementById("timeline-subtitle"),
     stepStrip: document.getElementById("step-strip"),
     btnConfirm: document.getElementById("btn-confirm"),
+    btnChangeToggle: document.getElementById("btn-change-toggle"),
+    btnUndo: document.getElementById("btn-undo"),
     btnTimelineUndo: document.getElementById("btn-timeline-undo"),
+    changeDrawer: document.getElementById("change-drawer"),
+    changeVerdict: document.getElementById("change-verdict"),
+    changeAssignee: document.getElementById("change-assignee"),
+    changeReason: document.getElementById("change-reason"),
+    btnChangeApply: document.getElementById("btn-change-apply"),
     sophiaInline: document.getElementById("sophia-inline"),
     transcriptFeed: document.getElementById("transcript-feed"),
+    convEmpty: document.getElementById("conv-empty"),
+    starterChips: document.getElementById("starter-chips"),
+    langChips: document.getElementById("lang-chips"),
     textForm: document.getElementById("text-form"),
     textInput: document.getElementById("text-input"),
     inspectorBackdrop: document.getElementById("inspector-backdrop"),
@@ -53,14 +72,23 @@
   let activeAgentMsgEl = null;
   let activeUserMsgEl = null;
   let selectedAlertId = null;
+  let selectedLang = "Hinglish";
   let prevOpenIds = [];
   let lastBackendActiveId = null;
+  let lastInvestigatedAlertId = null;
+  let lastProposedPlanCid = null;
   let lastUndoneCid = null;
   let lastTranscriptContextKey = null;
-  const isDebugMode = new URLSearchParams(window.location.search).get("debug") === "1";
 
-  const MIC_SVG = `<svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
-  const MUTE_SVG = `<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
+  const MIC_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
+  const MUTE_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
+
+  const STATUS_TEXT = {
+    idle: "Idle",
+    listening: "Listening",
+    speaking: "Speaking",
+    confirm: "Awaiting confirm",
+  };
 
   const esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const fmtInr = (amt) => `₹${Number(amt || 0).toLocaleString("en-IN")}`;
@@ -69,6 +97,8 @@
     els.orbWrap.dataset.state = orbState;
     els.agentStateLabel.textContent = label;
     els.orbIcon.innerHTML = micActive ? MUTE_SVG : MIC_SVG;
+    if (els.heroStatusPill) els.heroStatusPill.dataset.state = orbState;
+    if (els.heroStatusText) els.heroStatusText.textContent = STATUS_TEXT[orbState] || "Idle";
   }
 
   function checkMediaSupport() {
@@ -84,9 +114,11 @@
   }
 
   function appendMessage(role, author, text) {
+    if (role === "tool") return null;
+    if (els.convEmpty) els.convEmpty.classList.add("hidden");
     const div = document.createElement("div");
     div.className = `msg ${role}`;
-    div.innerHTML = (role === "system")
+    div.innerHTML = (role === "tool" || role === "system")
       ? esc(text)
       : `<span class="msg-speaker">${esc(author)}:</span><span class="msg-body">${esc(text)}</span>`;
     els.transcriptFeed.appendChild(div);
@@ -172,6 +204,32 @@
     return String(cat || "—").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
   }
 
+  function alertNumberBadge(alertId) {
+    const match = /(\d+)$/.exec(String(alertId || ""));
+    const num = match ? parseInt(match[1], 10) : null;
+    return num != null && !Number.isNaN(num) ? `Alert ${num}` : String(alertId || "Alert");
+  }
+
+  function plainEnglishDesc(alert) {
+    const catMap = {
+      GAMBLING: "Gambling site",
+      CRYPTO_EXCHANGE: "Crypto exchange",
+      ONLINE_RETAIL: "Online retail",
+      RESTAURANT: "Restaurant",
+      GROCERY: "Grocery store",
+      FUEL: "Fuel station",
+    };
+    const countryMap = {
+      SG: "Singapore",
+      IN: "India",
+      US: "United States",
+      AE: "UAE",
+    };
+    const cat = catMap[alert.merchant_category] || formatCategory(alert.merchant_category);
+    const ctry = countryMap[alert.country] || alert.country || "Unknown";
+    return `${cat} in ${ctry}`;
+  }
+
   function ruleChipLabel(rule) {
     const map = {
       HIGH_AMOUNT: "High amount",
@@ -192,61 +250,96 @@
     if (!ts) return "—";
     const d = new Date(ts);
     if (Number.isNaN(d.getTime())) return String(ts);
-    return d.toLocaleString("en-IN", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-      timeZone: "UTC",
-    }) + " UTC";
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const day = d.getUTCDate();
+    const mon = months[d.getUTCMonth()];
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return `${day} ${mon}, ${hh}:${mm} UTC`;
   }
 
-  function confirmationStatusText(reply) {
+  function replyShortLabel(reply) {
     const r = String(reply || "").toLowerCase();
-    if (r === "confirmed") return "Customer confirmed";
-    if (r === "denied") return "Customer denied";
-    if (r === "no_reply" || r === "no reply") return "No customer reply";
-    if (r === "pending") return "Pending confirmation";
+    if (r === "no_reply" || r === "no reply") return "No reply";
+    if (r === "denied") return "Denied";
+    if (r === "confirmed") return "Confirmed";
+    if (r === "pending") return "Pending";
     return reply || "Pending";
   }
 
-  function renderAlertQueue(openAlerts, scrollIntoView = false) {
+  function otherOpenAlertsCount(alert, openAlerts) {
+    const inv = state?.investigated;
+    if (inv?.alert?.alert_id === alert.alert_id && inv.other_open_alerts_count != null) {
+      return inv.other_open_alerts_count;
+    }
+    return openAlerts.filter((o) => o.card_id === alert.card_id && o.alert_id !== alert.alert_id).length;
+  }
+
+  function updateHeroAlertLabel(alertObj) {
+    if (!els.heroActiveAlert) return;
+    if (!alertObj) {
+      els.heroActiveAlert.textContent = "";
+      els.heroActiveAlert.classList.add("hidden");
+      return;
+    }
+    els.heroActiveAlert.textContent = `${alertNumberBadge(alertObj.alert_id)} · ${fmtInr(alertObj.amount)}`;
+    els.heroActiveAlert.classList.remove("hidden");
+  }
+
+  function renderAlertQueue(openAlerts, scrollMode = false) {
     els.alertQueueList.innerHTML = openAlerts.map((a) => {
       const sev = severityInfo(a);
       const rep = replyInfo(a.customer_reply);
       const isAct = a.alert_id === selectedAlertId;
       const rules = a.rules_fired || [];
-      const reasons = a.rule_reasons || {};
       const usual = usualCountryFor(a);
+      const badgeText = alertNumberBadge(a.alert_id);
 
-      const expandedHtml = isAct ? `<div class="alert-details">
-        <div class="alert-rules">
-          ${rules.map((r) => {
-            const reason = reasons[r] || `${ruleChipLabel(r)} rule triggered`;
-            return `<div class="rule-row">
-              <span class="rule-chip">${esc(ruleChipLabel(r))}</span>
-              <span class="rule-reason" title="${esc(reason)}">${esc(reason)}</span>
-            </div>`;
-          }).join("")}
-        </div>
-        <div class="alert-meta-grid">
-          <div class="alert-meta-row"><span>Merchant category</span><strong>${esc(formatCategory(a.merchant_category))}</strong></div>
-          <div class="alert-meta-row"><span>Country vs usual</span><strong>${esc(a.country)} (usual: ${esc(usual)})</strong></div>
-          <div class="alert-meta-row"><span>Transaction time</span><strong>${esc(formatTxTime(a.timestamp))}</strong></div>
-          <div class="alert-meta-row"><span>Confirmation</span><strong>${esc(confirmationStatusText(a.customer_reply))}</strong></div>
-        </div>
-      </div>` : "";
+      if (!isAct) {
+        return `<div class="alert-card" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
+          <div class="alert-top">
+            <span class="alert-badge">${esc(badgeText)}</span>
+            <span class="sev-pill ${sev.cls}">${sev.label}</span>
+          </div>
+          <div class="alert-amt">${fmtInr(a.amount)}</div>
+          <span class="reply-pill ${rep.cls}">${esc(rep.text)}</span>
+        </div>`;
+      }
 
-      return `<div class="alert-card${isAct ? " active" : ""}" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
+      const otherCount = otherOpenAlertsCount(a, openAlerts);
+      return `<div class="alert-card active" data-alert-id="${esc(a.alert_id)}" role="button" tabindex="0">
         <div class="alert-top">
-          <span class="alert-card-id">${esc(a.card_id)}</span>
+          <div class="alert-badge-group">
+            <span class="alert-badge">${esc(badgeText)}</span>
+            <span class="alert-card-id">${esc(a.card_id)}</span>
+          </div>
           <span class="sev-pill ${sev.cls}">${sev.label}</span>
         </div>
         <div class="alert-amt">${fmtInr(a.amount)}</div>
-        <div class="alert-sub">${esc(a.merchant_category)}, ${esc(a.country)}, ${rules.length} rules fired</div>
-        <span class="reply-pill ${rep.cls}">${esc(rep.text)}</span>
-        ${expandedHtml}
+        <div class="alert-desc">${esc(plainEnglishDesc(a))}</div>
+        <div class="alert-details">
+          <div class="why-flagged">
+            <span class="why-label">Why flagged</span>
+            <div class="why-chips">
+              ${rules.map((r) => `<span class="rule-chip">${esc(ruleChipLabel(r))}</span>`).join("")}
+            </div>
+          </div>
+          <div class="alert-facts-grid">
+            <div class="fact-cell">
+              <span class="fact-label">Where</span>
+              <span class="fact-val">${esc(a.country)}, usually ${esc(usual)}</span>
+            </div>
+            <div class="fact-cell">
+              <span class="fact-label">When</span>
+              <span class="fact-val">${esc(formatTxTime(a.timestamp))}</span>
+            </div>
+            <div class="fact-cell">
+              <span class="fact-label">Other open alerts</span>
+              <span class="fact-val">${esc(otherCount)}</span>
+            </div>
+          </div>
+          <div class="reply-strip ${rep.cls}">${esc(rep.text)}</div>
+        </div>
       </div>`;
     }).join("");
 
@@ -255,7 +348,8 @@
         const id = card.dataset.alertId;
         if (!id || id === selectedAlertId) return;
         selectedAlertId = id;
-        renderAlertQueue(openAlerts, true);
+        updateHeroAlertLabel(openAlerts.find((a) => a.alert_id === selectedAlertId) || null);
+        renderAlertQueue(openAlerts, "nearest");
       };
       card.addEventListener("click", selectCard);
       card.addEventListener("keydown", (e) => {
@@ -266,9 +360,14 @@
       });
     });
 
-    if (scrollIntoView && selectedAlertId) {
+    if (scrollMode && selectedAlertId) {
       const activeEl = els.alertQueueList.querySelector(".alert-card.active");
-      if (activeEl) activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (activeEl) {
+        activeEl.scrollIntoView({
+          block: scrollMode === "start" ? "start" : "nearest",
+          behavior: "smooth",
+        });
+      }
     }
   }
 
@@ -286,27 +385,71 @@
     return map[stepName] || String(stepName || "").replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
   }
 
+  function systemLabel(sys) {
+    const map = {
+      card_system: "Card system",
+      disputes_ledger: "Disputes",
+      customer_messaging: "Messaging",
+      case_system: "Cases",
+      audit_log: "Audit log",
+      alerts: "Alerts",
+    };
+    return map[sys] || String(sys || "").replaceAll("_", " ").replace(/^\w/, (c) => c.toUpperCase());
+  }
+
+  const TIMELINE_GHOST_HTML = `<div class="timeline-ghost" aria-hidden="true">
+    <div class="tl-item ghost">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div>
+          <div class="tl-title">Card blocked</div>
+          <div class="tl-sub">Card system · pending</div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-item ghost">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div>
+          <div class="tl-title">Dispute filed</div>
+          <div class="tl-sub">Disputes · pending</div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-item ghost">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div>
+          <div class="tl-title">Case opened</div>
+          <div class="tl-sub">Cases · pending</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
   function renderTimeline(plan, canUndo) {
     els.btnTimelineUndo.classList.toggle("hidden", !canUndo);
-    if (!plan || !(plan.steps || []).length) {
-      els.stepStrip.innerHTML = `<div class="timeline-empty">Select an alert or speak with Cipher to see execution steps.</div>`;
+    const hasSteps = Boolean(plan && (plan.steps || []).length);
+    if (els.timelineSubtitle) els.timelineSubtitle.classList.toggle("hidden", hasSteps);
+    if (!hasSteps) {
+      els.stepStrip.innerHTML = TIMELINE_GHOST_HTML;
       return;
     }
     const steps = plan.steps || [];
     els.stepStrip.innerHTML = steps.map((s) => {
       const st = String(s.status || "pending");
-      const cls = st === "unreachable" ? "retrying" : st;
+      const cls = st === "unreachable" ? "unreachable" : st;
       const dotText = st === "done" ? "✓" : "";
       const subRight = st === "done"
         ? `<span>${s.duration_ms != null ? `${(s.duration_ms / 1000).toFixed(1)}s` : "Done"} ✓</span>`
         : "";
-      const subStatus = st === "unreachable" ? "retrying" : st;
+      const subStatus = st === "unreachable" ? "customer unreachable" : st;
       return `<div class="tl-item ${esc(cls)}">
         <div class="tl-dot">${dotText}</div>
         <div class="tl-card">
           <div>
             <div class="tl-title">${esc(stepLabel(s.step, plan.assignee))}</div>
-            <div class="tl-sub">${esc(s.system)} · ${esc(subStatus)}</div>
+            <div class="tl-sub">${esc(systemLabel(s.system))} · ${esc(subStatus)}</div>
           </div>
           <div class="tl-right">${subRight}</div>
         </div>
@@ -324,7 +467,7 @@
 
     const lat = next.latency || {};
     const p50Sec = lat.p50_ms != null ? `${(lat.p50_ms / 1000).toFixed(1)}s` : "--";
-    els.latencyBadge.textContent = `Voice response ${p50Sec}`;
+    els.latencyBadge.textContent = `Response time ${p50Sec}`;
     els.latencyBadge.title = `p50: ${lat.p50_ms ?? "--"} ms · p95: ${lat.p95_ms ?? "--"} ms`;
 
     const pending = next.pending_approvals || [];
@@ -340,6 +483,14 @@
     const plan = next.latest_plan;
     const backendActiveId = inv?.alert?.alert_id || plan?.alert_id || null;
     const prevSelectedId = selectedAlertId;
+    const isPlanPending = Boolean(
+      plan && !plan.executed && !plan.undone && (plan.status === "proposed" || plan.status === "updated")
+    );
+    const newlyInvestigated = Boolean(inv?.alert?.alert_id && inv.alert.alert_id !== lastInvestigatedAlertId);
+    const newlyProposed = Boolean(isPlanPending && plan?.confirmation_id && plan.confirmation_id !== lastProposedPlanCid);
+
+    if (inv?.alert?.alert_id) lastInvestigatedAlertId = inv.alert.alert_id;
+    if (isPlanPending && plan?.confirmation_id) lastProposedPlanCid = plan.confirmation_id;
 
     if (plan && plan.undone && plan.confirmation_id && plan.confirmation_id !== lastUndoneCid) {
       lastUndoneCid = plan.confirmation_id;
@@ -348,9 +499,17 @@
       }
     } else if (!inv && !plan && lastBackendActiveId) {
       lastBackendActiveId = null;
+      lastInvestigatedAlertId = null;
+      lastProposedPlanCid = null;
       lastUndoneCid = null;
       lastTranscriptContextKey = null;
       selectedAlertId = openIds[0] || null;
+    } else if (newlyProposed && openIds.includes(plan.alert_id)) {
+      lastBackendActiveId = plan.alert_id;
+      selectedAlertId = plan.alert_id;
+    } else if (newlyInvestigated && openIds.includes(inv.alert.alert_id)) {
+      lastBackendActiveId = inv.alert.alert_id;
+      selectedAlertId = inv.alert.alert_id;
     } else if (backendActiveId && backendActiveId !== lastBackendActiveId) {
       lastBackendActiveId = backendActiveId;
       if (openIds.includes(backendActiveId)) {
@@ -373,14 +532,33 @@
     prevOpenIds = openIds;
 
     const hasContext = Boolean((inv && inv.alert) || plan);
-    const isPlanPending = Boolean(
-      plan && !plan.executed && !plan.undone && (plan.status === "proposed" || plan.status === "updated")
-    );
+    const canUndo = Boolean(plan && plan.executed && !plan.undone);
+
+    if (els.contextCard) {
+      els.contextCard.classList.toggle("hidden", !hasContext);
+      if (hasContext) {
+        if (els.echoCard) els.echoCard.textContent = next.echo_card_id || inv?.card_id || plan?.card_id || "—";
+        const echoAmtVal = plan?.amount ?? inv?.alert?.amount;
+        if (els.echoAmount) els.echoAmount.textContent = echoAmtVal != null ? fmtInr(echoAmtVal) : (next.echo_amount || "—");
+        if (els.echoConf) {
+          els.echoConf.textContent = plan?.confirmation_id || "";
+          els.echoConf.classList.toggle("hidden", !plan?.confirmation_id);
+        }
+        if (els.contextMeta) {
+          if (plan) {
+            els.contextMeta.innerHTML = `<strong>${esc(plan.alert_id)}</strong> · ${esc(formatVerdict(plan.verdict))} · ${esc(formatPlanStatus(plan.status, plan.undone))}`;
+          } else if (inv?.alert) {
+            els.contextMeta.innerHTML = `<strong>${esc(inv.alert.alert_id)}</strong> (${esc(inv.card_status)}) · ${inv.history_24h_count} tx in 24h · Suggested: <strong>${esc(formatVerdict(inv.suggested_verdict))}</strong>`;
+          }
+        }
+      }
+    }
 
     els.readbackCard.classList.toggle("hidden", !isPlanPending);
     els.btnConfirm.classList.toggle("hidden", !isPlanPending);
+    els.btnChangeToggle.classList.toggle("hidden", !isPlanPending);
+    els.btnUndo.classList.toggle("hidden", !canUndo);
 
-    const canUndo = Boolean(plan && plan.executed && !plan.undone);
     if (isPlanPending) {
       els.rbCardId.textContent = plan.card_id || next.echo_card_id || "—";
       els.rbAmount.textContent = plan.amount != null
@@ -402,15 +580,20 @@
       } else {
         els.rbSophiaWarn.innerHTML = "";
       }
+      els.changeVerdict.value = plan.verdict;
+      els.changeAssignee.value = plan.assignee || "Sophia";
       setOrb("confirm", 'Awaiting "confirm" (or say a change)');
-    } else if (hasContext) {
-      if (micActive) {
-        setOrb("listening", "Listening — speak naturally");
-      } else if (els.orbWrap.dataset.state === "confirm") {
+    } else {
+      els.changeDrawer.classList.add("hidden");
+      if (hasContext) {
+        if (micActive) {
+          setOrb("listening", "Listening — speak naturally");
+        } else if (els.orbWrap.dataset.state === "confirm") {
+          setOrb("idle", "Tap the mic to talk with Cipher");
+        }
+      } else if (!micActive && els.orbWrap.dataset.state === "confirm") {
         setOrb("idle", "Tap the mic to talk with Cipher");
       }
-    } else if (!micActive && els.orbWrap.dataset.state === "confirm") {
-      setOrb("idle", "Tap the mic to talk with Cipher");
     }
 
     if (plan) {
@@ -431,7 +614,7 @@
         appendMessage(
           "system",
           "Status",
-          `Investigating ${inv.alert.alert_id} (${inv.card_id}): suggested verdict is ${formatVerdict(inv.suggested_verdict)} — ${confirmationStatusText(inv.customer_reply)}.`
+          `Investigating ${inv.alert.alert_id} (${inv.card_id}): suggested verdict is ${formatVerdict(inv.suggested_verdict)} — ${replyShortLabel(inv.customer_reply)}.`
         );
       }
     }
@@ -449,7 +632,9 @@
         </span>`;
     }
 
-    renderAlertQueue(openAlerts, selectionChanged);
+    updateHeroAlertLabel(openAlerts.find((a) => a.alert_id === selectedAlertId) || null);
+    const scrollMode = (newlyInvestigated || newlyProposed) ? "start" : (selectionChanged ? "nearest" : false);
+    renderAlertQueue(openAlerts, scrollMode);
 
     // Modal Tabs
 
@@ -643,7 +828,7 @@
           activeAgentMsgEl = updateStreamingMessage(activeAgentMsgEl, "agent", "Cipher", msg.text, msg.finished);
         } else if (msg.type === "tool_event") {
           const detail = msg.detail ? ` (${msg.detail})` : "";
-          console.log(`[Cipher tool:${msg.kind || "event"}] ${msg.name}${detail}`, msg);
+          if (msg.kind === "response") appendMessage("tool", "Tool", `${msg.name}${detail}`);
         } else if (msg.type === "interrupted") {
           clearPlaybackQueue();
           activeAgentMsgEl = null;
@@ -724,22 +909,54 @@
     }
   });
 
-  els.textForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const text = els.textInput.value.trim();
-    if (!text) return;
-    els.textInput.value = "";
-    await sendTextTurn(text);
-  });
+  if (els.textForm && els.textInput) {
+    els.textForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = els.textInput.value.trim();
+      if (!text) return;
+      els.textInput.value = "";
+      await sendTextTurn(text);
+    });
+  }
+
+  if (els.starterChips) {
+    els.starterChips.querySelectorAll(".starter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => sendTextTurn(chip.dataset.prompt));
+    });
+  }
+
+  if (els.langChips) {
+    els.langChips.querySelectorAll(".lang-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        els.langChips.querySelectorAll(".lang-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedLang = chip.dataset.lang;
+      });
+    });
+  }
 
   els.btnConfirm.addEventListener("click", () => {
     const cid = state?.latest_plan?.confirmation_id;
     if (cid) apiPost("/api/confirm", { confirmation_id: cid, transcript_snippet: "Confirmed via console button" });
   });
 
+  els.btnChangeToggle.addEventListener("click", () => els.changeDrawer.classList.toggle("hidden"));
+  els.btnChangeApply.addEventListener("click", () => {
+    const cid = state?.latest_plan?.confirmation_id;
+    if (!cid) return;
+    apiPost("/api/change", {
+      confirmation_id: cid,
+      verdict: els.changeVerdict.value,
+      assignee: els.changeAssignee.value.trim() || "Sophia",
+      reason: els.changeReason.value.trim(),
+    });
+    els.changeDrawer.classList.add("hidden");
+  });
+
   const handleUndo = () => {
     apiPost("/api/undo", { confirmation_id: state?.latest_plan?.confirmation_id, transcript_snippet: "Undo via console button" });
   };
+  els.btnUndo.addEventListener("click", handleUndo);
   els.btnTimelineUndo.addEventListener("click", handleUndo);
 
   els.btnInspector.addEventListener("click", () => els.inspectorBackdrop.classList.remove("hidden"));
@@ -762,7 +979,6 @@
     appendMessage("system", "Reset", "Simulated systems, alerts, and latency telemetry reset.");
   });
 
-  els.textForm.classList.toggle("hidden", !isDebugMode);
   checkMediaSupport();
   refreshState();
   ensureSocket().catch(() => {});

@@ -18,7 +18,7 @@
       </div>
       <span class="brand-name">Cipher</span>
       <span class="response-pill" id="latency-badge" title="p50: -- ms · p95: -- ms">
-        Voice response --
+        Response time --
       </span>
     </div>
 
@@ -32,6 +32,15 @@
       </div>
     </div>
   </header>
+
+  <!-- Slim Guide Strip -->
+  <div class="guide-strip" aria-label="Workflow guide">
+    <span>1 Pick an alert</span>
+    <span class="guide-arrow" aria-hidden="true">→</span>
+    <span>2 Ask Cipher</span>
+    <span class="guide-arrow" aria-hidden="true">→</span>
+    <span>3 Say your verdict, then &ldquo;confirm&rdquo;</span>
+  </div>
 
   <!-- 3-Column Operational Workspace -->
   <main class="workspace">
@@ -48,8 +57,22 @@
     <section class="agent-hero">
       <div class="hero-card">
         <div class="hero-header">
-          <h1>Conversation with Cipher</h1>
-          <span class="model-tag" id="model-pill">gemini-3.8-live</span>
+          <div class="hero-title-wrap">
+            <span class="cipher-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <circle cx="12" cy="11" r="2.2" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <h1>Conversation with Cipher</h1>
+          </div>
+          <div class="hero-header-right">
+            <span class="hero-alert-label hidden" id="hero-active-alert"></span>
+            <span class="hero-status" id="hero-status-pill" data-state="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="hero-status-text">Idle</span>
+            </span>
+          </div>
         </div>
 
         <div class="origin-warning hidden" id="origin-warning"></div>
@@ -65,7 +88,7 @@
               <div class="orb-ring"></div>
               <button class="orb-core" id="btn-mic" type="button" title="Tap to start or mute voice">
                 <span class="orb-icon" id="orb-icon">
-                  <svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/>
                   </svg>
                 </span>
@@ -76,6 +99,7 @@
             </div>
           </div>
           <div class="agent-state-label" id="agent-state-label">Tap the mic to talk with Cipher</div>
+          <div class="mic-lang-hint">Speak in Hinglish, English or Marathi.</div>
         </div>
 
         <!-- Read-Back Card (Pending Plan) -->
@@ -96,40 +120,90 @@
           <div class="rb-sophia-warn hidden" id="rb-sophia-warn"></div>
           <div class="rb-footer">
             <span class="rb-prompt">Say 'confirm' or correct me</span>
-            <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
           </div>
         </div>
 
-        <!-- Live Conversation Bubbles -->
-        <div class="conversation" id="transcript-feed"></div>
+        <!-- Bordered Conversation Box -->
+        <div class="conversation" id="transcript-feed">
+          <div class="conv-empty" id="conv-empty">
+            <p class="conv-empty-hint">Try asking Cipher or tap a starter phrase:</p>
+            <div class="starter-chips" id="starter-chips">
+              <button class="starter-chip" data-prompt="Is alert ka kya scene hai?" type="button">&ldquo;Is alert ka kya scene hai?&rdquo;</button>
+              <button class="starter-chip" data-prompt="Theek hai, stolen card" type="button">&ldquo;Theek hai, stolen card&rdquo;</button>
+              <button class="starter-chip" data-prompt="confirm" type="button">&ldquo;confirm&rdquo;</button>
+            </div>
+          </div>
+        </div>
 
-        <!-- Quiet Text Fallback Input (shown only with ?debug=1) -->
-        <form class="composer hidden" id="text-form">
-          <input
-            id="text-input"
-            type="text"
-            placeholder='Speak via mic, or type e.g. "Is alert ka kya scene hai?" · "confirm"'
-            autocomplete="off"
-          />
-          <button class="btn-send" id="btn-send" type="submit">Send</button>
-        </form>
+        <!-- Confirm / Change / Undo Controls -->
+        <div class="hero-controls">
+          <div class="action-row">
+            <button class="btn-confirm hidden" id="btn-confirm" type="button">Confirm</button>
+            <button class="btn-change hidden" id="btn-change-toggle" type="button">Change</button>
+            <button class="btn-undo-main hidden" id="btn-undo" type="button">Undo</button>
+          </div>
+        </div>
+
+        <!-- Quiet Change Drawer -->
+        <div class="change-row hidden" id="change-drawer">
+          <select id="change-verdict">
+            <option value="stolen_card">stolen_card</option>
+            <option value="risky_but_genuine">risky_but_genuine</option>
+            <option value="false_alarm">false_alarm</option>
+          </select>
+          <input id="change-assignee" type="text" placeholder="Assignee" value="Sophia" />
+          <input id="change-reason" type="text" placeholder="Reason" />
+          <button class="btn-navy-sm" id="btn-change-apply" type="button">Update</button>
+        </div>
       </div>
     </section>
 
     <!-- Right Rail: Workflow Timeline -->
     <aside class="rail-right">
-      <div class="rail-head">
-        <h2>Workflow timeline</h2>
-        <button class="link-undo hidden" id="btn-timeline-undo" type="button">Undo</button>
+      <div class="rail-head-stack">
+        <div class="rail-head">
+          <h2>Workflow timeline</h2>
+          <button class="link-undo hidden" id="btn-timeline-undo" type="button">Undo</button>
+        </div>
+        <p class="rail-subtitle" id="timeline-subtitle">Example steps. Real steps appear after you give a verdict.</p>
       </div>
       <div class="timeline-list" id="step-strip">
-        <div class="timeline-empty">Select an alert or speak with Cipher to see execution steps.</div>
+        <div class="timeline-ghost" aria-hidden="true">
+          <div class="tl-item ghost">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <div>
+                <div class="tl-title">Card blocked</div>
+                <div class="tl-sub">Card system · pending</div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-item ghost">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <div>
+                <div class="tl-title">Dispute filed</div>
+                <div class="tl-sub">Disputes · pending</div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-item ghost">
+            <div class="tl-dot"></div>
+            <div class="tl-card">
+              <div>
+                <div class="tl-title">Case opened</div>
+                <div class="tl-sub">Cases · pending</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </aside>
   </main>
 
   <footer class="footer">
     <span>All data is synthetic. Systems are simulated.</span>
+    <span class="model-tag" id="model-pill">gemini-3.8-live</span>
   </footer>
 
   <!-- Audit Log & Operations Inspector Modal -->
