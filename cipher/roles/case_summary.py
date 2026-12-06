@@ -7,7 +7,7 @@ from typing import Any
 
 from cipher.data_loader import get_alert, get_card_history_24h, get_other_open_alerts
 
-DEFAULT_SUMMARY_MODEL = "gemini-2.5-flash"
+DEFAULT_SUMMARY_MODEL = "gemini-3.5-flash-lite"
 
 
 def _template_summary(
@@ -65,7 +65,7 @@ def write_case_summary_with_meta(alert_id: str) -> dict[str, Any]:
             config=types.GenerateContentConfig(
                 temperature=0.2,
                 max_output_tokens=220,
-                http_options=types.HttpOptions(timeout=8000),
+                http_options=types.HttpOptions(timeout=15000),
             ),
         )
         text = (resp.text or "").strip()

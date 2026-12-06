@@ -15,7 +15,7 @@ from cipher.tools import ALL_CIPHER_TOOLS
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 DEFAULT_LIVE_MODEL = "gemini-3.8-live"
-DEFAULT_TEXT_MODEL = "gemini-2.5-flash"
+DEFAULT_TEXT_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_VOICE_NAME = "Zephyr"
 DEFAULT_SPEECH_LANGUAGE = "en-IN"
 

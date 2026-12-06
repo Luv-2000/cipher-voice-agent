@@ -89,6 +89,8 @@
   let lastModalPlanKey = null;
   let dismissedModalPlanKey = null;
   let pendingAction = null;
+  let bootReady = false;
+  let bootPromise = null;
 
   const MIC_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.93V20h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A7 7 0 0 1 5 11a1 1 0 1 1 2 0 5 5 0 0 0 10 0z"/></svg>`;
   const MUTE_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 6h3v12H7V6zm7 0h3v12h-3V6z"/></svg>`;
@@ -1094,6 +1096,9 @@
   }
 
   function ensureSocket() {
+    if (!bootReady && bootPromise) {
+      return bootPromise.then(() => ensureSocket());
+    }
     if (ws && ws.readyState === WebSocket.OPEN) {
       return Promise.resolve(ws);
     }
@@ -1400,8 +1405,36 @@
       year: "numeric",
     });
   }
+  async function startFreshSession() {
+    resetChatState();
+    selectedAlertId = null;
+    prevOpenIds = [];
+    lastBackendActiveId = null;
+    lastInvestigatedAlertId = null;
+    lastProposedPlanCid = null;
+    lastUndoneCid = null;
+    pendingAction = null;
+    lastModalPlanKey = null;
+    dismissedModalPlanKey = null;
+
+    try {
+      const res = await fetch("/api/reset", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.state) {
+          renderState(data.state);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    await refreshState().catch(() => {});
+  }
+
   checkMediaSupport();
-  refreshState();
-  ensureSocket().catch(() => {});
+  bootPromise = startFreshSession().finally(() => {
+    bootReady = true;
+  });
+  bootPromise.then(() => ensureSocket().catch(() => {}));
 })();
 

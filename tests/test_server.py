@@ -492,4 +492,33 @@ def test_ws_voice_select_alert_updates_live_context_for_top_alerts(
     assert tool_results[0].get("selected_alert_id_in_ui") == "ALT-0002"
 
 
+def test_fresh_session_boot_resets_processed_alerts_to_alert_1() -> None:
+    client = TestClient(app)
+
+    # Resolve ALT-0001 and ALT-0002 so the open queue would otherwise advance to ALT-0003
+    for aid in ("ALT-0001", "ALT-0002"):
+        client.post(f"/api/investigate/{aid}")
+        cid = client.post("/api/propose", json={"alert_id": aid, "verdict": "false_alarm"}).json()["plan"]["confirmation_id"]
+        assert client.post("/api/confirm", json={"confirmation_id": cid}).status_code == 200
+
+    mid_state = client.get("/api/state").json()
+    open_ids_mid = [a["alert_id"] for a in mid_state["alerts"] if a["status"] == "open"]
+    assert open_ids_mid[0] == "ALT-0003"
+    assert mid_state["open_count"] == 98
+
+    # Frontend boots by calling POST /api/reset before connecting /ws/voice
+    js_body = client.get("/static/app.js?v=5").text
+    assert 'fetch("/api/reset", { method: "POST" })' in js_body
+    assert "startFreshSession" in js_body
+
+    fresh = client.post("/api/reset").json()["state"]
+    assert fresh["open_count"] == 100
+    assert fresh["alerts"][0]["alert_id"] == "ALT-0001"
+    assert fresh["alerts"][0]["status"] == "open"
+    assert fresh["investigated"] is None
+    assert fresh["latest_plan"] is None
+    assert fresh["audit_log"] == []
+
+
+
 

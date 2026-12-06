@@ -42,7 +42,11 @@ gcloud run deploy cipher-voice-agent \
   --project project-3105aabb-591e-4179-8fe \
   --region us-central1 \
   --allow-unauthenticated \
-  --set-env-vars GOOGLE_GENAI_USE_VERTEXAI=FALSE,CIPHER_LIVE_MODEL=gemini-3.8-live \
+  --min-instances=1 \
+  --max-instances=1 \
+  --session-affinity \
+  --timeout=3600 \
+  --set-env-vars GOOGLE_GENAI_USE_VERTEXAI=FALSE,CIPHER_LIVE_MODEL=gemini-3.8-live,CIPHER_TEXT_MODEL=gemini-3.5-flash-lite,CIPHER_SUMMARY_MODEL=gemini-3.5-flash-lite,CIPHER_VOICE_NAME=Zephyr,CIPHER_SPEECH_LANGUAGE=en-IN \
   --set-secrets GOOGLE_API_KEY=CIPHER_GOOGLE_API_KEY:latest
 ```
 
